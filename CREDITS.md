@@ -26,10 +26,7 @@ The fonts are self-hosted through [Fontsource](https://fontsource.org).
 
 ## Artwork
 
-- **Logo (laurel and rising sun) and Sablay line** are original drawings made for BELaude and are covered by the MIT License.
-- **Antique prints** in `public/plates/` are public domain and not covered by the MIT License:
-  - `sunflower.jpg`: *Zonnebloem* (Sunflower), woodcut by Julie de Graag, 1919. Rijksmuseum, Amsterdam, RP-P-1935-915, released as [CC0](https://creativecommons.org/publicdomain/zero/1.0/) ([object page](http://hdl.handle.net/10934/RM0001.COLLECT.205819), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Zonnebloem,_RP-P-1935-915.jpg)).
-  - `scholar.jpg`: quill, inkwell, books and globe, an unsigned vignette from *Breu compendi de la historia de la literatura catalana* (1900). Public domain ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Quill,_inkwell,_books_and_globe.jpg)).
+- **Sunflower logo, sky shader and Sablay line** are original works made for BELaude and are covered by the MIT License.
 - **Braille sunflower and campus dot art** were made by the author with the scripts in `scripts/`.
 
 ## Data and rules

@@ -546,24 +546,13 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
   }
 }
 
-/* Engraved sky: pale blue with ruled lines that thin out toward the horizon, like a printed plate */
+/* Sky behind SkyCanvas: the same blues as the shader, shown if WebGL is unavailable */
 .sky {
-  background-color: var(--sky);
-  background-image:
-    linear-gradient(to bottom, transparent, var(--sky) 75%),
-    repeating-linear-gradient(to bottom, rgb(31 42 36 / 0.12) 0 1px, transparent 1px 5px);
+  background: linear-gradient(to bottom, #1a5cbd, #6fa6dc 55%, #a8d2f0);
 }
-/* An antique print pasted onto the page: paper edge, a lifted shadow, a slight tilt set per use */
-.print {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid rgb(31 42 36 / 0.18);
-  /* One paper tone for every print, whatever the scan's color cast */
-  filter: grayscale(1) sepia(0.22) contrast(1.06);
-  box-shadow:
-    0 1px 2px rgb(31 42 36 / 0.18),
-    0 14px 28px -14px rgb(31 42 36 / 0.45);
+/* White type on the sky: a soft blue shadow keeps it readable over passing cloud */
+.sky-title {
+  text-shadow: 0 1px 2px rgb(12 52 110 / 0.45), 0 0 24px rgb(12 52 110 / 0.35);
 }
 
 /* Paper grain over the whole page, like a printed prospectus. Fixed and click-through, so it is
@@ -630,11 +619,78 @@ body::after {
   transition: transform 150ms var(--ease-out);
 }
 
-/* Target demo: a plain slider in ink, and grade chips that change colour without a jump */
+/* Target slider: a thin track filled in green up to the thumb ("this or better"), with honor cutoffs
+   marked over it by the component. 44px tall hit area; the thumb travels 12px in from each end. */
 .target-range {
-  accent-color: var(--up-black);
+  appearance: none;
   height: 2.75rem;
+  background: transparent;
   cursor: pointer;
+}
+.target-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+.target-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+.target-range::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgb(31 42 36 / 0.2), 0 4px 10px -2px rgb(31 42 36 / 0.25);
+  transition: transform 150ms var(--ease-out), box-shadow 150ms ease;
+}
+.target-range::-moz-range-thumb {
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgb(31 42 36 / 0.2), 0 4px 10px -2px rgb(31 42 36 / 0.25);
+}
+.target-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.target-range:focus-visible {
+  outline: none;
+}
+.target-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--up-green);
+}
+.target-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--up-green);
+}
+/* Course stepper: one pill, the count in the middle */
+.stepper-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--text);
+  transition: background-color 150ms ease, transform 120ms var(--ease-out);
+}
+.stepper-btn:hover:not(:disabled) {
+  background: var(--neutral-tint);
+}
+.stepper-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.stepper-btn:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+.stepper-btn:focus-visible {
+  outline: 2px solid var(--up-green);
+  outline-offset: -2px;
 }
 .grade-chip {
   transition:

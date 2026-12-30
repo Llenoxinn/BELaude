@@ -1,6 +1,7 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
-import { ArrowRight } from '@phosphor-icons/react'
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { ArrowRight, Minus, Plus } from '@phosphor-icons/react'
 import { HeroSunflower } from '@/components/ascii'
+import { SkyCanvas } from '@/components/SkyCanvas'
 import { SablayLine } from '@/components/SablayLine'
 import { Term, GLOSSARY } from '@/components/Term'
 import { Badge } from '@/components/ui/badge'
@@ -46,13 +47,14 @@ export function Landing() {
 
   return (
     <main id="main" tabIndex={-1}>
-      {/* Hero: a ruled, engraved sky with two antique prints pasted on it like a collage */}
-      <section className="sky relative overflow-hidden border-b-[3px] border-double border-ink">
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-16 pb-36 text-center sm:px-6 sm:pt-20 lg:pb-44">
-          <h1 className="mx-auto max-w-[22ch] text-[2.5rem] leading-[1.08] text-ink sm:text-[3.5rem] lg:text-[4.25rem]">
+      {/* Hero: a full cover of live cumulus sky, clear in the middle for the headline, like a 90s textbook cover */}
+      <section className="sky relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
+        <SkyCanvas />
+        <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-32 text-center sm:px-6">
+          <h1 className="sky-title mx-auto max-w-[22ch] text-[2.5rem] leading-[1.08] text-white sm:text-[3.5rem] lg:text-[4.25rem]">
             Find out the grades you need for Latin honors.
           </h1>
-          <p className="mx-auto mt-5 max-w-[42ch] text-lead text-ink-soft">
+          <p className="sky-title mx-auto mt-5 max-w-[42ch] text-lead text-white">
             Compute your UP GWA, then see the semester average each honor needs.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -62,24 +64,22 @@ export function Landing() {
                 <ArrowRight aria-hidden className="cta-arrow size-4" />
               </a>
             </Button>
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="outline" size="lg" className="border-white/70 bg-white/90 hover:bg-white" asChild>
               <a href={href('/gwa')}>Calculate my GWA</a>
             </Button>
           </div>
         </div>
-        <Reveal index={1} className="absolute bottom-10 left-[5%] hidden w-48 lg:block xl:w-56">
-          <img src="/plates/scholar.jpg" alt="" width={471} height={440} className="print -rotate-3" />
-        </Reveal>
-        <Reveal index={2} className="absolute right-[5%] bottom-8 hidden w-44 lg:block xl:w-52">
-          <img src="/plates/sunflower.jpg" alt="" width={500} height={643} className="print rotate-2" />
-        </Reveal>
       </section>
 
-      <div className="relative mx-auto -mt-24 max-w-2xl px-4 pb-16 sm:px-6 lg:-mt-28 lg:pb-24">
+      <Section
+        id="try"
+        title="Try a target semester GWA"
+        intro="Slide to the average you want and set how many courses you take. You get one real grade mix that meets it."
+      >
         <Reveal>
-          <HeroTargetStage />
+          <TargetStage />
         </Reveal>
-      </div>
+      </Section>
 
       {/* Two tools, beside the arch illustration */}
       <section aria-labelledby="tools-title" className="border-y border-border">
@@ -213,9 +213,10 @@ export function Landing() {
       </section>
 
       {/* Closing band: the sky returns once */}
-      <section aria-labelledby="cta" className="sky relative overflow-hidden border-y-[3px] border-double border-ink">
+      <section aria-labelledby="cta" className="sky relative isolate overflow-hidden">
+        <SkyCanvas />
         <Reveal className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 md:py-28">
-          <h2 id="cta" className="mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] text-ink sm:text-[3.25rem]">
+          <h2 id="cta" className="sky-title mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] text-white sm:text-[3.25rem]">
             See what your next semester needs.
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -225,7 +226,7 @@ export function Landing() {
                 <ArrowRight aria-hidden className="cta-arrow size-4" />
               </a>
             </Button>
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="outline" size="lg" className="border-white/70 bg-white/90 hover:bg-white" asChild>
               <a href={href('/gwa')}>Calculate my GWA</a>
             </Button>
           </div>
@@ -365,23 +366,45 @@ const TIER_TONE: Record<string, 'gold' | 'green' | 'maroon'> = {
   cum: 'maroon',
 }
 
+const STAGE_MIN = 1
+const STAGE_MAX = 2.5
+const COURSES_MIN = 2
+const COURSES_MAX = 10
+const pct = (g: number) => ((g - STAGE_MIN) / (STAGE_MAX - STAGE_MIN)) * 100
+
+/** The honor bands, painted onto the slider track straight from rules.json. */
+function zones() {
+  let from = STAGE_MIN
+  return rules.latinHonors.map((t) => {
+    const z = { id: t.id, short: t.short, from: pct(from), to: pct(t.maxGwa), max: t.maxGwa }
+    from = t.maxGwa
+    return z
+  })
+}
+
 /**
- * Interactive hero product stage: slide any target semester GWA and see the real UP grade mix that
- * hits it, backed by the same exampleGrades() and mixHint() functions used in the calculator.
+ * Interactive product stage: pick a target semester GWA and a course count, and see a real UP
+ * grade mix that meets it, backed by the same exampleGrades() and mixHint() used in the calculator.
  */
-function HeroTargetStage() {
+function TargetStage() {
   const id = useId()
   const [target, setTarget] = useState(1.41)
-  const grades = exampleGrades(target) ?? []
+  const [courses, setCourses] = useState(6)
+  const grades = exampleGrades(target, courses) ?? []
   const best = Math.min(...grades)
   const avg = grades.reduce((a, b) => a + b, 0) / (grades.length || 1)
   const tier = tierForGwa(target)
+  const bands = zones()
+  const at = pct(target)
+  const fill = `linear-gradient(90deg, var(--up-green) ${at}%, var(--neutral-tint) ${at}%)`
+  // The thumb's centre runs 12px in from each end of the input, so marks use the same inset
+  const pos = (p: number) => `calc(12px + (100% - 24px) * ${p / 100})`
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgb(0_87_63/0.05),0_18px_40px_-24px_rgb(0_87_63/0.28)] sm:p-8">
+    <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgb(31_42_36/0.06),0_24px_48px_-28px_rgb(31_42_36/0.4)] sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className="meta-label">
-          Try a target semester GWA
+          Target semester GWA
         </label>
         {tier ? (
           <Badge tone={TIER_TONE[tier.id]}>{tier.short} range</Badge>
@@ -390,52 +413,114 @@ function HeroTargetStage() {
         )}
       </div>
 
-      <div className="mt-2 flex items-baseline gap-2.5">
-        <output htmlFor={id} className="font-display text-[3.5rem] leading-none text-up-maroon tabular sm:text-[4rem]">
+      <div className="mt-1 flex items-baseline gap-2.5">
+        <output htmlFor={id} className="text-[3.5rem] leading-none font-semibold tracking-[-0.04em] text-foreground tabular sm:text-[4.25rem]">
           {target.toFixed(2)}
         </output>
         <span className="text-body-sm text-muted-foreground">or better per semester</span>
       </div>
 
-      <input
-        id={id}
-        type="range"
-        min={1}
-        max={3}
-        step={0.01}
-        value={target}
-        aria-valuetext={`${target.toFixed(2)}, ${tier ? `${tier.name} range` : 'above Latin honors range'}`}
-        onChange={(e) => setTarget(Number(e.target.value))}
-        className="target-range mt-4 w-full"
-      />
-      <div aria-hidden className="flex justify-between text-caption text-muted-foreground tabular">
-        <span>1.00 (best)</span>
-        <span>1.45</span>
-        <span>1.75</span>
-        <span>3.00</span>
+      <div className="relative mt-6">
+        {/* Honor names above their stretch of the track; the active one darkens */}
+        <div aria-hidden className="relative h-5 text-caption">
+          {bands.map((z) => (
+            <span
+              key={z.id}
+              className={cn(
+                'absolute -translate-x-1/2 whitespace-nowrap transition-colors duration-150',
+                tier?.id === z.id ? 'font-medium text-foreground' : 'text-muted-foreground',
+              )}
+              style={{ left: pos((z.from + z.to) / 2) }}
+            >
+              {z.short}
+            </span>
+          ))}
+        </div>
+        <div className="relative">
+          <input
+            id={id}
+            type="range"
+            min={STAGE_MIN}
+            max={STAGE_MAX}
+            step={0.01}
+            value={target}
+            aria-valuetext={`${target.toFixed(2)}, ${tier ? `${tier.name} range` : 'above Latin honors range'}`}
+            onChange={(e) => setTarget(Number(e.target.value))}
+            className="target-range relative block w-full"
+            style={{ '--fill': fill } as CSSProperties}
+          />
+          {/* Cutoff marks sit over the track; pointer events pass through to the input */}
+          {bands.map((z) => (
+            <span
+              key={z.id}
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 h-3.5 w-px -translate-y-1/2 bg-ink/40"
+              style={{ left: pos(z.to) }}
+            />
+          ))}
+        </div>
+        <div aria-hidden className="relative h-5 text-caption text-muted-foreground tabular">
+          {bands.map((z) => (
+            <span key={z.id} className="absolute -translate-x-1/2" style={{ left: pos(z.to) }}>
+              {z.max.toFixed(2)}
+            </span>
+          ))}
+          <span className="absolute right-0">{STAGE_MAX.toFixed(2)}</span>
+        </div>
       </div>
 
-      <div className="mt-6 border-t border-border pt-5">
-        <p className="meta-label">One 6-course semester that meets it</p>
-        <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {grades.map((g, i) => (
-            <li
-              key={i}
-              className={cn(
-                'grade-chip flex h-12 items-center justify-center rounded-md border text-base font-medium tabular',
-                g === best && grades.some((x) => x !== best)
-                  ? 'border-transparent bg-green-tint text-green-ink'
-                  : 'border-border bg-background text-foreground',
-              )}
-            >
-              {g.toFixed(2)}
-            </li>
-          ))}
-        </ul>
-        <p aria-live="polite" className="mt-3 text-caption text-muted-foreground">
-          <span className="font-medium text-foreground tabular">{avg.toFixed(4)}</span> semester average. {mixHint(target)}
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+        <p className="meta-label" id={`${id}-courses`}>
+          One semester that meets it
         </p>
+        <div
+          role="group"
+          aria-labelledby={`${id}-courses`}
+          className="flex items-center gap-1 rounded-full border border-border bg-background p-0.5"
+        >
+          <button
+            type="button"
+            aria-label="Fewer courses"
+            disabled={courses <= COURSES_MIN}
+            onClick={() => setCourses((c) => Math.max(COURSES_MIN, c - 1))}
+            className="stepper-btn"
+          >
+            <Minus aria-hidden className="size-4" />
+          </button>
+          <output aria-live="polite" className="min-w-24 text-center whitespace-nowrap">
+            <span className="text-lg font-semibold tabular">{courses}</span>{' '}
+            <span className="text-body-sm text-muted-foreground">courses</span>
+          </output>
+          <button
+            type="button"
+            aria-label="More courses"
+            disabled={courses >= COURSES_MAX}
+            onClick={() => setCourses((c) => Math.min(COURSES_MAX, c + 1))}
+            className="stepper-btn"
+          >
+            <Plus aria-hidden className="size-4" />
+          </button>
+        </div>
       </div>
+      <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-2">
+        {grades.map((g, i) => (
+          <li
+            key={i}
+            className={cn(
+              'grade-chip flex h-12 items-center justify-center rounded-md border text-base font-medium tabular',
+              g === best && grades.some((x) => x !== best)
+                ? 'border-transparent bg-green-tint text-green-ink'
+                : 'border-border bg-background text-foreground',
+            )}
+          >
+            {g.toFixed(2)}
+          </li>
+        ))}
+      </ul>
+      <p aria-live="polite" className="mt-3 text-caption text-muted-foreground">
+        <span className="font-medium text-foreground tabular">{avg.toFixed(4)}</span> semester average with equal units.{' '}
+        {mixHint(target)}
+      </p>
     </div>
   )
 }
