@@ -81,7 +81,7 @@ export function SensitivitySection({
                     Δ Final GWA
                   </th>
                   <th scope="col" className="py-2 pl-3 text-right">
-                    Effect vs {tierName.split(' ')[0]}
+                    Effect vs {tierName}
                   </th>
                 </tr>
               </thead>
@@ -190,7 +190,7 @@ export function SensitivitySection({
                 label="Eq. 3"
                 note={
                   <>
-                    Assumes all other remaining courses average <span className="tabular">{target.toFixed(4)}</span>. Unofficial estimate.
+                    Assumes all other remaining courses average <span className="tabular">{fmt.average(target)}</span>. Unofficial estimate.
                   </>
                 }
               >
@@ -199,7 +199,7 @@ export function SensitivitySection({
                 <Fraction
                   num={
                     <>
-                      (<Var name="g" /> − {target.toFixed(2)}) × <Var name="u" />
+                      (<Var name="g" /> − {fmt.average(target)}) × <Var name="u" />
                     </>
                   }
                   den={fmt.units(totalUnits)}

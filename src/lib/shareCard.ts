@@ -1,4 +1,5 @@
 import { fmt } from './copy'
+import { meetsCutoff } from './gwa'
 import type { Results } from './results'
 
 const W = 1200
@@ -17,6 +18,9 @@ const FONTS = {
 }
 
 export function canShare(res: Results): boolean {
+  const need = res.focus?.plan.required ?? null
+  // A what-if plan that puts the goal out of reach has no target to share.
+  if (need !== null && need < 1 - 1e-9) return false
   return !!res.focus && res.R > 0 && res.upcoming.length > 0 && ['reachable', 'stretch', 'locked'].includes(res.focus.status)
 }
 
@@ -64,9 +68,13 @@ export async function renderShareCard(res: Results): Promise<Blob | null> {
     while (ctx.measureText(text).width > max && --px > 12)
   }
 
+  // Null once every semester ahead has a what-if GWA: the card then shows where that plan ends.
+  const planFinal = focus.plan.finalIfPlanned
   const required = focus.plan.required ?? focus.required
-  const locked = focus.status === 'locked' || required > 5
-  const n = res.upcoming.length
+  const locked = planFinal === null && (focus.status === 'locked' || required > 5)
+  const hasTarget = planFinal === null && !locked
+  const n = res.upcoming.filter((u) => u.planned === null).length
+  const planned = n < res.upcoming.length
 
   // Wordmark as the card's header
   const lines = [
@@ -91,32 +99,42 @@ export async function renderShareCard(res: Results): Promise<Blob | null> {
 
   ctx.fillStyle = C.muted
   ctx.font = `600 22px ${FONTS.sans}`
-  ctx.fillText(locked ? 'Secured by the numbers' : 'Semester GWA to aim for', L, 296)
+  ctx.fillText(planFinal !== null ? 'Final GWA with my what-if plan' : locked ? 'Secured by the numbers' : 'Semester GWA to aim for', L, 296)
 
-  const big = locked ? 'Secured' : fmt.target(required)
+  const big = planFinal !== null ? fmt.gwa(planFinal) : locked ? 'Secured' : fmt.target(required)
   fit(big, '600', 140, FONTS.sans, LW - 170)
   ctx.fillStyle = C.maroon
   ctx.fillText(big, L - 4, 430)
-  if (!locked) {
+  if (hasTarget) {
     const w = ctx.measureText(big).width
     ctx.fillStyle = C.muted
     ctx.font = `32px ${FONTS.sans}`
     ctx.fillText('or better', L + w + 16, 430)
   }
 
-  const sub = locked ? `My final GWA stays ${focus.tier.maxGwa.toFixed(2)} or better.` : `In each of my next ${n} semester${n === 1 ? '' : 's'}.`
+  const inside = planFinal !== null && meetsCutoff(planFinal, focus.tier.maxGwa)
+  const sub =
+    planFinal !== null
+      ? `${inside ? 'Inside' : 'Outside'} the ${focus.tier.short} cutoff of ${focus.tier.maxGwa.toFixed(2)}.`
+      : locked
+        ? `My final GWA stays ${focus.tier.maxGwa.toFixed(2)} or better.`
+        : planned
+          ? `In ${n === 1 ? 'the one semester' : `each of the ${n} semesters`} I haven’t planned.`
+          : n === 1
+            ? 'In my last semester.'
+            : `In each of my next ${n} semesters.`
   fit(sub, '', 28, FONTS.sans, LW)
   ctx.fillStyle = C.black
   ctx.fillText(sub, L, 484)
 
   const stretch = focus.status === 'stretch'
-  ctx.fillStyle = stretch ? C.gold : C.green
+  ctx.fillStyle = stretch || (planFinal !== null && !inside) ? C.gold : C.green
   ctx.beginPath()
   ctx.arc(L + 8, 550, 8, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = C.black
   ctx.font = `600 22px ${FONTS.sans}`
-  const statusText = stretch ? 'Stretch' : 'On track'
+  const statusText = planFinal !== null ? 'What-if plan' : stretch ? 'Stretch' : 'On track'
   ctx.fillText(statusText, L + 26, 558)
   if (!locked) {
     ctx.fillStyle = C.muted

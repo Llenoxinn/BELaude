@@ -65,8 +65,10 @@ export function GwaScale({ markers, range, focus }: { markers: ScaleMarker[]; ra
   const max = scaleMax(all)
   const pct = (v: number) => ((Math.min(max, Math.max(1, v)) - 1) / (max - 1)) * 100
   const ticks: number[] = []
-  for (let t = 1; t <= max + 1e-9; t += 0.25) ticks.push(Math.round(t * 100) / 100)
+  for (let t = 1; t <= max + 1e-9; t += max > 3 ? 0.5 : 0.25) ticks.push(Math.round(t * 100) / 100)
   const goal = rules.latinHonors.find((t) => t.id === focus)
+  // Names over the bands need room: a wide plot and a short scale. Otherwise the legend names them.
+  const named = max <= 3
 
   const Bands = () => (
     <>
@@ -102,8 +104,8 @@ export function GwaScale({ markers, range, focus }: { markers: ScaleMarker[]; ra
         </span>
       </figcaption>
 
-      {/* Narrow screens: inline legend avoids overlapping labels on small tracks */}
-      <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-label md:hidden">
+      {/* Legend, where the names would not fit over the bands */}
+      <ul className={cn('mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-label', named && 'lg:hidden')}>
         {zones(max).map((z) => (
           <li key={z.id} className="inline-flex items-center gap-1.5">
             <span
@@ -116,17 +118,17 @@ export function GwaScale({ markers, range, focus }: { markers: ScaleMarker[]; ra
         ))}
       </ul>
 
-      {/* Region names over the plot (tablet and desktop) */}
+      {/* Region names over the plot (desktop) */}
       <div className={cn(row, 'hidden md:grid')}>
         <span className="hidden md:block" />
         <div className={cn('relative h-6', plotCell, 'row-start-1')}>
-          {zones(max).map((z) => {
+          {named && zones(max).map((z) => {
             const width = pct(z.to) - pct(z.from)
             if (width < 4) return null
             return (
               <span
                 key={z.id}
-                className={cn('absolute -translate-x-1/2 whitespace-nowrap text-label font-medium', ZONE_INK[z.id])}
+                className={cn('absolute hidden -translate-x-1/2 whitespace-nowrap text-label font-medium lg:block', ZONE_INK[z.id])}
                 style={{ left: `${pct((z.from + z.to) / 2)}%` }}
               >
                 {z.id === 'none' ? 'No honors' : z.label}
@@ -317,7 +319,7 @@ export function PointsBudget({
           <>
             <Fraction num={<>{left.toFixed(2)} pts</>} den={<>{fmt.units(R)} remaining units</>} />
             {' = '}
-            <strong className="font-medium text-foreground">{perUnit.toFixed(4)}</strong> max average.
+            <strong className="font-medium text-foreground">{fmt.average(perUnit)}</strong> max average.
           </>
         }
       >

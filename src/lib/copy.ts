@@ -4,6 +4,8 @@ import type { Results, TierResult } from './results'
 export const fmt = {
   /** A target, rounded toward the better grade: 1.4167 becomes "1.41". */
   target: (n: number) => floorTarget(n).toFixed(2),
+  /** An exact average at 4 decimals, cut toward the better grade so it is never kinder than the math. */
+  average: (n: number) => (Math.floor(n * 1e4 + 1e-6) / 1e4).toFixed(4),
   /** A computed GWA at the 4 decimals UP compares. */
   gwa: (n: number) => officialGwa(n).toFixed(4),
   grade: (n: number) => n.toFixed(2),

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Equation, Fraction, Var } from './MathFormula'
 import { fmt } from '@/lib/copy'
+import { meetsCutoff } from '@/lib/gwa'
 import type { Results } from '@/lib/results'
 import { rules } from '@/lib/rules'
 import { semesterLabel, type Semester } from '@/lib/state'
 
 const HEIGHT = 360
 // Left: the y-axis title and ticks. Right: direct labels for the cutoffs and the line's end.
-const PAD = { top: 20, right: 116, bottom: 70, left: 68 }
+const PAD = { top: 26, right: 116, bottom: 70, left: 68 }
 
 /** Two-line column label from the study plan ("3rd year, 1st sem" becomes Y3 / S1), else from the term. */
 function columnLabel(s: Semester): [string, string] {
@@ -29,7 +30,15 @@ interface Column {
 }
 
 const fullName = (s: Semester) => (s.yearLabel ? `${semesterLabel(s)} (${s.yearLabel})` : semesterLabel(s))
-const plottable = (v: number | null): v is number => v !== null && v >= 1 && v <= 5
+const plottable = (v: number | null): v is number => v !== null && v >= 1 - 1e-9 && v <= 5
+
+/** Moves labels down, then back up from `max`, so neighbours sit at least `gap` apart. */
+function spread<L extends { y: number }>(labels: L[], gap: number, max: number): L[] {
+  const out = [...labels].sort((a, b) => a.y - b.y).map((l) => ({ ...l }))
+  for (let i = 1; i < out.length; i++) out[i].y = Math.max(out[i].y, out[i - 1].y + gap)
+  for (let i = out.length - 1; i >= 0; i--) out[i].y = Math.min(out[i].y, i === out.length - 1 ? max : out[i + 1].y - gap)
+  return out
+}
 
 /** A y-range fitted to the data (lower GWA on top), with round tick steps. */
 function fitDomain(values: number[]): { lo: number; hi: number; step: number } {
@@ -62,8 +71,17 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   }, [])
 
   const [hover, setHover] = useState<number | null>(null)
+  // A finger never "leaves" the chart, so a tap anywhere else closes the tooltip.
+  useEffect(() => {
+    if (hover === null) return
+    const close = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('[aria-labelledby="fig1-desc"]')) setHover(null)
+    }
+    window.addEventListener('pointerdown', close)
+    return () => window.removeEventListener('pointerdown', close)
+  }, [hover])
   const narrow = width < 520
-  const pad = narrow ? { top: 34, right: 60, bottom: 64, left: 40 } : PAD
+  const pad = narrow ? { top: 34, right: 68, bottom: 64, left: 40 } : PAD
   const focus = res.focus
   let points = 0
   let units = 0
@@ -149,21 +167,52 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   const projected = ahead.some((c) => c.overall !== null);
   const lastIdx = cols.reduce((a, c, i) => (plottable(c.overall) ? i : a), -1)
   const endValue = lastIdx >= 0 ? cols[lastIdx].overall : null
+  // The line reaches a final GWA only when nothing is left after it. Otherwise it stops at today's, or partway into a plan.
+  const endName = lastIdx === cols.length - 1 && (ahead.length > 0 || res.R <= 0) ? 'Final' : lastIdx < pastCount ? 'Now' : 'Plan'
+  // Right-margin labels share one column, so they are spaced apart instead of printed over each other.
+  const marginLabels = spread(
+    [
+      ...cutoffs.map((t) => ({
+        name: t.short,
+        value: t.maxGwa.toFixed(2),
+        y: y(t.maxGwa),
+        cls: t.id === goal?.id ? 'fill-up-maroon font-semibold' : 'fill-[var(--text-muted)]',
+      })),
+      ...(fanLast && !narrow
+        ? [
+            { name: 'Best', value: fmt.gwa(fanLast.best), y: y(fanLast.best), cls: 'fill-green-ink' },
+            { name: 'Pace', value: fmt.gwa(fanLast.pace), y: y(fanLast.pace), cls: 'fill-[var(--text-muted)]' },
+          ]
+        : []),
+      ...(endValue !== null
+        ? [{ name: endName, value: fmt.gwa(endValue), y: y(endValue) + 0.01, cls: 'fill-up-maroon font-semibold' }]
+        : []),
+    ],
+    narrow ? 27 : 15,
+    base - (narrow ? 12 : 0),
+  )
   const paceDelta = fanLast && goal ? fanLast.pace - goal.maxGwa : null
   const small = colW < 44
   const d = { '--seq': seq } as CSSProperties
-  const requiredAvg = focus?.plan.required
+  const requiredAvg = focus?.plan.required ?? null
+  const free = res.upcoming.filter((u) => u.planned === null)
+  const freeUnits = free.reduce((a, u) => a + u.units, 0)
+  const hasPlan = free.length < ahead.length
   const takeAway = (() => {
-    if (!goal || !ahead.length) {
+    if (!goal || !ahead.length || res.R <= 0) {
       return `Your cumulative GWA across ${pastCount} completed semester${pastCount === 1 ? '' : 's'} is shown as the solid maroon line.`
     }
-    if (focus?.status === 'locked' || (requiredAvg !== null && requiredAvg !== undefined && requiredAvg > 5)) {
+    if (focus?.status === 'locked') {
       return `Your cumulative GWA already secures the ${goal.short} range mathematically. Completing your remaining ${fmt.units(res.R)} units with passing grades and regular load keeps you on track.`
     }
-    if (requiredAvg !== null && requiredAvg !== undefined && requiredAvg >= 1 && requiredAvg <= 5) {
-      return `Averaging ${fmt.target(requiredAvg)} or better across your remaining ${ahead.length} semester${ahead.length === 1 ? '' : 's'} (${fmt.units(res.R)} units) brings your final GWA to ${goal.maxGwa.toFixed(4)}, inside ${goal.short}. Individual semesters above the cutoff line are still fine because your overall weighted average is what counts.`
+    if (requiredAvg === null) {
+      const final = focus!.plan.finalIfPlanned!
+      return `With your what-if plan, your final GWA would be ${fmt.gwa(final)}, ${meetsCutoff(final, goal.maxGwa) ? 'inside' : 'outside'} ${goal.short} (${goal.maxGwa.toFixed(4)}).`
     }
-    return `Right of “Now”, hollow markers show the semester GWA needed and the dashed line projects where your cumulative GWA finishes relative to the ${goal.short} cutoff (${goal.maxGwa.toFixed(4)}).`
+    if (requiredAvg > 5) return `With your what-if plan, any grades in the semesters you haven’t planned keep ${goal.short}.`
+    if (requiredAvg < 1 - 1e-9) return `With your what-if plan, ${goal.short} is out of reach. Change the semesters you planned below.`
+    const scope = hasPlan ? `the ${free.length === 1 ? 'semester' : `${free.length} semesters`} you haven’t planned` : `your remaining ${ahead.length === 1 ? 'semester' : `${ahead.length} semesters`}`
+    return `Averaging ${fmt.target(requiredAvg)} or better across ${scope} (${fmt.units(freeUnits)} units) brings your final GWA to ${goal.maxGwa.toFixed(4)}, inside ${goal.short}. Individual semesters above the cutoff line are still fine because your overall weighted average is what counts.`
   })()
 
   // Subtle honor bands inside the boxed plot frame
@@ -215,6 +264,7 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
         )}
       </ul>
 
+      <div className="relative">
       <div className="w-full overflow-x-auto">
       <svg width={width} height={HEIGHT} role="img" aria-labelledby="fig1-desc" className="block max-w-full overflow-visible">
         <desc id="fig1-desc">
@@ -255,33 +305,20 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
           </text>
         )}
 
-        {/* Honors cutoffs: reference lines, labelled in the right margin; the goal's in maroon */}
+        {/* Honors cutoffs: reference lines, the goal's in maroon; labels are drawn below */}
         {cutoffs.map((t) => {
           const isGoal = t.id === goal?.id
           return (
-            <g key={t.id}>
-              <line
-                x1={pad.left}
-                x2={width - pad.right}
-                y1={y(t.maxGwa)}
-                y2={y(t.maxGwa)}
-                stroke={isGoal ? 'var(--up-maroon)' : 'var(--hairline-strong)'}
-                strokeWidth={isGoal ? 1.25 : 1}
-                strokeDasharray={isGoal ? undefined : '3 3'}
-              />
-              <text x={width - pad.right + 6} y={y(t.maxGwa) + (narrow ? -2 : 4)} className={`text-label tabular ${isGoal ? 'fill-up-maroon font-semibold' : 'fill-[var(--text-muted)]'}`}>
-                {narrow ? (
-                  <>
-                    <tspan>{t.short}</tspan>
-                    <tspan x={width - pad.right + 6} dy={12}>
-                      {t.maxGwa.toFixed(2)}
-                    </tspan>
-                  </>
-                ) : (
-                  `${t.short} ${t.maxGwa.toFixed(2)}`
-                )}
-              </text>
-            </g>
+            <line
+              key={t.id}
+              x1={pad.left}
+              x2={width - pad.right}
+              y1={y(t.maxGwa)}
+              y2={y(t.maxGwa)}
+              stroke={isGoal ? 'var(--up-maroon)' : 'var(--hairline-strong)'}
+              strokeWidth={isGoal ? 1.25 : 1}
+              strokeDasharray={isGoal ? undefined : '3 3'}
+            />
           )
         })}
 
@@ -289,7 +326,13 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
         {pastCount > 0 && pastCount < cols.length && (
           <g>
             <line x1={pad.left + colW * pastCount} x2={pad.left + colW * pastCount} y1={pad.top} y2={base} stroke="var(--text-faint)" strokeDasharray="2 3" />
-            <text x={pad.left + colW * pastCount + 6} y={pad.top + 12} className="fill-[var(--text-muted)] text-label">
+            {/* Left of the line when there is no room for it on the right */}
+            <text
+              x={pad.left + colW * pastCount + (colW * ahead.length < 36 ? -6 : 6)}
+              y={pad.top + 12}
+              textAnchor={colW * ahead.length < 36 ? 'end' : 'start'}
+              className="fill-[var(--text-muted)] text-label"
+            >
               Now
             </text>
           </g>
@@ -301,16 +344,6 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
             <polygon points={fanPolygon} fill="var(--up-green)" opacity={0.09} />
             <polyline points={fanBestLine} fill="none" stroke="var(--up-green)" strokeWidth={1.25} strokeOpacity={0.75} />
             <polyline points={fanPaceLine} fill="none" stroke="var(--text-muted)" strokeWidth={1.1} strokeDasharray="3 3" strokeOpacity={0.85} />
-            {fanLast && !narrow && (
-              <>
-                <text x={width - pad.right + 6} y={y(fanLast.best) + 4} className="fill-green-ink text-label tabular">
-                  Best {fmt.gwa(fanLast.best)}
-                </text>
-                <text x={width - pad.right + 6} y={y(fanLast.pace) + 12} className="fill-[var(--text-muted)] text-label tabular">
-                  Pace {fmt.gwa(fanLast.pace)}
-                </text>
-              </>
-            )}
           </g>
         )}
 
@@ -331,20 +364,6 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
               <rect key={`o${i}`} x={cx(i) - 3.5} y={y(c.overall) - 3.5} width={7} height={7} fill="var(--up-maroon)" stroke="var(--bg)" strokeWidth={1.5} />
             ) : null,
           )}
-          {endValue !== null && (
-            <text x={width - pad.right + 6} y={y(endValue) + (narrow ? 26 : 18)} className="fill-up-maroon text-label font-semibold tabular">
-              {narrow ? (
-                <>
-                  <tspan>Final</tspan>
-                  <tspan x={width - pad.right + 6} dy={12}>
-                    {fmt.gwa(endValue)}
-                  </tspan>
-                </>
-              ) : (
-                `Final ${fmt.gwa(endValue)}`
-              )}
-            </text>
-          )}
         </g>
 
         {/* Semester GWA: filled for semesters done and plans, hollow for the GWA needed */}
@@ -358,7 +377,7 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
                   <circle cx={cx(i)} cy={y(c.value)} r={4.5} fill="var(--up-black)" stroke="var(--bg)" strokeWidth={1.5} />
                 )}
                 {!small && (
-                  <text x={cx(i)} y={y(c.value) - 10} textAnchor="middle" className="fill-[var(--up-black)] text-label tabular">
+                  <text x={cx(i)} y={y(c.value) - 10} textAnchor="middle" stroke="var(--bg)" strokeWidth={3} paintOrder="stroke" className="fill-[var(--up-black)] text-label tabular">
                     {c.kind === 'target' ? fmt.target(c.value) : fmt.grade(c.value)}
                   </text>
                 )}
@@ -366,6 +385,21 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
             ) : null,
           )}
         </g>
+
+        {marginLabels.map((l) => (
+          <text key={l.name} x={width - pad.right + 6} y={l.y + (narrow ? -2 : 4)} className={`text-label tabular ${l.cls}`}>
+            {narrow ? (
+              <>
+                <tspan>{l.name}</tspan>
+                <tspan x={width - pad.right + 6} dy={12}>
+                  {l.value}
+                </tspan>
+              </>
+            ) : (
+              `${l.name} ${l.value}`
+            )}
+          </text>
+        ))}
 
         {/* x-axis */}
         <line x1={pad.left} x2={width - pad.right} y1={base} y2={base} stroke="var(--text-faint)" />
@@ -391,7 +425,7 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
           Semester (year and term)
         </text>
 
-        {/* Hover: the whole column is the target */}
+        {/* The whole column is the target. A tap also fires enter and leave, so touch only toggles on press */}
         {cols.map((_, i) => (
           <g key={`h${i}`}>
             {hover === i && <rect x={pad.left + colW * i} y={pad.top} width={colW} height={innerH} fill="var(--text)" opacity={0.04} />}
@@ -401,16 +435,16 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
               width={colW}
               height={innerH + 40}
               fill="transparent"
-              onPointerEnter={() => setHover(i)}
-              onPointerDown={() => setHover((h) => (h === i ? null : i))}
-              onPointerLeave={() => setHover((h) => (h === i ? null : h))}
+              onPointerEnter={(e) => e.pointerType !== 'touch' && setHover(i)}
+              onPointerDown={(e) => e.pointerType === 'touch' && setHover((h) => (h === i ? null : i))}
+              onPointerLeave={(e) => e.pointerType !== 'touch' && setHover((h) => (h === i ? null : h))}
             />
           </g>
         ))}
       </svg>
       </div>
-
-      {hover !== null && <Tooltip col={cols[hover]} left={cx(hover)} width={width} />}
+      {hover !== null && cols[hover] && <Tooltip col={cols[hover]} left={cx(hover)} width={width} />}
+      </div>
 
       {/* Equation & Source note (academic paper convention) */}
       <Equation
@@ -484,7 +518,7 @@ function Tooltip({ col, left, width }: { col: Column; left: number; width: numbe
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute top-16 z-10 w-56 rounded-lg border border-border bg-background px-3 py-2 text-caption"
+      className="pointer-events-none absolute bottom-full z-10 w-56 rounded-lg border border-border bg-background px-3 py-2 text-caption"
       style={{ left: Math.max(0, Math.min(width - 224, left - 112)) }}
     >
       <p className="font-medium">{col.name}</p>

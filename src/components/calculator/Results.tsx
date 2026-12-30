@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { fmt, mixHint, statusCopy, type Tone } from '@/lib/copy'
+import { meetsCutoff } from '@/lib/gwa'
 import { useMotion } from '@/lib/motion'
 import { computeResults, type Results, type TierResult } from '@/lib/results'
 import { buildRoadmapStats, exportFileStem, renderRoadmapDoc } from '@/lib/roadmapExport'
@@ -292,7 +293,7 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
           {required === null ? (
             <p className="mt-2 font-display text-[1.75rem] leading-tight">
               Your what-if plan finishes at <span className="tabular text-up-maroon">{fmt.gwa(focus.plan.finalIfPlanned!)}</span>
-              {focus.plan.finalIfPlanned! <= focus.tier.maxGwa + 1e-9 ? `, inside ${focus.tier.short}.` : `, outside ${focus.tier.short}.`}
+              {meetsCutoff(focus.plan.finalIfPlanned!, focus.tier.maxGwa) ? `, inside ${focus.tier.short}.` : `, outside ${focus.tier.short}.`}
             </p>
           ) : locked ? (
             <p className="mt-2 font-display text-[1.75rem] leading-tight">Any passing grades keep {focus.tier.short}. Just avoid an underload.</p>
@@ -310,7 +311,7 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
               </div>
               <p className="mt-3 text-body-sm">
                 as your <strong className="font-medium">semester GWA</strong> in{' '}
-                {planned ? `each of the ${freeCount} semesters you haven’t planned` : freeCount === 1 ? 'your last semester' : `each of your ${freeCount} remaining semesters`}{' '}
+                {planned ? (freeCount === 1 ? 'the one semester you haven’t planned' : `each of the ${freeCount} semesters you haven’t planned`) : freeCount === 1 ? 'your last semester' : `each of your ${freeCount} remaining semesters`}{' '}
                 ({fmt.units(res.upcoming.filter((u) => u.planned === null).reduce((a, u) => a + u.units, 0))} units).
               </p>
               <p className="mt-1 text-caption text-muted-foreground">{mixHint(required)}</p>
