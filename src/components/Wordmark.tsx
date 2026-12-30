@@ -17,13 +17,13 @@ export function Wordmark({ size = 'lg', animate = true, className }: { size?: 's
     <span
       role="img"
       aria-label="BELaude: be loud, be a laude"
-      className={cn('inline-flex flex-col items-start font-pixel leading-none', !animate && 'wm-static', className)}
+      className={cn('inline-flex flex-col items-start font-serif tracking-[0.02em] leading-none', !animate && 'wm-static', className)}
     >
       {LINES.map((line, i) => (
         <span
           key={line.text}
           aria-hidden
-          className={cn('wm-line', size === 'lg' ? 'px-3 py-2 text-[2.0625rem] sm:text-[2.75rem]' : 'px-1.5 py-1 text-pixel', line.className, 'leading-none')}
+          className={cn('wm-line', size === 'lg' ? 'px-3 py-2 text-[2.0625rem] sm:text-[2.75rem]' : 'px-1.5 py-1 text-sm', line.className, 'leading-none')}
           style={{ ...line.style, '--i': i } as CSSProperties}
         >
           <span>{line.text}</span>

@@ -1,9 +1,9 @@
 import { ArrowSquareOut, GithubLogo } from '@phosphor-icons/react'
 import { useState } from 'react'
+import { Fleuron } from '@/components/Fleuron'
 import { CampusScene } from '@/components/ascii'
 import { NashDialog } from '@/components/NashDialog'
 import { ReportButton } from '@/components/ReportDialog'
-import { SablayLine } from '@/components/SablayLine'
 import { Button } from '@/components/ui/button'
 import { useMotion } from '@/lib/motion'
 import { href } from '@/lib/router'
@@ -24,8 +24,8 @@ export function SiteFooter() {
   const { reduced, preference, setPreference } = useMotion()
   const [asking, setAsking] = useState(false)
   return (
-    <footer className="mt-24 bg-surface-alt sm:mt-32">
-      <SablayLine />
+    <footer className="mt-16 sm:mt-20">
+      <Fleuron />
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
         <CampusScene className="text-up-maroon" />
       </div>

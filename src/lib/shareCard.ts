@@ -14,7 +14,7 @@ const C = {
 }
 const FONTS = {
   sans: '"Geist Variable", "Helvetica Neue", sans-serif',
-  pixel: '"Departure Mono", ui-monospace, monospace', // logo only
+  serif: '"Young Serif", Georgia, serif', // wordmark only
 }
 
 export function canShare(res: Results): boolean {
@@ -35,7 +35,7 @@ export async function renderShareCard(res: Results): Promise<Blob | null> {
     ['600 60px', '600 140px'].map((s) => document.fonts.load(`${s} ${FONTS.sans}`)).concat([
       document.fonts.load(`30px ${FONTS.sans}`),
       document.fonts.load(`600 24px ${FONTS.sans}`),
-      document.fonts.load(`20px ${FONTS.pixel}`),
+      document.fonts.load(`22px ${FONTS.serif}`),
     ]),
   ).catch(() => undefined)
 
@@ -82,7 +82,7 @@ export async function renderShareCard(res: Results): Promise<Blob | null> {
     { text: 'BE A', bg: C.green, fg: '#FFFFFF' },
     { text: 'LAUDE', bg: C.gold, fg: C.black },
   ]
-  ctx.font = `20px ${FONTS.pixel}`
+  ctx.font = `22px ${FONTS.serif}`
   lines.forEach((l, i) => {
     const y = 56 + i * 34
     ctx.fillStyle = l.bg

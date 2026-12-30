@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { DISK_CENTRE, GROWTH, LAUREL_LEFT, LAUREL_RIGHT, SUNFLOWER, type ArtFrame } from './art'
+import { DISK_CENTRE, GROWTH, SUNFLOWER, type ArtFrame } from './art'
 import { CAMPUS, CAMPUS_SIZE } from './campus'
 import { useInView, useMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -275,24 +275,6 @@ export function CampusScene({ className }: { className?: string }) {
   )
 }
 
-/** Two laurel sprigs framing a tier name; they slide in from both sides. */
-export function Laurel({ children, active }: { children: ReactNode; active: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      {active && (
-        <pre aria-hidden className="braille laurel-left text-[6px] text-up-green">
-          {LAUREL_LEFT.join('\n')}
-        </pre>
-      )}
-      {children}
-      {active && (
-        <pre aria-hidden className="braille laurel-right text-[6px] text-up-green">
-          {LAUREL_RIGHT.join('\n')}
-        </pre>
-      )}
-    </span>
-  )
-}
 
 /**
  * Rolls a number in from 0 on first appearance. Later changes (typing a what-if) update
