@@ -19,7 +19,44 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>BELaude needs JavaScript to do the math. Everything runs in your browser.</noscript>
+    <noscript>
+      <style>
+        .noscript-shell {
+          max-width: 36rem;
+          margin: 4rem auto;
+          padding: 2rem;
+          border: 1px solid #eaeaea;
+          border-radius: 0.75rem;
+          font-family: 'Helvetica Neue', Helvetica, system-ui, sans-serif;
+          color: #111111;
+          line-height: 1.6;
+        }
+        .noscript-shell h1 {
+          margin: 0.75rem 0 0;
+          font-size: 1.5rem;
+          line-height: 1.2;
+          letter-spacing: -0.02em;
+        }
+        .noscript-shell p {
+          margin: 0.75rem 0 0;
+          color: #6b6a66;
+        }
+        .noscript-badge {
+          display: inline-block;
+          padding: 0.15rem 0.6rem;
+          border-radius: 999px;
+          background: #f1f0ed;
+          color: #8b1335;
+          font-size: 0.8125rem;
+          font-weight: 500;
+        }
+      </style>
+      <div class="noscript-shell">
+        <span class="noscript-badge">JavaScript required</span>
+        <h1>BELaude needs JavaScript to run the math.</h1>
+        <p>Everything is computed locally in your browser so your grades never leave your device. Enable JavaScript and reload this page to continue.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

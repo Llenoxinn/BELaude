@@ -37,7 +37,7 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
   const [moved, setMoved] = useState<string | null>(null)
   useEffect(() => {
     if (!moved) return
-    document.querySelector<HTMLElement>(`#sem-${moved} [aria-pressed="true"]`)?.focus()
+    document.getElementById(`sem-${moved}`)?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus()
     setMoved(null)
   }, [moved])
 

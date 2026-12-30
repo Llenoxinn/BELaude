@@ -1,26 +1,42 @@
 import { useEffect, useState } from 'react'
 
-export type Route = '/' | '/calculator' | '/gwa'
+export type Route = '/' | '/gwa' | '/calculator' | '/404'
+export type KnownRoute = Exclude<Route, '/404'>
 
-const ROUTES: Route[] = ['/', '/calculator', '/gwa']
+const ROUTES: KnownRoute[] = ['/', '/gwa', '/calculator']
 
-/** Hash routes ("#/calculator", "#/gwa") so the static build works on any host. Plain "#faq" anchors stay on the landing page. */
-function parse(hash: string): Route {
-  if (!hash.startsWith('#/')) return '/'
-  const path = hash.slice(1) as Route
-  return ROUTES.includes(path) ? path : '/'
+export interface RouteMatch {
+  route: Route
+  /** The unrecognized hash path when route is '/404', otherwise null. */
+  unknownPath: string | null
 }
 
-export function useRoute(): Route {
-  const [route, setRoute] = useState(() => parse(window.location.hash))
+/** Hash routes ("#/calculator", "#/gwa") so the static build works on any host. Plain "#faq" anchors stay on the landing page. */
+export function parseRoute(hash: string): RouteMatch {
+  if (!hash.startsWith('#/')) return { route: '/', unknownPath: null }
+  const raw = hash.slice(1)
+  const withoutQuery = raw.split('?')[0] ?? raw
+  const normalized = withoutQuery.length > 1 ? withoutQuery.replace(/\/+$/, '') : withoutQuery
+  if (ROUTES.includes(normalized as KnownRoute)) {
+    return { route: normalized as KnownRoute, unknownPath: null }
+  }
+  return { route: '/404', unknownPath: raw }
+}
+
+export function useRouteMatch(): RouteMatch {
+  const [match, setMatch] = useState(() => parseRoute(window.location.hash))
   useEffect(() => {
-    const onChange = () => setRoute(parse(window.location.hash))
+    const onChange = () => setMatch(parseRoute(window.location.hash))
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
-  return route
+  return match
 }
 
-export function href(route: Route): string {
+export function useRoute(): Route {
+  return useRouteMatch().route
+}
+
+export function href(route: KnownRoute): string {
   return `#${route}`
 }

@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 
 function OutLink({ href, children }: { href: string; children: string }) {
   return (
-    <a className="inline-flex min-h-11 items-center gap-1.5 text-body-sm" href={href} target="_blank" rel="noreferrer">
+    <a className="inline-flex min-h-11 items-center gap-1.5 text-body-sm" href={href} target="_blank" rel="noopener noreferrer">
       <span className="link-draw">{children}</span>
       <ArrowSquareOut aria-hidden className="size-3.5 text-muted-foreground" />
       <span className="sr-only">(opens in a new tab)</span>
@@ -40,7 +40,7 @@ export function SiteFooter() {
             <a
               href={GITHUB_PROFILE_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               onClick={(e) => {
                 // Ctrl/Cmd/Shift-clicks and middle clicks go straight through
                 if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -58,7 +58,7 @@ export function SiteFooter() {
             onNo={() => setAsking(false)}
             onYes={() => {
               setAsking(false)
-              window.open(GITHUB_PROFILE_URL, '_blank', 'noreferrer')
+              window.open(GITHUB_PROFILE_URL, '_blank', 'noopener,noreferrer')
             }}
           />
         </div>

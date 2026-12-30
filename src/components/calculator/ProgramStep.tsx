@@ -9,6 +9,7 @@ import { ConfirmDialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { campuses, notCounted, programGwaUnits } from '@/lib/programs'
+import { safeExternalUrl } from '@/lib/security'
 import { formatDate, yearRanges } from '@/lib/site'
 import type { Program } from '@/lib/programs'
 import { activeProgram, OTHER_CAMPUS, parseNumber, type StudentType } from '@/lib/state'
@@ -232,16 +233,23 @@ function ProgramSummary({ program, onEdit }: { program: Program; onEdit: () => v
         ))}
         <li className="pl-[1.625rem] text-muted-foreground">
           From the{' '}
-          <a
-            href={program.source}
-            target="_blank"
-            rel="noreferrer"
-            className="text-foreground underline decoration-border underline-offset-[3px] hover:decoration-current"
-          >
-            UP Cebu study plan
-            <ArrowSquareOut aria-hidden className="ml-0.5 inline size-3.5 align-[-2px]" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          {(() => {
+            const safeSource = safeExternalUrl(program.source)
+            return safeSource ? (
+              <a
+                href={safeSource}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline decoration-border underline-offset-[3px] hover:decoration-current"
+              >
+                UP Cebu study plan
+                <ArrowSquareOut aria-hidden className="ml-0.5 inline size-3.5 align-[-2px]" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <span className="text-foreground">UP Cebu study plan</span>
+            )
+          })()}
           {program.curriculum && ` (${yearRanges(program.curriculum)})`}, retrieved {formatDate(program.retrievedOn)}.
         </li>
       </ul>
