@@ -39,7 +39,7 @@ export function Dialog({
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-border bg-background p-0 text-foreground shadow-lg',
+        'm-auto w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-lg border border-border bg-background p-0 text-foreground shadow-lg',
         'backdrop:bg-[rgb(17_17_17/0.4)] open:animate-[pop-in_200ms_var(--ease-out)]',
         className,
       )}
