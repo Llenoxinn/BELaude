@@ -2,7 +2,6 @@ import { useEffect, useId, useState, type CSSProperties, type ReactNode } from '
 import { ArrowRight, Minus, Plus } from '@phosphor-icons/react'
 import { HeroSunflower } from '@/components/ascii'
 import { SkyCanvas } from '@/components/SkyCanvas'
-import { SablayLine } from '@/components/SablayLine'
 import { Term, GLOSSARY } from '@/components/Term'
 import { Button } from '@/components/ui/button'
 import { mixHint } from '@/lib/copy'
@@ -79,7 +78,6 @@ export function Landing() {
 
       {/* Two tools, beside the arch illustration */}
       <section aria-labelledby="tools-title" className="border-b border-border">
-        <SablayLine />
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <div className="max-w-3xl">
             <div>

@@ -26,7 +26,7 @@ The fonts are self-hosted through [Fontsource](https://fontsource.org).
 
 ## Artwork
 
-- **Sunflower logo, sky shader and Sablay line** are original works made for BELaude and are covered by the MIT License.
+- **Sunflower logo and sky shader** are original works made for BELaude and are covered by the MIT License.
 - **Braille sunflower and campus dot art** were made by the author with the scripts in `scripts/`.
 
 ## Data and rules
