@@ -1,9 +1,9 @@
 import { ArrowSquareOut, GithubLogo } from '@phosphor-icons/react'
 import { useState } from 'react'
+import { Fleuron } from '@/components/Fleuron'
 import { CampusScene } from '@/components/ascii'
 import { NashDialog } from '@/components/NashDialog'
 import { ReportButton } from '@/components/ReportDialog'
-import { SablayLine } from '@/components/SablayLine'
 import { Button } from '@/components/ui/button'
 import { useMotion } from '@/lib/motion'
 import { href } from '@/lib/router'
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 
 function OutLink({ href, children }: { href: string; children: string }) {
   return (
-    <a className="inline-flex min-h-11 items-center gap-1.5 text-body-sm" href={href} target="_blank" rel="noreferrer">
+    <a className="inline-flex min-h-11 items-center gap-1.5 text-body-sm" href={href} target="_blank" rel="noopener noreferrer">
       <span className="link-draw">{children}</span>
       <ArrowSquareOut aria-hidden className="size-3.5 text-muted-foreground" />
       <span className="sr-only">(opens in a new tab)</span>
@@ -24,8 +24,8 @@ export function SiteFooter() {
   const { reduced, preference, setPreference } = useMotion()
   const [asking, setAsking] = useState(false)
   return (
-    <footer className="mt-24 bg-surface-alt sm:mt-32">
-      <SablayLine />
+    <footer className="mt-16 sm:mt-20">
+      <Fleuron />
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
         <CampusScene className="text-up-maroon" />
       </div>
@@ -40,7 +40,7 @@ export function SiteFooter() {
             <a
               href={GITHUB_PROFILE_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               onClick={(e) => {
                 // Ctrl/Cmd/Shift-clicks and middle clicks go straight through
                 if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -58,7 +58,7 @@ export function SiteFooter() {
             onNo={() => setAsking(false)}
             onYes={() => {
               setAsking(false)
-              window.open(GITHUB_PROFILE_URL, '_blank', 'noreferrer')
+              window.open(GITHUB_PROFILE_URL, '_blank', 'noopener,noreferrer')
             }}
           />
         </div>
@@ -73,8 +73,13 @@ export function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a className="inline-flex min-h-11 items-center text-body-sm" href="#how">
-                  <span className="link-draw">How it works</span>
+                <a className="inline-flex min-h-11 items-center text-body-sm" href={href('/gwa')}>
+                  <span className="link-draw">Grade calculator</span>
+                </a>
+              </li>
+              <li>
+                <a className="inline-flex min-h-11 items-center text-body-sm" href="#rules">
+                  <span className="link-draw">UP rules</span>
                 </a>
               </li>
               <li>
@@ -111,11 +116,11 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between md:gap-12">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 md:flex-row md:items-center md:justify-between md:gap-12">
           <div className="max-w-[72ch] text-caption text-muted-foreground">
             <p>
-              <span className="text-foreground">Unofficial.</span> Made by a UP student, not by UP. Your grades stay on your
-              device, and the University Registrar decides final honors.
+              BELaude is a student project and is not affiliated with the University of the Philippines. Your grades are saved
+              only in this browser. The University Registrar has the final say on honors.
             </p>
           </div>
           <button

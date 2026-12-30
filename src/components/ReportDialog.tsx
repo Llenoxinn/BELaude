@@ -1,12 +1,30 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { WarningCircle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { isValidEmail } from '@/lib/security'
 import { REPORT_KEY } from '@/lib/site'
 
-type Phase = 'idle' | 'sending' | 'sent' | 'failed' | 'unset'
+type Phase = 'idle' | 'sending' | 'sent' | 'failed' | 'timeout' | 'unset'
+
+const SUBMIT_TIMEOUT_MS = 15_000
+
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
+  useEffect(() => {
+    const onOnline = () => setOnline(true)
+    const onOffline = () => setOnline(false)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [])
+  return online
+}
 
 export interface ReportSpec {
   title: string
@@ -26,38 +44,63 @@ export function ReportDialog({ open, onClose, spec }: { open: boolean; onClose: 
   const [email, setEmail] = useState('')
   const [phase, setPhase] = useState<Phase>('idle')
   const [noteError, setNoteError] = useState(false)
+  const [emailError, setEmailError] = useState(false)
+  const online = useOnline()
+  const controllerRef = useRef<AbortController | null>(null)
   // Several report buttons can be on one page, each with its own dialog: ids must not collide.
   const uid = useId()
-  const ids = { note: `${uid}-note`, noteError: `${uid}-note-error`, email: `${uid}-email` }
+  const ids = { note: `${uid}-note`, noteError: `${uid}-note-error`, email: `${uid}-email`, emailError: `${uid}-email-error` }
+
+  useEffect(() => {
+    return () => controllerRef.current?.abort()
+  }, [])
 
   const close = () => {
+    controllerRef.current?.abort()
+    controllerRef.current = null
+    if (phase === 'sending') setPhase('idle')
     onClose()
     if (phase === 'sent') {
       setPhase('idle')
       setNote('')
+      setEmail('')
+      setEmailError(false)
+      setNoteError(false)
     }
   }
 
   const send = async () => {
-    if (spec.noteRequired && !note.trim()) {
-      setNoteError(true)
+    const missingNote = Boolean(spec.noteRequired && !note.trim())
+    const badEmail = Boolean(email.trim() && !isValidEmail(email))
+    setNoteError(missingNote)
+    setEmailError(badEmail)
+    if (missingNote) {
       document.getElementById(ids.note)?.focus()
       return
     }
-    setNoteError(false)
+    if (badEmail) {
+      document.getElementById(ids.email)?.focus()
+      return
+    }
+    if (!online) return
     if (!REPORT_KEY) {
       setPhase('unset')
       return
     }
     setPhase('sending')
+    const controller = new AbortController()
+    controllerRef.current = controller
+    const timer = window.setTimeout(() => controller.abort('timeout'), SUBMIT_TIMEOUT_MS)
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           access_key: REPORT_KEY,
           subject: spec.subject,
           from_name: 'BELaude report',
+          botcheck: '',
           ...Object.fromEntries(spec.facts),
           Note: note.trim() || '(none)',
           ...(email.trim() ? { email: email.trim() } : {}),
@@ -66,7 +109,10 @@ export function ReportDialog({ open, onClose, spec }: { open: boolean; onClose: 
       const data = (await res.json()) as { success?: boolean }
       setPhase(res.ok && data.success ? 'sent' : 'failed')
     } catch {
-      setPhase('failed')
+      setPhase(controller.signal.reason === 'timeout' ? 'timeout' : 'failed')
+    } finally {
+      window.clearTimeout(timer)
+      if (controllerRef.current === controller) controllerRef.current = null
     }
   }
 
@@ -93,7 +139,7 @@ export function ReportDialog({ open, onClose, spec }: { open: boolean; onClose: 
           noValidate
           onSubmit={(e) => {
             e.preventDefault()
-            if (phase !== 'sending') void send()
+            if (phase !== 'sending' && online) void send()
           }}
         >
           {spec.facts.length > 0 && (
@@ -121,7 +167,10 @@ export function ReportDialog({ open, onClose, spec }: { open: boolean; onClose: 
             value={note}
             aria-invalid={noteError || undefined}
             aria-describedby={noteError ? ids.noteError : undefined}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={(e) => {
+              setNote(e.target.value)
+              if (noteError) setNoteError(false)
+            }}
             placeholder={spec.notePlaceholder}
             className="mt-1.5 w-full rounded-[6px] border border-input bg-background px-3 py-2 text-base placeholder:text-faint focus-visible:border-up-maroon focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-up-maroon aria-invalid:border-up-maroon sm:text-body-sm"
           />
@@ -135,18 +184,46 @@ export function ReportDialog({ open, onClose, spec }: { open: boolean; onClose: 
           <Label htmlFor={ids.email} className="mt-4 block">
             Email for a reply <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
-          <Input id={ids.email} name="email" type="email" autoComplete="email" className="mt-1.5" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            id={ids.email}
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            className="mt-1.5"
+            value={email}
+            aria-invalid={emailError || undefined}
+            aria-describedby={emailError ? ids.emailError : undefined}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              if (emailError) setEmailError(false)
+            }}
+          />
+          {emailError && (
+            <p id={ids.emailError} className="mt-1.5 flex items-start gap-1.5 text-caption text-up-maroon">
+              <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+              Enter a valid email address, or leave it blank.
+            </p>
+          )}
 
-          {/* Rendered empty first so a failure is announced when it appears */}
+          {/* Rendered empty first so a failure or offline notice is announced when it appears */}
           <div role="status" className="mt-3 text-caption">
-            {(phase === 'failed' || phase === 'unset') && (
+            {!online && (
+              <p className="flex items-start gap-1.5 text-gold-ink">
+                <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+                You appear to be offline. Reconnect to send a report. The calculator still works offline.
+              </p>
+            )}
+            {online && (phase === 'failed' || phase === 'timeout' || phase === 'unset') && (
               <p className="flex items-start gap-1.5 text-up-maroon">
                 <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-                {phase === 'failed'
-                  ? 'The report didn’t go through. Check your connection and try again.'
-                  : import.meta.env.DEV
-                    ? 'Reports can’t be sent yet: add VITE_WEB3FORMS_KEY to .env.local and restart the dev server.'
-                    : 'Reports can’t be sent right now. Please try again later.'}
+                {phase === 'timeout'
+                  ? 'The request timed out. Check your connection and try again.'
+                  : phase === 'failed'
+                    ? 'The report didn’t go through. Check your connection and try again.'
+                    : import.meta.env.DEV
+                      ? 'Reports can’t be sent yet: add VITE_WEB3FORMS_KEY to .env.local and restart the dev server.'
+                      : 'Reports can’t be sent right now. Please try again later.'}
               </p>
             )}
           </div>
@@ -155,7 +232,7 @@ export function ReportDialog({ open, onClose, spec }: { open: boolean; onClose: 
             <Button type="button" variant="outline" onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" aria-disabled={phase === 'sending' || undefined}>
+            <Button type="submit" disabled={!online} aria-disabled={phase === 'sending' || !online || undefined}>
               {phase === 'sending' ? 'Sending…' : 'Send report'}
             </Button>
           </div>

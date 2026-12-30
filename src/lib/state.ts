@@ -1,7 +1,9 @@
-import { findProgram, programGwaUnits, semesterGwaUnits, type Program } from './programs'
-import type { TierId } from './rules'
+import { findProgram, programGwaUnits, semesterGwaUnits, type Program, type ProgramCourse } from './programs'
+import { rules, type TierId } from './rules'
 
 export type Term = 1 | 2 | 3 // 3 = midyear
+
+export type StudentType = 'regular' | 'transferee-t2' | 'shiftee' | 'irregular'
 
 export interface Course {
   id: string
@@ -25,14 +27,20 @@ export interface Semester {
   /** Option A: the semester GWA and its GWA-counted units. */
   gwa: string
   units: string
+  /** Optional failed (5.00) units included inside `units` when entering by semester GWA. */
+  failedUnits?: string
   courses: Course[]
   /** For upcoming semesters: expected GWA-counted units, and an optional planned GWA (what-if). */
   plannedUnits: string
   plannedGwa: string
+  /** True when a light regular semester (< 15 units) has an approved underload permit. */
+  underloadExcused?: boolean
   /** True while `units` / `plannedUnits` hold BELaude's fill-in rather than what the student typed:
    *  a rebuild may replace them (for example with the study plan's units). */
   unitsAuto?: boolean
   plannedAuto?: boolean
+  /** True while `courses` is the study plan's untouched list; false once the student changes it. Unset: never prefilled. */
+  coursesAuto?: boolean
   /** Added by the student (extra year, midyear), so it is kept when the list is rebuilt. */
   extra?: boolean
 }
@@ -43,12 +51,18 @@ export interface AppState {
   campusId: string
   programId: string
   custom: { totalUnits: string; semesters: string }
+  /** Student pathway for UP rules: regular, T2 transferee (external), shiftee/T1, or irregular/delayed. */
+  studentType: StudentType
+  /** Credited academic units from outside UP (T2 transferees only; excluded from UP GWA). */
+  creditedUnits: string
   batchYear: string
   /** Asked only when every semester in the study plan is already past. */
   graduated: boolean | null
   /** A graduate's GWA from their transcript, to check BELaude's math against. */
   officialGwa: string
   semesters: Semester[]
+  /** Study plan terms the student removed (as `termKey`), and the plan they were removed from. */
+  removed: { plan: string; terms: number[] } | null
   focusTier: TierId | ''
 }
 
@@ -61,10 +75,13 @@ export const initialState: AppState = {
   campusId: 'upc',
   programId: '',
   custom: { totalUnits: '', semesters: '8' },
+  studentType: 'regular',
+  creditedUnits: '',
   batchYear: '',
   graduated: null,
   officialGwa: '',
   semesters: [],
+  removed: null,
   focusTier: '',
 }
 
@@ -80,13 +97,24 @@ export function termKey(ay: number, term: Term): number {
   return ay * 10 + term
 }
 
-/** The term in progress on a date: Aug to Dec is 1st sem, Jan to May 2nd sem, Jun and Jul midyear. */
-export function currentTerm(now: Date): { ay: number; term: Term } {
-  const m = now.getMonth()
+/**
+ * The term in progress on a date or, between terms, the next one (`started` is false until classes begin).
+ * A term is over the day after its last final exam.
+ */
+export function currentTerm(now: Date): { ay: number; term: Term; started: boolean } {
+  const { firstSem, secondSem, midyear } = rules.academicCalendar
   const y = now.getFullYear()
-  if (m >= 7) return { ay: y, term: 1 }
-  if (m <= 4) return { ay: y - 1, term: 2 }
-  return { ay: y - 1, term: 3 }
+  const day = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  if (day > firstSem.end) return { ay: y, term: 2, started: false }
+  if (day <= secondSem.end) return { ay: y - 1, term: 2, started: day >= secondSem.start }
+  if (day <= midyear.end) return { ay: y - 1, term: 3, started: day >= midyear.start }
+  return { ay: y, term: 1, started: day >= firstSem.start }
+}
+
+/** Over by the calendar but still marked as not done: grades may be pending, so the student decides. */
+export function endedNotDone(s: Semester, now: Date): boolean {
+  const cur = currentTerm(now)
+  return s.status !== 'done' && termKey(s.ay, s.term) < termKey(cur.ay, cur.term)
 }
 
 export function termName(term: Term): string {
@@ -130,6 +158,7 @@ interface Slot {
   term: Term
   yearLabel: string
   nominalUnits: number | null
+  courses: ProgramCourse[]
   /** True when the units are a guess (own numbers), not read from a study plan. */
   estimated: boolean
 }
@@ -153,6 +182,7 @@ function programSlots(state: AppState, batch: number): Slot[] {
         term,
         yearLabel: sem.label,
         nominalUnits: semesterGwaUnits(sem),
+        courses: sem.courses ?? [],
         estimated: false,
       })
       if (term === 3 || (term === 2 && program.semesters[slots.length]?.kind !== 'midyear')) ay += 1
@@ -170,6 +200,7 @@ function programSlots(state: AppState, batch: number): Slot[] {
     term: (i % 2 === 0 ? 1 : 2) as Term,
     yearLabel: `${ordinal(Math.floor(i / 2) + 1)} year, ${termName((i % 2 === 0 ? 1 : 2) as Term)}`,
     nominalUnits: whole ? base + (i >= count - extra ? 1 : 0) : null,
+    courses: [],
     estimated: true,
   }))
 }
@@ -204,6 +235,22 @@ export function blankSemester(ay: number, term: Term, now: Date, extra: Partial<
   }
 }
 
+/** The study plan's courses as rows waiting for a grade. */
+function planCourses(slot: Slot): Pick<Semester, 'courses' | 'coursesAuto'> {
+  return {
+    courses: slot.courses.map((c) => ({
+      id: newId('c'),
+      code: c.code,
+      title: c.title ?? '',
+      units: String(c.units),
+      grade: '',
+      expectedGrade: '',
+      ...(c.countsInGWA !== undefined ? { countsInGWA: c.countsInGWA } : {}),
+    })),
+    coursesAuto: slot.courses.length ? true : undefined,
+  }
+}
+
 function hasData(s: Semester): boolean {
   return s.gwa !== '' || s.courses.some((c) => c.grade !== '') || s.plannedGwa !== ''
 }
@@ -217,7 +264,11 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
   if (batch === null) return state.semesters
   const existing = new Map(state.semesters.map((s) => [termKey(s.ay, s.term), s]))
   const used = new Set<number>()
-  const built = programSlots(state, batch).map((slot) => {
+  const slots = programSlots(state, batch)
+  const removed = removedTerms(state)
+  const wanted = slots.filter((slot) => !removed.includes(termKey(slot.ay, slot.term)))
+  // With every term removed there would be no list to work with, so the plan starts over.
+  const built = (wanted.length || state.semesters.length ? wanted : slots).map((slot) => {
     const key = termKey(slot.ay, slot.term)
     const prev = existing.get(key)
     const units = slot.nominalUnits !== null ? String(slot.nominalUnits) : ''
@@ -228,8 +279,11 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
       // Units the student typed are kept; BELaude's own fill-ins follow the current plan.
       const keepUnits = prev.units !== '' && !prev.unitsAuto
       const keepPlanned = prev.plannedUnits !== '' && !prev.plannedAuto
+      // An emptied list (false) stays empty; a list typed before prefilling existed (unset) stays too.
+      const keepCourses = prev.coursesAuto === false || (!prev.coursesAuto && prev.courses.length > 0)
       return {
         ...prev,
+        ...(keepCourses ? {} : planCourses(slot)),
         yearLabel: slot.yearLabel,
         units: keepUnits ? prev.units : doneUnits,
         unitsAuto: keepUnits ? prev.unitsAuto : doneUnits !== '',
@@ -239,6 +293,7 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
     }
     // Semester GWA and units are the default; entering each course is optional.
     return blankSemester(slot.ay, slot.term, now, {
+      ...planCourses(slot),
       yearLabel: slot.yearLabel,
       units: doneUnits,
       unitsAuto: doneUnits !== '',
@@ -252,6 +307,43 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
     .filter((s) => s.ay >= batch && !used.has(termKey(s.ay, s.term)) && (hasData(s) || s.extra))
     .map((s) => ({ ...s, yearLabel: yearLabelFor(s.ay, s.term, batch) }))
   return sortSemesters([...built, ...kept])
+}
+
+/** Removals only hold for the program and batch they were made in; in another plan those terms are different. */
+function planId(s: AppState): string {
+  return [s.campusId, s.programId, s.batchYear.trim(), s.programId ? '' : s.custom.semesters.trim()].join('|')
+}
+
+/** Terms the student removed from the current plan and has not added again. */
+export function removedTerms(state: AppState): number[] {
+  if (state.removed?.plan !== planId(state)) return []
+  const listed = new Set(state.semesters.map((s) => termKey(s.ay, s.term)))
+  return state.removed.terms.filter((key) => !listed.has(key))
+}
+
+/** Removes a semester for good: rebuilding the list does not bring it back, `restoreSemesters` does. */
+export function removeSemester(state: AppState, id: string, now = new Date()): AppState {
+  const gone = state.semesters.find((s) => s.id === id)
+  if (!gone) return state
+  const next = { ...state, semesters: state.semesters.filter((s) => s.id !== id) }
+  const key = termKey(gone.ay, gone.term)
+  // One the student added is not in the plan, so there is nothing to remember.
+  if (!buildSemesters(next, now).some((s) => termKey(s.ay, s.term) === key)) return next
+  return { ...next, removed: { plan: planId(state), terms: [...removedTerms(state), key] } }
+}
+
+export function restoreSemesters(state: AppState, now = new Date()): AppState {
+  const next = { ...state, removed: null }
+  return { ...next, semesters: buildSemesters(next, now) }
+}
+
+/**
+ * Brings a saved list up to date with the study plan (fill-ins, prefilled courses) without
+ * putting back semesters the student removed.
+ */
+export function refreshSemesters(state: AppState, now = new Date()): AppState {
+  const rebuilt = new Map(buildSemesters(state, now).map((s) => [s.id, s]))
+  return { ...state, semesters: state.semesters.map((s) => rebuilt.get(s.id) ?? s) }
 }
 
 /**
@@ -288,9 +380,8 @@ export function loadState(): AppState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
-    const state = parseImport(raw)
-    // Saves from before fill-ins were tracked may hold a guess like 19.38: rebuild once to replace it.
-    return state.semesters.some((s) => s.unitsAuto || s.plannedAuto) ? { ...state, semesters: buildSemesters(state) } : state
+    // Saves from before fill-ins were tracked may hold a guess like 19.38, or no course list.
+    return refreshSemesters(parseImport(raw))
   } catch {
     return null
   }
@@ -319,9 +410,12 @@ export function parseImport(text: string): AppState {
   if (!data || data.version !== 1 || !Array.isArray(data.semesters)) {
     throw new Error('This file is not a BELaude backup.')
   }
+  const validTypes: StudentType[] = ['regular', 'transferee-t2', 'shiftee', 'irregular']
   return {
     ...initialState,
     ...data,
+    studentType: validTypes.includes(data.studentType as StudentType) ? (data.studentType as StudentType) : 'regular',
+    creditedUnits: asText(data.creditedUnits),
     batchYear: asText(data.batchYear),
     officialGwa: asText(data.officialGwa),
     custom: { totalUnits: asText(data.custom?.totalUnits), semesters: asText(data.custom?.semesters ?? initialState.custom.semesters) },
@@ -331,8 +425,10 @@ export function parseImport(text: string): AppState {
       // A hand-edited file may hold numbers where the form keeps text.
       gwa: asText(s.gwa),
       units: asText(s.units),
+      failedUnits: asText(s.failedUnits),
       plannedUnits: asText(s.plannedUnits),
       plannedGwa: asText(s.plannedGwa),
+      underloadExcused: Boolean(s.underloadExcused),
       // Older saves have no flags. Units are whole or half numbers, so a value like 19.38 was BELaude's guess.
       unitsAuto: s.unitsAuto ?? notUnits(asText(s.units)),
       plannedAuto: s.plannedAuto ?? notUnits(asText(s.plannedUnits)),

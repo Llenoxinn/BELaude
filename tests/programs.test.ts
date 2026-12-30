@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CampusFile } from '@/lib/programs'
-import { programGwaUnits } from '@/lib/programs'
+import { notCounted, programGwaUnits } from '@/lib/programs'
 
 const files = import.meta.glob<CampusFile>('../src/data/programs/*.json', { eager: true, import: 'default' })
 
@@ -14,6 +14,12 @@ describe.each(Object.entries(files))('%s', (_path, file) => {
     expect(p.semesters.reduce((a, s) => a + s.units, 0)).toBe(p.totalUnits)
     expect(p.semesters.every((s) => s.units > 0)).toBe(true)
     expect(programGwaUnits(p)).toBeLessThanOrEqual(p.totalUnits)
+    for (const s of p.semesters) {
+      expect(s.courses?.length, s.label).toBeGreaterThan(0)
+      expect(s.courses!.reduce((a, c) => a + c.units, 0), s.label).toBe(s.units)
+      // PE and NSTP are already left out of `units`, so listing them would subtract them twice.
+      expect(notCounted(s), s.label).toEqual([])
+    }
     expect(p.source).toMatch(/^https?:\/\//)
     expect(p.retrievedOn).toMatch(/^\d{4}-\d{2}-\d{2}$|^YYYY-MM-DD$/)
   })
@@ -48,12 +54,12 @@ describe('UP Cebu programs', () => {
     })
   })
 
-  it('leaves 199 courses out of the GWA units', () => {
+  it('counts numerically graded 199 courses in GWA units by default', () => {
     const polsci = upc.programs.find((p) => p.id === 'ba-political-science')!
-    expect(programGwaUnits(polsci)).toBe(138)
+    expect(programGwaUnits(polsci)).toBe(144)
     const cs = upc.programs.find((p) => p.id === 'bs-computer-science')!
     expect(programGwaUnits(cs)).toBe(155)
     const bsa = upc.programs.find((p) => p.id === 'bs-accountancy')!
-    expect(programGwaUnits(bsa)).toBe(178)
+    expect(programGwaUnits(bsa)).toBe(184)
   })
 })

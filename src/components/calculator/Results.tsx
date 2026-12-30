@@ -1,16 +1,22 @@
+import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { CheckCircle, Flag, DownloadSimple, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
+import { CheckCircle, Flag, DownloadSimple, ImageSquare, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
+import { RoadmapCardDialog } from './RoadmapCardDialog'
 import { SemesterChart } from './SemesterChart'
+import { SensitivitySection } from './Sensitivity'
 import { ExampleSemester, GwaScale, MiniScale, PointsBudget, type ScaleMarker } from './Visuals'
-import { GrowthSunflower, Laurel, stageName, useRolling } from '@/components/ascii'
+import { useRolling } from '@/components/ascii'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { fmt, mixHint, statusCopy, type Tone } from '@/lib/copy'
+import { meetsCutoff } from '@/lib/gwa'
 import { useMotion } from '@/lib/motion'
 import { computeResults, type Results, type TierResult } from '@/lib/results'
+import { buildRoadmapStats, exportFileStem, renderRoadmapDoc } from '@/lib/roadmapExport'
 import { rules } from '@/lib/rules'
-import { canShare, renderShareCard } from '@/lib/shareCard'
+import { canShare } from '@/lib/roadmapCard'
 import { ReportButton } from '@/components/ReportDialog'
 import { activeProgram, parseNumber } from '@/lib/state'
 import { useStore } from '@/lib/store'
@@ -91,7 +97,7 @@ export function ResultsView({ onEdit }: { onEdit: (step: number) => void }) {
           {copy.headline}
         </h1>
         <p className="mt-4 max-w-[60ch] text-lead text-muted-foreground">{copy.body}</p>
-        <Notices res={res} />
+        <Notices res={res} studentType={state.studentType} />
       </section>
 
       {/* Goal picker: first, so the plan below follows the student's choice */}
@@ -152,6 +158,14 @@ export function ResultsView({ onEdit }: { onEdit: (step: number) => void }) {
           <div className="mt-6">
             <PointsBudget tierName={focus!.tier.name} cutoff={focus!.tier.maxGwa} T={res.T} P={res.P} U={res.U} R={res.R} seq={6} />
           </div>
+          <div className="mt-6">
+            <SensitivitySection
+              target={focus!.plan.required!}
+              totalUnits={res.T}
+              tierName={focus!.tier.short}
+              tierCutoff={focus!.tier.maxGwa}
+            />
+          </div>
         </section>
       )}
 
@@ -168,8 +182,9 @@ export function ResultsView({ onEdit }: { onEdit: (step: number) => void }) {
       )}
 
       {/* Actions */}
-      <section aria-label="Actions" className="seq-item flex flex-wrap gap-3 border-t border-border pt-8" style={seq(8)}>
+      <section aria-label="Actions" className="seq-item flex flex-wrap gap-3 border-t border-border pt-8 print:hidden" style={seq(8)}>
         <ShareButton res={res} />
+        <ExportMenu res={res} programName={activeProgram(state)?.name ?? 'Own numbers'} />
         <Button variant="outline" onClick={() => onEdit(2)}>
           <PencilSimple aria-hidden /> Edit grades
         </Button>
@@ -188,7 +203,7 @@ function SectionHead({ id, title }: { id: string; title: string }) {
 
 function scaleMarkers(res: Results): ScaleMarker[] {
   const markers: ScaleMarker[] = []
-  if (res.cumulativeGwa !== null) markers.push({ value: res.cumulativeGwa, label: res.R > 0 ? 'Your GWA now' : 'Your final GWA', tone: 'black' })
+  if (res.cumulativeGwa !== null) markers.push({ value: res.cumulativeGwa, label: res.R > 0 || res.upcoming.length > 0 ? 'Your GWA now' : 'Your final GWA', tone: 'black' })
   const likely = res.scenarios.find((s) => s.id === 'likely')
   if (likely?.final != null && res.done.length > 0) markers.push({ value: likely.final, label: 'At your recent pace', tone: 'gray' })
   return markers
@@ -200,17 +215,44 @@ function finalRange(res: Results): { best: number; worst: number } | undefined {
   return res.R > 0 && res.bestFinal !== null && worst != null ? { best: res.bestFinal, worst } : undefined
 }
 
-/** Things worth knowing that change the math or eligibility: underloads and pending INCs. */
-function Notices({ res }: { res: Results }) {
+/** Things worth knowing that change the math or eligibility: residency, underloads, conditional 4.00s, and pending INCs. */
+function Notices({ res, studentType }: { res: Results; studentType: string }) {
   const items: string[] = []
   const load = rules.regularLoadUnits
+  if (res.residency) {
+    if (!res.residency.ok) {
+      items.push(
+        `Your UP resident units (${fmt.units(res.residency.residentUnits)} of ${fmt.units(res.residency.curriculumUnits)}, ${Math.round(res.residency.ratio * 100)}%) are below UP’s 75% residency requirement (at least ${res.residency.minUnits} units in UP and ${rules.residency.minYears} years in residence, Revised UP Code Art. 412). Confirm Latin honors eligibility with the Registrar.`,
+      )
+    } else {
+      items.push(
+        `Transferee note: ${fmt.units(res.creditedUnits)} credited units from outside UP are excluded from your UP GWA. Ensure you also meet the ${rules.residency.minYears}-year UP residency requirement immediately prior to graduation.`,
+      )
+    }
+  }
+  if (studentType === 'shiftee') {
+    items.push(
+      'Shiftee / UP-to-UP transferee note: Latin honors use your Curriculum Weighted Average (CWA) of UP courses credited to your current curriculum. Confirm your credited checklist with your College Secretary.',
+    )
+  }
   if (res.underload.done.length) {
     items.push(
-      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than ${load} units counted in your GWA. If ${res.underload.done.length > 1 ? 'any of those was' : 'that was'} an underload, it can cost you Latin honors, even with the right GWA.`,
+      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than the normal load counted in your GWA. Unless excused with an approved underload permit, an underload can disqualify you from Latin honors even with the right GWA.${studentType === 'shiftee' ? ' If you left out courses that were not credited to your new program, check your full load that semester instead.' : ''}`,
     )
   }
   if (res.underload.upcoming.length) {
-    items.push(`Some semesters ahead have fewer than ${load} units. Keep at least a regular load each semester: an underload can cost you Latin honors.`)
+    items.push(`Some non-final semesters ahead have fewer than ${load} units. Keep at least a regular load each non-graduating semester, or file an underload permit if justified.`)
+  }
+  if (res.overload.length) {
+    const { regular, midyear } = rules.maxLoadUnits
+    items.push(
+      `This plan needs ${res.overload.map((u) => `${fmt.units(u.units)} units in ${u.label}`).join(', ')}. UP normally allows up to ${regular} units in a semester and ${midyear} in midyear. If you have more semesters left, add them in the Grades step so the targets are realistic.`,
+    )
+  }
+  if (res.pendingConditional) {
+    items.push(
+      `${res.pendingConditional} conditional 4.00 grade${res.pendingConditional > 1 ? 's are' : ' is'} still pending removal (counted at 4.00 for now). Passing removal replaces 4.00 with 3.00; lapsing past 1 year turns it into 5.00.`,
+    )
   }
   if (res.pendingInc) {
     items.push(`${res.pendingInc} INC grade${res.pendingInc > 1 ? 's are' : ' is'} not counted yet. Add the grade you expect to include it.`)
@@ -250,7 +292,8 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
         </p>
         <p className="mt-2 text-body-sm text-muted-foreground">
           That means a <strong className="font-medium text-foreground">final GWA of {focus.tier.maxGwa.toFixed(4)} or better</strong>{' '}
-          when you graduate, counting all {fmt.units(res.T)} units.
+          when you graduate, counting all {fmt.units(res.T)} UP units
+          {res.failedUnits > 0 ? ` (including ${fmt.units(res.failedUnits)} failed/retake units)` : ''}.
         </p>
 
         <div className="mt-7 border-t border-border pt-6">
@@ -258,7 +301,7 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
           {required === null ? (
             <p className="mt-2 font-display text-[1.75rem] leading-tight">
               Your what-if plan finishes at <span className="tabular text-up-maroon">{fmt.gwa(focus.plan.finalIfPlanned!)}</span>
-              {focus.plan.finalIfPlanned! <= focus.tier.maxGwa + 1e-9 ? `, inside ${focus.tier.short}.` : `, outside ${focus.tier.short}.`}
+              {meetsCutoff(focus.plan.finalIfPlanned!, focus.tier.maxGwa) ? `, inside ${focus.tier.short}.` : `, outside ${focus.tier.short}.`}
             </p>
           ) : locked ? (
             <p className="mt-2 font-display text-[1.75rem] leading-tight">Any passing grades keep {focus.tier.short}. Just avoid an underload.</p>
@@ -269,14 +312,14 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
           ) : (
             <>
               <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-display text-[4.5rem] leading-none tracking-[-0.03em] text-up-maroon tabular sm:text-[5.5rem]">
+                <span className="font-display text-[3.25rem] leading-none tracking-[-0.03em] text-up-maroon tabular sm:text-[5.5rem]">
                   {fmt.target(shown)}
                 </span>
-                <span className="font-display text-2xl">or better</span>
+                <span className="font-display text-xl sm:text-2xl">or better</span>
               </div>
               <p className="mt-3 text-body-sm">
                 as your <strong className="font-medium">semester GWA</strong> in{' '}
-                {planned ? `each of the ${freeCount} semesters you haven’t planned` : freeCount === 1 ? 'your last semester' : `each of your ${freeCount} remaining semesters`}{' '}
+                {planned ? (freeCount === 1 ? 'the one semester you haven’t planned' : `each of the ${freeCount} semesters you haven’t planned`) : freeCount === 1 ? 'your last semester' : `each of your ${freeCount} remaining semesters`}{' '}
                 ({fmt.units(res.upcoming.filter((u) => u.planned === null).reduce((a, u) => a + u.units, 0))} units).
               </p>
               <p className="mt-1 text-caption text-muted-foreground">{mixHint(required)}</p>
@@ -290,20 +333,16 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
   )
 }
 
-function Progress({ res, skip }: { res: Results; skip: boolean }) {
+function Progress({ res }: { res: Results; skip: boolean }) {
   const progress = res.T ? res.U / res.T : 0
   const still = res.state === 'none'
-  const label = still
-    ? `Sunflower, still growing: ${fmt.units(res.U)} of ${fmt.units(res.T)} units completed`
-    : `Sunflower ${stageName(progress)}: ${fmt.units(res.U)} of ${fmt.units(res.T)} units completed`
   return (
     <div className="flex flex-col items-center gap-3 self-center justify-self-center">
-      <GrowthSunflower progress={progress} label={label} stillGrowing={still} delay={skip ? 0 : 800} skip={skip} />
-      <div className="w-40">
+      <div className="w-44">
         <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-neutral-tint">
           <div className="h-full origin-left bg-up-green" style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
         </div>
-        <p className="mt-1.5 text-center meta-label">{still ? 'Still growing · ' : ''}{fmt.units(res.U)} of {fmt.units(res.T)} units done</p>
+        <p className="mt-2 text-center meta-label">{still ? 'Still growing · ' : ''}{fmt.units(res.U)} of {fmt.units(res.T)} units done</p>
       </div>
     </div>
   )
@@ -319,13 +358,13 @@ function BestOutcome({ res }: { res: Results }) {
         <dl className="grid gap-6 sm:grid-cols-2">
           <div>
             <dt className="meta-label">Best final GWA you can still get</dt>
-            <dd className="mt-1 font-display text-5xl text-up-maroon tabular">{res.bestFinal !== null ? fmt.gwa(res.bestFinal) : 'n/a'}</dd>
+            <dd className="mt-1 font-display text-5xl text-up-maroon tabular">{res.bestFinal !== null ? <RollingNumber value={fmt.gwa(res.bestFinal)} /> : 'n/a'}</dd>
             <dd className="mt-1 text-caption text-muted-foreground">If every remaining grade is 1.00.</dd>
           </div>
           {likely?.final != null && (
             <div>
               <dt className="meta-label">Realistic final GWA</dt>
-              <dd className="mt-1 font-display text-5xl tabular">{fmt.gwa(likely.final)}</dd>
+              <dd className="mt-1 font-display text-5xl tabular"><RollingNumber value={fmt.gwa(likely.final)} /></dd>
               <dd className="mt-1 text-caption text-muted-foreground">{likely.assumption}.</dd>
             </div>
           )}
@@ -349,9 +388,9 @@ function BestOutcome({ res }: { res: Results }) {
 function FinalOutcome({ res, onEdit }: { res: Results; onEdit: () => void }) {
   return (
     <div className="rounded-xl border border-border p-6 sm:p-8">
-      <p className="meta-label">Your final GWA</p>
-      <p className="mt-2 font-display text-[4.5rem] leading-none text-up-maroon tabular">
-        {res.cumulativeGwa !== null ? fmt.gwa(res.cumulativeGwa) : 'n/a'}
+      <p className="meta-label">{res.upcoming.length > 0 ? 'Your GWA so far' : 'Your final GWA'}</p>
+      <p className="mt-2 font-display text-[3.25rem] leading-none text-up-maroon tabular sm:text-[4.5rem]">
+        {res.cumulativeGwa !== null ? <RollingNumber value={fmt.gwa(res.cumulativeGwa)} /> : 'n/a'}
       </p>
       {res.main && <p className="mt-3 font-display text-2xl">{res.main.tier.name} range</p>}
       {res.cumulativeGwa !== null && <RecordCheck ours={res.cumulativeGwa} semesters={res.done.length} onEdit={onEdit} />}
@@ -492,11 +531,9 @@ function TierCard({ tier, focused, onSelect }: { tier: TierResult; focused: bool
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <Laurel active={focused}>
-          <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-body-sm font-semibold', TIER_TAG[tier.tier.id])}>
-            {tier.tier.short}
-          </span>
-        </Laurel>
+        <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-body-sm font-semibold', TIER_TAG[tier.tier.id])}>
+          {tier.tier.short}
+        </span>
       </span>
       {/* Buttons only take phrasing content, so the pairs are spans, not a <dl> */}
       <span className="mt-3 grid grid-cols-2 gap-3 text-caption sm:block sm:space-y-2">
@@ -558,12 +595,16 @@ function Roadmap({ res, focus, onPlan }: { res: Results; focus: TierResult; onPl
                 <TargetCell target={t.target} planned={t.planned} />
               </div>
               <div className="justify-self-end sm:justify-self-stretch">
+                <label htmlFor={`whatif-input-${u.semester.id}`} className="mb-1 block text-right text-label text-muted-foreground sm:hidden">
+                  What if I get
+                </label>
                 <div className="flex items-center gap-1">
                   <Input
+                    id={`whatif-input-${u.semester.id}`}
                     aria-label={`What if I get this semester GWA in ${u.label}`}
                     inputMode="decimal"
                     placeholder="e.g. 1.25"
-                    className="h-10 w-24 tabular"
+                    className="h-11 w-24 tabular sm:h-10"
                     value={raw}
                     aria-invalid={invalid}
                     aria-describedby={invalid ? `whatif-${u.semester.id}` : undefined}
@@ -657,7 +698,7 @@ function ScenarioList({ res }: { res: Results }) {
           </div>
           <div className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto">{s.final !== null && <MiniScale value={s.final} />}</div>
           <p className="col-start-2 row-start-1 text-right tabular sm:col-start-auto sm:row-start-auto">
-            {s.final !== null ? fmt.gwa(s.final) : '—'}
+            {s.final !== null ? fmt.gwa(s.final) : 'n/a'}
           </p>
           <p className="col-span-2 text-right sm:col-span-1">
             {s.final === null ? (
@@ -674,40 +715,82 @@ function ScenarioList({ res }: { res: Results }) {
   )
 }
 
-function ShareButton({ res }: { res: Results }) {
-  const [preview, setPreview] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
-  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview])
-  if (!canShare(res)) return null
+function ExportMenu({ res, programName }: { res: Results; programName: string }) {
+  const [open, setOpen] = useState(false)
+  const [status, setStatus] = useState('')
+  const stem = exportFileStem(res)
 
-  const save = async () => {
-    const blob = await renderShareCard(res)
-    if (!blob) return
-    downloadBlob(blob, `belaude-roadmap-${res.focus!.tier.id}.png`)
-    setPreview(URL.createObjectURL(blob))
-    setSaved(true)
-    setTimeout(() => setSaved(false), 1500)
+  const saveJson = () => {
+    const data = buildRoadmapStats(res, programName)
+    downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `${stem}.json`)
+    setStatus('Roadmap JSON exported.')
+    setOpen(false)
+  }
+
+  const saveDoc = () => {
+    const html = renderRoadmapDoc(res, programName)
+    downloadBlob(new Blob([html], { type: 'application/msword;charset=utf-8' }), `${stem}.doc`)
+    setStatus('Roadmap document exported.')
+    setOpen(false)
+  }
+
+  const printPdf = () => {
+    setOpen(false)
+    setStatus('Opened print dialog for PDF export.')
+    requestAnimationFrame(() => window.print())
   }
 
   return (
     <>
-      <Button variant="accent" onClick={save}>
-        <span aria-hidden className="relative size-4">
-          <DownloadSimple className={cn('icon-swap absolute inset-0 size-4', saved && 'icon-swap-out')} />
-          <CheckCircle className={cn('icon-swap absolute inset-0 size-4', !saved && 'icon-swap-out')} />
-        </span>
-        Save my roadmap card
-      </Button>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline">
+            <DownloadSimple aria-hidden /> Export roadmap
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-56 p-1.5">
+          <div className="flex flex-col">
+            <button
+              type="button"
+              onClick={saveJson}
+              className="flex min-h-11 items-center rounded-sm px-3 text-left text-body-sm hover:bg-surface-alt"
+            >
+              Export as JSON (.json)
+            </button>
+            <button
+              type="button"
+              onClick={saveDoc}
+              className="flex min-h-11 items-center rounded-sm px-3 text-left text-body-sm hover:bg-surface-alt"
+            >
+              Export as Doc (.doc)
+            </button>
+            <button
+              type="button"
+              onClick={printPdf}
+              className="flex min-h-11 items-center rounded-sm px-3 text-left text-body-sm hover:bg-surface-alt"
+            >
+              Save as PDF (print)
+            </button>
+          </div>
+        </PopoverContent>
+      </Popover>
       <span role="status" className="sr-only">
-        {saved ? 'Roadmap card saved.' : ''}
+        {status}
       </span>
-      {preview && (
-        <img
-          src={preview}
-          alt={`Your Laude Roadmap card for ${res.focus!.tier.short}`}
-          className="row-in mt-2 w-full basis-full rounded-lg border border-border"
-        />
-      )}
+    </>
+  )
+}
+
+function ShareButton({ res }: { res: Results }) {
+  const [open, setOpen] = useState(false)
+  if (!canShare(res)) return null
+  return (
+    <>
+      <Button variant="accent" onClick={() => setOpen(true)}>
+        <ImageSquare aria-hidden className="size-4" />
+        Make a roadmap card
+      </Button>
+      <RoadmapCardDialog open={open} onClose={() => setOpen(false)} res={res} />
     </>
   )
 }

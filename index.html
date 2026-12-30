@@ -2,24 +2,69 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
-    <title>BELaude: your roadmap to Latin honors</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fcfcfa" />
+    <title>BELaude: UP GWA calculator and Latin honors roadmap</title>
     <meta
       name="description"
-      content="For UP students: given your grades so far, see the GWA you need each semester to graduate with Latin honors. Unofficial, private, no sign-up."
+      content="For UP students: compute your semester or cumulative GWA immediately, or map the exact grades you need each semester for UP Latin honors. Unofficial, private, no sign-up."
     />
-    <meta property="og:title" content="BELaude: be loud, be a laude" />
+    <meta property="og:title" content="BELaude: UP GWA calculator and Latin honors roadmap" />
     <meta
       property="og:description"
-      content="See the GWA you need each semester to graduate with Latin honors in UP. Your grades stay on your device."
+      content="Compute your UP GWA or see what you need each semester for Latin honors. Everything runs in your browser."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://belaude.vercel.app/" />
+    <meta property="og:site_name" content="BELaude" />
+    <!-- Absolute URL: chat apps and social sites do not resolve relative image paths -->
+    <meta property="og:image" content="https://belaude.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="BELaude: find out the grades you need for Latin honors. The UP final GWA ceilings: Summa cum laude 1.20, Magna cum laude 1.45, Cum laude 1.75." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   </head>
   <body>
     <div id="root"></div>
-    <noscript>BELaude needs JavaScript to do the math. Everything runs in your browser.</noscript>
+    <noscript>
+      <style>
+        .noscript-shell {
+          max-width: 36rem;
+          margin: 4rem auto;
+          padding: 2rem;
+          border: 1px solid #eaeaea;
+          border-radius: 0.75rem;
+          font-family: 'Helvetica Neue', Helvetica, system-ui, sans-serif;
+          color: #111111;
+          line-height: 1.6;
+        }
+        .noscript-shell h1 {
+          margin: 0.75rem 0 0;
+          font-size: 1.5rem;
+          line-height: 1.2;
+          letter-spacing: -0.02em;
+        }
+        .noscript-shell p {
+          margin: 0.75rem 0 0;
+          color: #6b6a66;
+        }
+        .noscript-badge {
+          display: inline-block;
+          padding: 0.15rem 0.6rem;
+          border-radius: 999px;
+          background: #f1f0ed;
+          color: #8b1335;
+          font-size: 0.8125rem;
+          font-weight: 500;
+        }
+      </style>
+      <div class="noscript-shell">
+        <span class="noscript-badge">JavaScript required</span>
+        <h1>BELaude needs JavaScript to run the math.</h1>
+        <p>Everything is computed locally in your browser so your grades never leave your device. Enable JavaScript and reload this page to continue.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

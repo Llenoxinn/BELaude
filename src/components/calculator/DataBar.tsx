@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { ArrowCounterClockwise, DownloadSimple, UploadSimple } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CheckCircle, DownloadSimple, UploadSimple, WarningCircle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/dialog'
-import { exportFileName, parseImport } from '@/lib/state'
+import { MAX_BACKUP_BYTES, safeParseImport } from '@/lib/security'
+import { exportFileName, refreshSemesters } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn, downloadBlob } from '@/lib/utils'
 
@@ -10,26 +11,30 @@ import { cn, downloadBlob } from '@/lib/utils'
 export function DataBar() {
   const { state, replace, savedTick, storageOk } = useStore()
   const file = useRef<HTMLInputElement>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
   const exportData = () => {
     downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), exportFileName())
-    setMessage('Backup saved')
+    setStatus({ kind: 'ok', text: 'Backup saved' })
   }
 
   const importData = async (f: File | undefined) => {
     if (!f) return
     try {
-      replace(parseImport(await f.text()))
-      setMessage('Backup loaded')
+      if (f.size > MAX_BACKUP_BYTES) {
+        throw new Error('This file is too large to be a BELaude backup (max 512 KB).')
+      }
+      replace(refreshSemesters(safeParseImport(await f.text())))
+      setStatus({ kind: 'ok', text: 'Backup loaded' })
     } catch (e) {
-      setMessage(e instanceof Error && e.message.startsWith('This file') ? e.message : 'That file could not be read.')
+      const msg = e instanceof Error && (e.message.startsWith('This file') || e.message.startsWith('A semester')) ? e.message : 'That file could not be read.'
+      setStatus({ kind: 'error', text: msg })
     }
     if (file.current) file.current.value = ''
   }
 
   return (
-    <div className="mt-10 rounded-lg bg-surface-alt p-5 text-sm">
+    <div className="mt-10 rounded-lg bg-surface-alt p-5 text-sm print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground">
           {storageOk ? 'Your data stays on this device. Back it up!' : "Couldn’t save on this device (private browsing?). Export a backup to keep your data."}
@@ -53,9 +58,18 @@ export function DataBar() {
         </div>
       </div>
       {/* Rendered before it has text, so screen readers announce each update */}
-      <p role="status" className="mt-2 text-caption text-muted-foreground empty:mt-0">
-        {message}
-      </p>
+      <div role="status" className="mt-2 text-caption empty:mt-0">
+        {status && (
+          <p className={cn('flex items-start gap-1.5', status.kind === 'error' ? 'text-up-maroon' : 'text-up-green')}>
+            {status.kind === 'error' ? (
+              <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            ) : (
+              <CheckCircle aria-hidden weight="fill" className="mt-0.5 size-4 shrink-0" />
+            )}
+            {status.text}
+          </p>
+        )}
+      </div>
     </div>
   )
 }

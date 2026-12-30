@@ -1,22 +1,32 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
-import { SiteFooter } from '@/components/SiteFooter'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Intro } from '@/components/Intro'
+import { RouteFallback } from '@/components/RouteFallback'
+import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
+import { StorageNotice } from '@/components/StorageNotice'
+import { WhatsNew } from '@/components/WhatsNew'
 import { MotionProvider } from '@/lib/motion'
-import { useRoute } from '@/lib/router'
+import { useRouteMatch, type Route } from '@/lib/router'
 import { StoreProvider } from '@/lib/store'
 import { Landing } from '@/pages/Landing'
+import { NotFound } from '@/pages/NotFound'
 
-// Split off the calculator so the landing page loads fast on mobile data.
+// Split off the tools so the landing page loads fast on mobile data.
 const Calculator = lazy(() => import('@/pages/Calculator').then((m) => ({ default: m.Calculator })))
+const GradeCalculator = lazy(() => import('@/pages/GradeCalculator').then((m) => ({ default: m.GradeCalculator })))
 
-const TITLES = {
-  '/': 'BELaude: your roadmap to Latin honors',
+const TITLES: Record<Route, string> = {
+  '/': 'BELaude: UP GWA calculator and Latin honors roadmap',
+  '/gwa': 'Grade calculator · BELaude',
   '/calculator': 'Check my standing · BELaude',
+  '/404': 'Page not found · BELaude',
 }
 
 export default function App() {
-  const route = useRoute()
+  const { route, unknownPath } = useRouteMatch()
+  const [introOver, setIntroOver] = useState(false)
+  const onIntroDone = useCallback(() => setIntroOver(true), [])
 
   // On a route change, update the title and move focus to the new view (client routing resets nothing).
   const firstRender = useRef(true)
@@ -28,7 +38,7 @@ export default function App() {
     }
     if (route !== '/') window.scrollTo({ top: 0 })
     requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: route === '/' }))
-  }, [route])
+  }, [route, unknownPath])
 
   return (
     <MotionProvider>
@@ -44,10 +54,18 @@ export default function App() {
           Skip to content
         </a>
         <SiteHeader route={route} />
-        {route === '/' && <Landing />}
-        <Suspense fallback={<div className="min-h-[60vh]" />}>{route === '/calculator' && <Calculator />}</Suspense>
+        <StorageNotice />
+        <ErrorBoundary resetKey={`${route}:${unknownPath ?? ''}`}>
+          {route === '/' && <Landing />}
+          {route === '/404' && <NotFound path={unknownPath} />}
+          <Suspense fallback={<RouteFallback />}>
+            {route === '/gwa' && <GradeCalculator />}
+            {route === '/calculator' && <Calculator />}
+          </Suspense>
+        </ErrorBoundary>
         <SiteFooter />
-        <Intro />
+        <Intro onDone={onIntroDone} />
+        <WhatsNew ready={introOver} />
       </StoreProvider>
     </MotionProvider>
   )

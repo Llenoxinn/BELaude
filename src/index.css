@@ -8,30 +8,25 @@
   font-display: block;
 }
 
-@font-face {
-  font-family: 'Departure Mono';
-  src: url('./assets/fonts/DepartureMono-Regular.woff2') format('woff2');
-  font-display: swap;
-}
-
 /* design.md 1.3: UP brandbook colors (working sRGB values, verify before launch) and warm neutrals */
 :root {
   --up-maroon: #8b1335;
   --up-green: #00573f;
   --up-gold: #f5b21a;
   --up-black: #111111;
-  /* From the UP sablay: the painted gold of its baybayin figure and the navy squares of its border */
-  --logo-gold: #f5c211;
-  --sablay-navy: #2f4f7f;
 
-  --bg: #ffffff;
+  /* Utopian Scholastic, after old printed encyclopedias: white pages, an engraved sky, green-black ink */
+  --bg: #fcfcfa;
+  --ink: #1f2a24;
+  --ink-soft: #3d4a43; /* 7:1 on the sky */
+  --sky: #d7e8f0;
   --surface: #ffffff;
-  --surface-alt: #f7f6f3; /* warm bone: the one step off white */
+  --surface-alt: #f1f5f0; /* pale sage: dawn sky over the campus */
   --hairline: #eaeaea;
   --hairline-strong: #cfcdc8; /* hover edge on cards */
   --text: #111111;
-  --text-muted: #6b6a66; /* 5.41:1 on white */
-  --text-faint: #73716c; /* 4.88:1 on white, 4.63:1 on surface-alt */
+  --text-muted: #6b6a66; /* 5.22:1 on the ivory page, 4.91:1 on surface-alt */
+  --text-faint: #6e6c67; /* 4.76:1 on surface-alt */
 
   /* V2.0: washed-out pastels, for tags and zones only. One per honor: summa gold, magna green, cum laude red */
   --maroon-tint: #fdebec;
@@ -52,8 +47,8 @@
   /* shadcn theme tokens */
   --background: var(--bg);
   --foreground: var(--text);
-  --primary: #111111;
-  --primary-hover: #333333;
+  --primary: #00573f; /* UP green leads; maroon is kept for honors */
+  --primary-hover: #00432f;
   --primary-foreground: #ffffff;
   --accent-hover: #6f0f2a;
   --muted: var(--surface-alt);
@@ -90,7 +85,11 @@
   --color-up-green: var(--up-green);
   --color-up-gold: var(--up-gold);
   --color-up-black: var(--up-black);
+  --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-sky: var(--sky);
   --color-faint: var(--text-faint);
   --color-maroon-tint: var(--maroon-tint);
   --color-green-tint: var(--green-tint);
@@ -104,11 +103,10 @@
   --font-sans: 'Geist Variable', 'Helvetica Neue', Helvetica, system-ui, sans-serif;
   /* No monospace face: numbers use Geist with tabular figures so columns still line up */
   --font-mono: var(--font-sans);
-  --font-pixel: 'Departure Mono', ui-monospace, monospace; /* logo only */
+  /* Classical serif for the wordmark and display headings; everything else stays Geist */
+  --font-serif: 'Young Serif', Georgia, 'Times New Roman', serif;
 
   /* Type scale by role (design.md 2): rem so the reader's browser size still applies */
-  --text-pixel: 0.6875rem; /* Departure Mono is drawn on an 11px grid: crisp only at 11px multiples */
-  --text-pixel--line-height: 1.2;
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
   --text-caption: 0.8125rem;
@@ -129,22 +127,31 @@
     -webkit-text-size-adjust: 100%;
     interpolate-size: allow-keywords; /* lets <details> transition to height: auto where supported */
     scroll-padding-top: 5rem;
+    overflow-x: clip;
   }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.6;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  /* V2.0: headings in Geist, set heavier and tighter instead of switching face */
   h1,
   h2,
   h3 {
     font-weight: 600;
     letter-spacing: -0.03em;
     text-wrap: balance;
+  }
+  /* Display headings in Young Serif. It ships one upright weight, so never synthesize bold or italic. */
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: -0.01em;
   }
   /* Display headings sit tight; smaller headings get room to wrap */
   h1 {
@@ -192,10 +199,6 @@
   }
   .tabular {
     font-variant-numeric: tabular-nums;
-  }
-  /* Departure Mono ships one weight; never let the browser fake a bold */
-  .font-pixel {
-    font-synthesis-weight: none;
   }
   /* A small label above a value ("Units in your GWA"): sentence case, same face as the text */
   .meta-label {
@@ -288,18 +291,6 @@
     transform: rotate(2deg);
   }
 }
-@keyframes slide-from-left {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-}
-@keyframes slide-from-right {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-}
 @keyframes nudge {
   0%,
   50%,
@@ -336,31 +327,6 @@
     opacity: 1;
   }
 }
-/* Stacked wordmark: each block wipes in left to right, then its text appears */
-.wm-line {
-  position: relative;
-  isolation: isolate;
-}
-.wm-line::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--wm-bg);
-  border: var(--wm-border, 0);
-  transform-origin: left;
-  animation: wipe-in 350ms var(--ease-out) both;
-  animation-delay: calc(var(--i) * 470ms);
-}
-.wm-line > span {
-  animation: fade-in 200ms var(--ease-out) both;
-  animation-delay: calc(var(--i) * 470ms + 300ms);
-}
-.wm-static .wm-line::before,
-.wm-static .wm-line > span {
-  animation: none;
-}
-
 /* Scroll reveals: hidden only until the element has been seen */
 .reveal {
   transition:
@@ -427,13 +393,6 @@ html[data-hidden='true'] .ambient,
 }
 .seq-skip :is(.seq-item, .seq-pop, .seq-fade, .seq-grow, .chart-line, .grow-up) {
   animation: none;
-}
-
-.laurel-left {
-  animation: slide-from-left 300ms var(--ease-out) both;
-}
-.laurel-right {
-  animation: slide-from-right 300ms var(--ease-out) both;
 }
 
 .step-in {
@@ -530,23 +489,142 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
   }
 }
 
-/* V2.0: one soft warm light behind the hero, barely there */
-.hero-glow::before {
+/* Paper grain over the whole page, like a printed prospectus. Fixed and click-through, so it is
+   painted once and never repainted on scroll. */
+body::after {
   content: '';
-  position: absolute;
-  inset: -10% -20% auto auto;
-  width: 60%;
-  aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgb(245 178 26 / 0.07), transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 90;
   pointer-events: none;
-  z-index: -1;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media print {
+  body::after {
+    display: none;
+  }
 }
 
-/* Target demo: a plain slider in ink, and grade chips that change colour without a jump */
+/* Primary CTA pulse-to-action: two calm maroon rings over 3.6s (strictly under WCAG 2.2.2's 5s limit),
+   GPU-only transform + opacity, disabled under prefers-reduced-motion and the footer Reduce motion switch. */
+.cta-pulse {
+  position: relative;
+  isolation: isolate;
+}
+.cta-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--up-green);
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cta-pulse::after {
+    animation: cta-ring 1.6s var(--ease-out) 600ms 2;
+  }
+  .cta-pulse:hover::after,
+  .cta-pulse:focus-visible::after {
+    animation: none;
+  }
+}
+@keyframes cta-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12, 1.32);
+  }
+}
+
+/* Hover arrow nudge gated to hover-capable pointers only (better-ui) */
+@media (hover: hover) {
+  .group:hover .cta-arrow {
+    transform: translateX(3px);
+  }
+}
+.cta-arrow {
+  transition: transform 150ms var(--ease-out);
+}
+
+/* Target slider: a thin track filled in green up to the thumb ("this or better"), with honor cutoffs
+   marked over it by the component. 44px tall hit area; the thumb travels 12px in from each end. */
 .target-range {
-  accent-color: var(--up-black);
+  appearance: none;
   height: 2.75rem;
+  background: transparent;
   cursor: pointer;
+}
+.target-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+.target-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+.target-range::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgb(31 42 36 / 0.2), 0 4px 10px -2px rgb(31 42 36 / 0.25);
+  transition: transform 150ms var(--ease-out), box-shadow 150ms ease;
+}
+.target-range::-moz-range-thumb {
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgb(31 42 36 / 0.2), 0 4px 10px -2px rgb(31 42 36 / 0.25);
+}
+.target-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.target-range:focus-visible {
+  outline: none;
+}
+.target-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--up-green);
+}
+.target-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--up-green);
+}
+/* Course stepper: one pill, the count in the middle */
+.stepper-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--text);
+  transition: background-color 150ms ease, transform 120ms var(--ease-out);
+}
+.stepper-btn:hover:not(:disabled) {
+  background: var(--neutral-tint);
+}
+.stepper-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.stepper-btn:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+.stepper-btn:focus-visible {
+  outline: 2px solid var(--up-green);
+  outline-offset: -2px;
 }
 .grade-chip {
   transition:
@@ -555,146 +633,60 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
     border-color 150ms ease;
 }
 
-/* The note's sunflower: a set size, so the art never runs into the text beside it */
-.note-art .braille {
+/* The closing section's sunflower: a set size, so the art never runs into the text beside it */
+.closing-art .braille {
   font-size: 7px;
 }
 @media (min-width: 64rem) {
-  .note-art .braille {
+  .closing-art .braille {
     font-size: 9px;
   }
 }
 /* It keeps swaying gently in the breeze while it is on screen; the footer's Reduce motion switch stops it */
 @media (prefers-reduced-motion: no-preference) {
-  .note-art .sway {
+  .closing-art .sway {
     transform-origin: 50% 100%;
     animation: sway 6s var(--ease-in-out) infinite;
   }
-  .note-art[data-offscreen='true'] .sway,
-  html[data-hidden='true'] .note-art .sway {
+  .closing-art[data-offscreen='true'] .sway,
+  html[data-hidden='true'] .closing-art .sway {
     animation-play-state: paused;
   }
 }
 
-/* ---------- First-load intro: Be Loud → Be a Laude → BeLaude → (sunflower) BELaude. ---------- */
-/* A one-time sequence, so keyframes are right here. Words rise through masks and drop out the same way;
-   the join is on-screen movement, so it eases in and out; the flower turns in with a slight overshoot. */
-.intro-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.12em; /* room for descenders inside the mask */
-  margin-bottom: -0.12em;
-}
-.intro-word {
-  display: inline-block;
-}
-@keyframes intro-rise {
-  from {
-    transform: translateY(110%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-@keyframes intro-drop {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-110%);
-  }
-}
-/* "a" folds away while "Laude" slides over to meet "Be" */
-.intro-fold {
-  animation: intro-fade 280ms var(--ease-out) 2100ms forwards;
-}
-@keyframes intro-fade {
-  to {
-    opacity: 0;
-  }
-}
-.intro-join {
-  animation: intro-join 520ms var(--ease-in-out) 2120ms forwards;
-}
-@keyframes intro-join {
-  to {
-    transform: translateX(calc(-1 * var(--join)));
-  }
-}
-/* The sunflower is the transition: it rolls in from the right, spinning, and wipes the sentence away
-   as it passes; the wordmark is revealed behind it, and the flower comes to rest beside the name. */
-/* A feathered edge, not a hard cut: the sentence fades out behind a soft mask that travels right to
-   left with the flower, softening into a slight blur as it goes */
-.intro-line {
-  -webkit-mask-image: linear-gradient(90deg, #000 0 42%, transparent 58% 100%);
-  mask-image: linear-gradient(90deg, #000 0 42%, transparent 58% 100%);
-  -webkit-mask-size: 240% 100%;
-  mask-size: 240% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: 0% 0;
-  mask-position: 0% 0;
-  animation: intro-wipe-out 1050ms var(--ease-in-out) 2780ms forwards;
-}
-@keyframes intro-wipe-out {
-  from {
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
-    filter: blur(0);
-  }
-  to {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-    filter: blur(3px);
-  }
-}
-.intro-flower {
-  animation: intro-swirl 1050ms var(--ease-in-out) 2780ms both;
-}
-@keyframes intro-swirl {
-  from {
-    opacity: 0;
-    transform: translateX(var(--swirl)) scale(1.3) rotate(0deg);
-  }
-  10% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1) rotate(-540deg);
-  }
-}
-/* ...and the pixel wordmark arrives through the same soft edge, sharpening from a blur */
+/* ---------- First-load intro: the sunflower rolls in, and the name fades in as it stops. ---------- */
+/* Transform and opacity only, so it stays smooth while the page loads. Nothing shows until it is measured. */
+.intro-flower,
 .intro-name {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0 42%, #000 58% 100%);
-  mask-image: linear-gradient(90deg, transparent 0 42%, #000 58% 100%);
-  -webkit-mask-size: 240% 100%;
-  mask-size: 240% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  animation: intro-wipe-in 1050ms var(--ease-in-out) 2780ms both;
+  opacity: 0;
+  will-change: transform, opacity;
 }
-@keyframes intro-wipe-in {
+.intro[data-rolling] {
+  animation: intro-out 350ms var(--ease-out) 2050ms forwards;
+}
+.intro[data-rolling] .intro-flower {
+  opacity: 1;
+  animation: intro-roll 1300ms cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+.intro[data-rolling] .intro-name {
+  animation: intro-name-in 600ms var(--ease-out) 800ms forwards;
+}
+@keyframes intro-roll {
   from {
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
-    filter: blur(3px);
+    transform: translateX(var(--roll)) rotate(var(--turn));
   }
   to {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-    filter: blur(0);
+    transform: translateX(0) rotate(0rad);
   }
 }
-/* The screen lifts away */
-.intro {
-  animation: intro-out 480ms var(--ease-out) 4200ms forwards;
+@keyframes intro-name-in {
+  to {
+    opacity: 1;
+  }
 }
 @keyframes intro-out {
   to {
     opacity: 0;
-    transform: translateY(-2%);
     visibility: hidden;
   }
 }
@@ -702,4 +694,74 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
   .intro {
     display: none;
   }
+}
+
+@media print {
+  header,
+  footer,
+  .intro {
+    display: none !important;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .seq-item,
+  .seq-pop,
+  .seq-fade,
+  .seq-grow,
+  .step-in,
+  .row-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  section,
+  figure {
+    break-inside: avoid;
+  }
+}
+
+/* Rolling digits: each column is one line tall and its 0-9 strip slides to the new digit */
+.roll-col {
+  display: inline-block;
+  height: 1em;
+  line-height: 1em;
+  /* Clip only top and bottom: round digits overhang their advance width under tight tracking */
+  clip-path: inset(-0.04em -0.3em);
+}
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 600ms var(--ease-out);
+  transition-delay: var(--roll-delay, 0ms);
+}
+.roll-col:nth-last-child(2) .roll-strip { transition-delay: calc(var(--roll-delay, 0ms) + 30ms); }
+.roll-col:nth-last-child(1) .roll-strip { transition-delay: calc(var(--roll-delay, 0ms) + 60ms); }
+/* The hero's one-time count-up runs slower than a live update */
+.roll-slow .roll-strip { transition-duration: 1400ms; }
+
+/* Press feedback: a ring shows on press and spreads out as it fades on release */
+:is(.press, .stepper-btn) {
+  position: relative;
+}
+:is(.press, .stepper-btn)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 8px var(--ring);
+  transition: opacity 450ms var(--ease-out), box-shadow 450ms var(--ease-out);
+}
+:is(.press, .stepper-btn):active:not(:disabled)::before {
+  opacity: 0.35;
+  box-shadow: 0 0 0 0 var(--ring);
+  transition-duration: 0s;
 }

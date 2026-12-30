@@ -44,11 +44,15 @@ export function gwaOf(t: Totals): number | null {
 }
 
 export type SemesterInput =
-  | { mode: 'gwa'; gwa: number | null; units: number | null }
+  | { mode: 'gwa'; gwa: number | null; units: number | null; failedUnits?: number | null }
   | { mode: 'courses'; courses: CourseInput[] }
 
 export interface SemesterTotals extends Totals {
   gwa: number | null
+  /** Units of failed (5.00 or lapsed 4.00) courses: counted in GWA, but do not advance curriculum completion. */
+  failedUnits: number
+  /** True if any course has an unremoved conditional 4.00. */
+  hasConditional: boolean
   /** Thesis/SP units with an S grade, waiting for the final grade of the same course. */
   thesisS: { key: string; units: number }[]
   /** Last numeric grade per thesis key, used to resolve S units from other terms. */
@@ -60,10 +64,22 @@ export interface SemesterTotals extends Totals {
 }
 
 export function semesterTotals(sem: SemesterInput, r: Rules = defaultRules): SemesterTotals {
-  const empty: SemesterTotals = { units: 0, points: 0, gwa: null, thesisS: [], thesisGrades: {}, pendingInc: 0, pendingIncUnits: 0, invalid: 0 }
+  const empty: SemesterTotals = {
+    units: 0,
+    points: 0,
+    gwa: null,
+    failedUnits: 0,
+    hasConditional: false,
+    thesisS: [],
+    thesisGrades: {},
+    pendingInc: 0,
+    pendingIncUnits: 0,
+    invalid: 0,
+  }
   if (sem.mode === 'gwa') {
     if (sem.gwa === null || sem.units === null || sem.units <= 0) return empty
-    return { ...empty, units: sem.units, points: sem.gwa * sem.units, gwa: sem.gwa }
+    const failed = sem.failedUnits && sem.failedUnits > 0 ? Math.min(sem.units, sem.failedUnits) : 0
+    return { ...empty, units: sem.units, points: sem.gwa * sem.units, gwa: sem.gwa, failedUnits: failed }
   }
   const out = { ...empty, thesisS: [] as SemesterTotals['thesisS'], thesisGrades: {} as Record<string, number> }
   for (const course of sem.courses) {
@@ -71,6 +87,8 @@ export function semesterTotals(sem: SemesterInput, r: Rules = defaultRules): Sem
     if (t.kind === 'counted') {
       out.units += t.units
       out.points += t.grade * t.units
+      if (t.failed) out.failedUnits += t.units
+      if (t.conditional) out.hasConditional = true
       if (isThesisCourse(course.code, r)) out.thesisGrades[thesisKey(course.code)] = t.grade
     } else if (t.kind === 'pending' && t.reason === 'thesis-s') {
       out.thesisS.push({ key: t.thesisKey!, units: t.units! })
@@ -85,8 +103,17 @@ export function semesterTotals(sem: SemesterInput, r: Rules = defaultRules): Sem
   return out
 }
 
+/** Units the student carried: graded ones plus INC and thesis S units, taken but not in the GWA yet. */
+export function carriedUnits(t: SemesterTotals): number {
+  return t.units + t.pendingIncUnits + t.thesisS.reduce((a, s) => a + s.units, 0)
+}
+
 export interface Cumulative extends Totals {
   gwa: number | null
+  /** Total failed (5.00) units counted in GWA across completed semesters. */
+  failedUnits: number
+  /** Counted units that actually satisfied curriculum progress (units - failedUnits). */
+  passedUnits: number
   /** S units still waiting for a final thesis grade. */
   unresolvedThesisUnits: number
 }
@@ -98,10 +125,12 @@ export interface Cumulative extends Totals {
 export function cumulative(semesters: SemesterTotals[]): Cumulative {
   let units = 0
   let points = 0
+  let failedUnits = 0
   const finalGrades: Record<string, number> = {}
   for (const s of semesters) {
     units += s.units
     points += s.points
+    failedUnits += s.failedUnits
     Object.assign(finalGrades, s.thesisGrades)
   }
   let unresolvedThesisUnits = 0
@@ -113,10 +142,18 @@ export function cumulative(semesters: SemesterTotals[]): Cumulative {
       } else {
         units += u
         points += g * u
+        if (g === WORST_GRADE) failedUnits += u
       }
     }
   }
-  return { units, points, gwa: gwaOf({ units, points }), unresolvedThesisUnits }
+  return {
+    units,
+    points,
+    gwa: gwaOf({ units, points }),
+    failedUnits,
+    passedUnits: Math.max(0, units - failedUnits),
+    unresolvedThesisUnits,
+  }
 }
 
 // ---------- honors math ----------
@@ -142,6 +179,11 @@ export function tierStatus(required: number, r: Rules = defaultRules): TierStatu
   if (Math.abs(required - BEST_GRADE) <= 1e-6) return 'theoretical'
   if (required <= r.stretchMaxRequired + EPS) return 'stretch'
   return 'reachable'
+}
+
+/** True when a computed GWA is inside a cutoff at the 4 decimals UP compares: 1.45004 is 1.4500. */
+export function meetsCutoff(gwa: number, maxGwa: number): boolean {
+  return officialGwa(gwa) <= maxGwa + EPS
 }
 
 export function tierForGwa(gwa: number, r: Rules = defaultRules): HonorTier | null {
@@ -265,6 +307,71 @@ export function exampleGrades(target: number, courses = 6): number[] | null {
   return [...Array(better).fill(mix.better), ...Array(courses - better).fill(mix.worse)]
 }
 
+export interface MarginalImpactRow {
+  grade: number
+  points: number
+  deltaFinal: number
+  effect: 'buffer' | 'neutral' | 'offset'
+}
+
+/** How one course of `courseUnits` shifts final GWA relative to staying on `target`. */
+export function marginalCourseImpact(
+  target: number,
+  totalUnits: number,
+  courseUnits = 3,
+  grades: number[] = GRADE_STEPS,
+): MarginalImpactRow[] {
+  if (totalUnits <= 0 || courseUnits <= 0 || !Number.isFinite(target)) return []
+  return grades.map((grade) => {
+    const deltaFinal = ((grade - target) * courseUnits) / totalUnits
+    const effect: MarginalImpactRow['effect'] = Math.abs(deltaFinal) < 0.0005 ? 'neutral' : deltaFinal < 0 ? 'buffer' : 'offset'
+    return { grade, points: grade * courseUnits, deltaFinal, effect }
+  })
+}
+
+export interface GradeMixExample {
+  label: 'Steady' | 'Balanced' | 'Buffer'
+  grades: number[]
+  average: number
+}
+
+/** Up to 3 distinct equal-unit course mixes whose average stays at or below `target`. */
+export function exampleGradeMixes(target: number, courses = 6): GradeMixExample[] {
+  const steady = exampleGrades(target, courses)
+  if (!steady) return []
+  const avg = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length
+  const out: GradeMixExample[] = [{ label: 'Steady', grades: steady, average: avg(steady) }]
+  const seen = new Set([steady.join(',')])
+
+  const pushUnique = (label: GradeMixExample['label'], candidate: number[]) => {
+    const sorted = [...candidate].sort((a, b) => a - b)
+    const key = sorted.join(',')
+    if (seen.has(key) || avg(sorted) > target + 1e-6) return
+    seen.add(key)
+    out.push({ label, grades: sorted, average: avg(sorted) })
+  }
+
+  // Balanced: nudge one strong course up a step and one course down a step (neutral spread)
+  if (steady.length >= 4 && steady[0] > 1 && steady[steady.length - 1] < 3) {
+    const bal = [...steady]
+    bal[0] = Math.max(1, bal[0] - 0.25)
+    bal[bal.length - 1] = Math.min(3, bal[bal.length - 1] + 0.25)
+    pushUnique('Balanced', bal)
+  }
+
+  // Buffer: anchor with a 1.00 to absorb one tougher course (still at or below target)
+  if (steady.length >= 3 && steady[0] > 1) {
+    const buf = [...steady]
+    buf[0] = 1
+    if (buf[buf.length - 1] < 3 && avg([...buf.slice(0, -1), buf[buf.length - 1] + 0.25]) <= target + 1e-6) {
+      buf[buf.length - 1] = Math.min(3, buf[buf.length - 1] + 0.25)
+    }
+    pushUnique('Buffer', buf)
+  }
+
+  return out
+}
+
 // ---------- scenarios ----------
 
 export type ScenarioId = 'best' | 'optimistic' | 'likely' | 'pessimistic' | 'cliff' | 'worst'
@@ -318,7 +425,7 @@ export function scenarios(input: ScenarioInput, r: Rules = defaultRules): Scenar
   if (cliff) {
     list.push(make('cliff', `Just enough for ${cliff.tier.short}`, `You average exactly ${floorTarget(cliff.required).toFixed(2)}`, cliff.required))
   }
-  list.push(make('worst', 'Worst case', `Every remaining grade is ${worstGrade.toFixed(2)}`, worstGrade))
+  list.push(make('worst', 'Worst passing case', `Every remaining grade is ${worstGrade.toFixed(2)}`, worstGrade))
   return list
 }
 
@@ -328,15 +435,29 @@ function sum(list: Totals[]): Totals {
 
 // ---------- semestral standing ----------
 
+export interface StandingOptions {
+  /** True when the semester has an unremoved INC (disqualifies semestral award until cleared). */
+  hasPendingInc?: boolean
+  /** Minimum regular load for this semester (defaults to rules.regularLoadUnits = 15, or lower if prescribed). */
+  minUnits?: number
+}
+
+/**
+ * UP Cebu / UP System honorific scholarship check (University Scholar <= 1.45, College Scholar <= 1.75).
+ * Regular semesters only (never midyear), regular load, no grade below 3.00, and no unremoved INC.
+ */
 export function semestralStanding(
   gwa: number | null,
   units: number,
   kind: 'regular' | 'midyear',
   hasFailing: boolean,
   r: Rules = defaultRules,
+  options: StandingOptions = {},
 ): string | null {
-  if (gwa === null || hasFailing) return null
-  if (kind === 'regular' && units < r.regularLoadUnits) return null
+  if (gwa === null || hasFailing || options.hasPendingInc) return null
+  if (kind !== 'regular') return null
+  const minLoad = options.minUnits ?? r.regularLoadUnits
+  if (units < minLoad - EPS) return null
   const g = officialGwa(gwa, r)
   return r.semestralStanding.tiers.find((t) => g <= t.maxGwa + EPS)?.name ?? null
 }

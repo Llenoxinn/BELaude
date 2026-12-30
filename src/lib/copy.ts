@@ -4,6 +4,8 @@ import type { Results, TierResult } from './results'
 export const fmt = {
   /** A target, rounded toward the better grade: 1.4167 becomes "1.41". */
   target: (n: number) => floorTarget(n).toFixed(2),
+  /** An exact average at 4 decimals, cut toward the better grade so it is never kinder than the math. */
+  average: (n: number) => (Math.floor(n * 1e4 + 1e-6) / 1e4).toFixed(4),
   /** A computed GWA at the 4 decimals UP compares. */
   gwa: (n: number) => officialGwa(n).toFixed(4),
   grade: (n: number) => n.toFixed(2),
@@ -25,14 +27,14 @@ export function statusCopy(res: Results): StatusCopy {
     case 'top':
       return {
         headline: `${main!.tier.short} is still in your hands.`,
-        body: `Get a semester GWA of ${fmt.target(main!.required)} or better in each semester you have left.${pace(res, main!)}`,
+        body: `Get a semester GWA of ${fmt.target(main!.required)} or better in ${left(res)}.${pace(res, main!)}`,
         badge: { label: 'On track', tone: 'green' },
       }
     case 'lower': {
       const above = res.tiers[res.tiers.indexOf(main!) - 1]
       return {
         headline: `${above.tier.short} is out of reach from here, and that’s okay.`,
-        body: `${main!.tier.name} is still very much possible: get a semester GWA of ${fmt.target(main!.required)} or better in each semester you have left.${pace(res, main!)}`,
+        body: `${main!.tier.name} is still very much possible: get a semester GWA of ${fmt.target(main!.required)} or better in ${left(res)}.${pace(res, main!)}`,
         badge: { label: 'Within reach', tone: 'green' },
       }
     }
@@ -58,6 +60,16 @@ export function statusCopy(res: Results): StatusCopy {
         badge: { label: 'Still growing', tone: 'neutral' },
       }
     case 'done':
+      // Every unit is passed but a semester is still listed, so the GWA can still move.
+      if (res.upcoming.length > 0 && res.cumulativeGwa !== null) {
+        return {
+          headline: main
+            ? `You’ve passed all your units, within ${main.tier.name} range so far.`
+            : `You’ve passed all your units, with a GWA of ${fmt.gwa(res.cumulativeGwa)} so far.`,
+          body: `Your GWA is ${fmt.gwa(res.cumulativeGwa)}. Any graded units you still take before graduating can change it.`,
+          badge: { label: 'Units complete', tone: main ? 'green' : 'neutral' },
+        }
+      }
       return main
         ? {
             headline: `You finished within ${main.tier.name} range.`,
@@ -70,6 +82,10 @@ export function statusCopy(res: Results): StatusCopy {
             badge: { label: 'Complete', tone: 'neutral' },
           }
   }
+}
+
+function left(res: Results): string {
+  return res.upcoming.length === 1 ? 'your last semester' : 'each semester you have left'
 }
 
 /** A factual comparison with the student’s own record, instead of calling a target "realistic". */

@@ -1,18 +1,16 @@
-# BELaude  (// be loud // be a laude //)
+# BELaude
 
 > A simple website for UP students who want to know: **"Given my grades so far, can I still graduate with Latin honors, and what do I need to get each semester?"**
 
-Related files: [design.md](design.md) (visual design plan) and [ai-declaration.md](ai-declaration.md) (how AI was used)
+Related files: [design.md](design.md) (visual design plan), [up-rules-research.md](up-rules-research.md) (verified UP & UP Cebu academic rules), [specs/v2-grade-calculator-and-revamp.md](specs/v2-grade-calculator-and-revamp.md) (v2 spec), and [ai-declaration.md](ai-declaration.md) (how AI was used)
 
-Status: planning · Audience: UP students (launch target: UP Cebu) · Scope: landing page + one calculator tool
+Status: v2 active · Audience: UP students (launch target: UP Cebu) · Scope: landing page + standalone Grade Calculator (`#/gwa`) + Latin honors roadmap (`#/calculator`)
 
 ---
 
 ## 0. Unique selling point (USP)
 
 **One-line USP:** *The only UP tool that tells you exactly what GWA to get each semester to graduate with Latin honors, and tells you kindly if you can't.*
-
-**Tagline options** (pick one): "Be loud. Be a laude." / "Your roadmap to laude." / "Don't just compute your GWA. Plan it."
 
 **Who it's for:** UP students (UP Cebu first) in the middle of their degree who wonder "can I still make it?"
 
@@ -181,11 +179,11 @@ Rules for the copy:
 2. **Program.** Choose campus and degree program.
    - UP Cebu: preloaded from the online prospectus (total units, units per semester, course list). Show "Data source and date" and an **Edit** link.
    - Other / "I'd rather use my own": enter total units, number of semesters, and optionally units per semester by typing them in. No file upload.
-3. **Batch.** Enter the year you entered UP (for example 2024). The app lists the semesters that should be done by now. For a 2024-2025 batch in 1st sem AY 2026-2027, that is 1st and 2nd sem of 2024-25 and 2025-26 completed; current sem 2026-27 1st optional. Allow adding extra semesters or a midyear term, and allow LOA, shifting, or a 5th year.
+3. **Batch.** Enter the year you entered UP (for example 2024). The app lists the semesters that should be done by now. For a 2024-2025 batch in 1st sem AY 2026-2027, that is 1st and 2nd sem of 2024-25 and 2025-26 completed; current sem 2026-27 1st optional. A semester counts as done the day after its last final exam, and the one after it shows "Next" until classes start (dates in `rules.json`, `academicCalendar`). Allow adding extra semesters or a midyear term, and allow LOA, shifting, or a 5th year. A semester the student removes stays removed until they press "Put back".
 4. **Grades per semester.** For each completed semester, choose:
    - **Option A:** enter the semester GWA and units, or
    - **Option B:** "I don't know my GWA": enter each course with grade and units. The app computes the semester GWA and shows the working. NSTP and PE rows are greyed out and skipped.
-   Prefill course lists from the prospectus when available. Grades dropdown: 1.00, 1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 2.75, 3.00, 4.00, 5.00, INC, DRP. Handle INC/DRP/4.00/5.00 explicitly (see edge cases).
+   Course lists are prefilled from the prospectus (without NSTP and PE); a list the student has changed is never overwritten. Own-numbers programs start empty. Grades dropdown: 1.00, 1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 2.75, 3.00, 4.00, 5.00, INC, DRP. Handle INC/DRP/4.00/5.00 explicitly (see edge cases).
 5. **Results.** Target tier, required average and per-semester targets, the best/worst scenarios, the eligibility checklist, and a shareable summary image (optional, v1.1).
 
 ---
@@ -282,6 +280,7 @@ Suggested structure:
 6b. **Motion pass**: ASCII art animations, results sequence, reduced-motion support (see design.md section 6).
 7. **Soft launch** to a few classmates, fix confusing spots, then share in UPC student groups.
 8. **Laude Roadmap share card** (the growth hook), right after launch feedback.
+9. **v2.0 Roadmap & Academic Figures**: standalone `#/gwa` calculator, UP Cebu calendar timing, security/app-state hardening, widened `lg:max-w-6xl` roadmap, removal of roadmap Braille clutter, client-side exports (`.json`, `.doc`, print-to-PDF), academic-paper Figures 1–4 (`Eq. 1–3`, projection envelope, takeaway boxes), `Table 1` (`3u/4u/5u` marginal course impact sensitivity), and vendor bundle code-splitting.
 
 ---
 

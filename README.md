@@ -1,49 +1,54 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="BELaude logo: a sunflower" width="96" height="96" />
+
 # BELaude
 
-**Be loud. Be a laude.**
+A GWA calculator and Latin honors planner for UP students.
 
-Most GWA calculators tell you where you stand. BELaude tells you where to go next.
+[**Open BELaude**](https://belaude.vercel.app) · [Report a problem](https://github.com/Llenoxinn/BELaude/issues/new/choose)
 
-Tell it your program and the grades you have so far. It works out the semester GWA you need, one semester at a time, to graduate Summa, Magna or Cum laude at the University of the Philippines. It also tells you honestly when an honor is out of reach, and what you can still get.
+[![CI](https://github.com/Llenoxinn/BELaude/actions/workflows/ci.yml/badge.svg)](https://github.com/Llenoxinn/BELaude/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-8b1335)](LICENSE)
 
-**Live site: [belaude.vercel.app](https://belaude.vercel.app/)**
+</div>
 
-- **For UP students.** UP Cebu study plans are built in. Students from other campuses can enter their program's total units themselves.
-- **Private.** No sign-up. Everything runs in your browser, and your grades never leave your device.
-- **Unofficial.** Made by a UP student. Final honors are determined by UP.
+BELaude tells you your GWA, then works out the grades you still need to graduate with honors. It runs in your browser, needs no account, and never uploads your grades.
 
-## Tech stack
-
-<p>
-  <a href="https://react.dev"><img src="https://skillicons.dev/icons?i=react" alt="React" height="48" /></a>
-  <a href="https://www.typescriptlang.org"><img src="https://skillicons.dev/icons?i=ts" alt="TypeScript" height="48" /></a>
-  <a href="https://vite.dev"><img src="https://skillicons.dev/icons?i=vite" alt="Vite" height="48" /></a>
-  <a href="https://tailwindcss.com"><img src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind CSS" height="48" /></a>
-  <a href="https://vercel.com"><img src="https://skillicons.dev/icons?i=vercel" alt="Vercel" height="48" /></a>
-  <a href="https://www.python.org"><img src="https://skillicons.dev/icons?i=py" alt="Python" height="48" /></a>
-</p>
-
-| What | Used for |
-| --- | --- |
-| React 19 + TypeScript | The app |
-| Vite | Dev server and static build |
-| Tailwind CSS 4 | Styling |
-| Radix UI, Phosphor Icons | Tabs and popovers, icons |
-| Vitest | Tests for the GWA math, results and program data |
-| Web3Forms | In-app reports and feedback, sent to the developer by email |
-| Vercel | Hosting |
-| Python + Pillow | Scripts that draw the Braille dot art (only needed to redraw it) |
+> [!IMPORTANT]
+> BELaude is an unofficial student project. The University Registrar decides final honors.
 
 ## What it does
 
-- Pick your program and batch, and enter each finished semester's GWA, or each course.
-- See the semester GWA you need for Summa, Magna or Cum laude, semester by semester.
-- Graduates can check BELaude's final GWA against their transcript.
-- Save a shareable roadmap card. It has no name and no grades on it.
+**Grade calculator.** Enter your courses, or a semester GWA you already know. PE and NSTP are left out, and INC, 4.00 removals, failed courses and retakes are handled. You can save the result as a card.
+
+**Check my standing.** Pick your program and batch, add your grades so far, and see the GWA you need each semester for Summa, Magna or Cum laude. It covers regular students, transferees, shiftees and irregular students, and warns you about underloads and semesters with more units than UP normally allows.
+
+**Cards.** Save your GWA or your roadmap as an image to post or print: four sizes, four colors, as PNG, JPG or PDF. Your name, course grades and past GWAs stay off unless you add them.
+
+BELaude has 15 UP Cebu study plans built in. Students from other campuses can enter their own unit totals.
+
+<p align="center">
+  <img src="docs/images/grade-cards.jpg" alt="Four sample grade cards in white, green, maroon and yellow, each showing a semester GWA of 1.3000" width="720" />
+</p>
+
+## The math
+
+```
+GWA needed = (cutoff × total units − grade points so far) ÷ units left
+```
+
+| Honor | Final GWA |
+|---|---|
+| Summa cum laude | 1.2000 or better |
+| Magna cum laude | 1.4500 or better |
+| Cum laude | 1.7500 or better |
+
+GWAs are compared at four decimals and never rounded in your favor: 1.4501 is Cum laude, not Magna. The [rules check](docs/up-rules-verification.md) lists the UP source for each rule and what is still unconfirmed.
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) 22 or newer and Git.
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 git clone https://github.com/Llenoxinn/BELaude.git
@@ -52,51 +57,44 @@ npm install
 npm run dev
 ```
 
-Open the address it prints (usually http://localhost:5173).
+Then open http://localhost:5173.
 
-### Optional: turn on reports
+| Command | Purpose |
+|---|---|
+| `npm test` | Run the tests |
+| `npm run typecheck` | Check types |
+| `npm run build` | Build the site into `dist/` |
+| `npm run preview` | Serve that build |
 
-The "Report an error" and "Send feedback" popups send through [Web3Forms](https://web3forms.com). Without a key the site works normally, but those popups say reports can't be sent yet.
+**Feedback form (optional).** It sends through [Web3Forms](https://web3forms.com). Copy `.env.example` to `.env.local` and set `VITE_WEB3FORMS_KEY`. Everything else works without it.
 
-1. Get a free access key at web3forms.com.
-2. Copy `.env.example` to `.env.local` and paste the key:
-   ```
-   VITE_WEB3FORMS_KEY=your-access-key
-   ```
-3. Restart `npm run dev`.
+**Deploying.** Import the repository on [Vercel](https://vercel.com) and add the same key under Environment Variables. The key is read at build time, so redeploy after changing it. Any static host works, but the security headers in `vercel.json` apply only on Vercel.
 
-`.env.local` is gitignored, so the key stays out of the repo.
+## Find your way around
 
-## Scripts
+| Path | Contents |
+|---|---|
+| `src/lib/` | GWA math, UP rules, results and exports |
+| `src/data/rules.json` | Cutoffs, load limits and excluded courses |
+| `src/data/programs/` | Study plans |
+| `src/pages/`, `src/components/` | The interface |
+| `tests/` | Tests for the math, rules and data |
+| `prospectus/` | Official study plan PDFs the data is checked against |
 
-```bash
-npm run dev        # local dev server
-npm test           # GWA math, results and program data tests
-npm run typecheck  # TypeScript only
-npm run build      # typecheck, then the static site in dist/
-npm run preview    # serve the built site locally
-```
+Built with React 19, TypeScript, Vite 8 and Tailwind CSS 4.
 
-## Deploy
+## Contributing
 
-On Vercel, import the repo. It detects Vite, builds with `npm run build` and serves `dist/`. Add `VITE_WEB3FORMS_KEY` under **Settings → Environment Variables** and redeploy, since the key is read at build time. Every push to `main` redeploys.
+Corrections to study plans and UP rules help the most. To add a program:
 
-The build is a plain static site with hash routes (`#/calculator`), so any static host works.
+1. Put its official study plan PDF in `prospectus/`.
+2. Add it to `src/data/programs/ucebu.json`. For another campus, start from `_template.json`.
+3. Add its total units to `tests/programs.test.ts` and run `npm test`.
 
-## Where things live
+[CONTRIBUTING.md](.github/CONTRIBUTING.md) covers branches, commits and pull requests.
 
-- `src/lib/gwa.ts`: the math (required average, per-semester targets, scenarios). Tested in `tests/`.
-- `src/lib/results.ts`: turns your semesters into the results page, and checks that the units add up.
-- `src/data/rules.json`: honors cutoffs, GWA exclusions, regular load. Edit rules here, not in code.
-- `src/data/programs/ucebu.json`: UP Cebu programs (units per semester), from the study plans in `prospectus/`.
-- `scripts/braille.py`: builds the sunflower dot art in `src/components/art.ts` from `scripts/sunflower.txt`.
-- `scripts/photo_braille.py`: turns the photos in `src/assets/images/` into the footer's dot art (`src/components/campus.ts`).
-- `docs/`: the plan, design notes and AI declaration.
+## License
 
-## Add a program or campus
+The code is [MIT](LICENSE). Fonts, images and study plans are credited in [CREDITS.md](CREDITS.md).
 
-1. Put the official study plan PDF in `prospectus/`.
-2. Add the program to `src/data/programs/ucebu.json`, or copy `_template.json` for a new campus. List each semester's units without NSTP and PE.
-3. Add its total to `tests/programs.test.ts` and run `npm test`. The test checks the units add up.
-
-Found a wrong number? Use "Report an error" on the program step of the [live site](https://belaude.vercel.app/), or open an issue.
+Made by [Llenoxinn](https://github.com/Llenoxinn), a UP student. Not affiliated with or endorsed by the University of the Philippines.

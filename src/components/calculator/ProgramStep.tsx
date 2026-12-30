@@ -9,9 +9,11 @@ import { ConfirmDialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { campuses, notCounted, programGwaUnits } from '@/lib/programs'
+import { safeExternalUrl } from '@/lib/security'
 import { formatDate, yearRanges } from '@/lib/site'
 import type { Program } from '@/lib/programs'
-import { activeProgram, OTHER_CAMPUS } from '@/lib/state'
+import { activeProgram, OTHER_CAMPUS, parseNumber, type StudentType } from '@/lib/state'
+import { rules } from '@/lib/rules'
 import { useStore } from '@/lib/store'
 import { programErrors } from '@/lib/validate'
 
@@ -111,7 +113,7 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
                   Total <Term tip={GLOSSARY.units}>units</Term> counted in your GWA
                 </>
               }
-              hint="Don’t include NSTP or PE units in your total."
+              hint="Leave out PE, HK, PATHFit, and NSTP units."
               error={errors.totalUnits}
               nudgeKey={tried}
             >
@@ -144,6 +146,16 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
             </Field>
           </div>
         )}
+
+        <StudentSituation
+          studentType={state.studentType}
+          creditedUnits={state.creditedUnits}
+          curriculumUnits={program ? programGwaUnits(program) : parseNumber(state.custom.totalUnits)}
+          creditedError={errors.creditedUnits}
+          nudgeKey={tried}
+          onTypeChange={(studentType) => update((s) => ({ ...s, studentType }))}
+          onCreditedChange={(creditedUnits) => update((s) => ({ ...s, creditedUnits }))}
+        />
       </div>
 
       <StepNav onNext={next} />
@@ -157,7 +169,7 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
         onCancel={() => setAskFresh(false)}
         onConfirm={() => {
           setAskFresh(false)
-          update((s) => ({ ...s, semesters: [], graduated: null, officialGwa: '', focusTier: '' }))
+          update((s) => ({ ...s, semesters: [], removed: null, graduated: null, officialGwa: '', focusTier: '' }))
         }}
       />
     </Card>
@@ -176,7 +188,7 @@ function ProgramSummary({ program, onEdit }: { program: Program; onEdit: () => v
   const midyear = program.semesters.length - regular
   const notes = [
     left.length > 0 &&
-      `${left.map((c) => c.code).join(' and ')} (${left.reduce((a, c) => a + c.units, 0)} units) ${left.length > 1 ? 'are' : 'is'} left out of the GWA under the 199-course rule, which is not yet confirmed with the Registrar.`,
+      `${left.map((c) => c.code).join(' and ')} (${left.reduce((a, c) => a + c.units, 0)} units) ${left.length > 1 ? 'are' : 'is'} marked non-GWA in this study plan.`,
     program.note,
   ].filter((n): n is string => Boolean(n))
 
@@ -211,7 +223,7 @@ function ProgramSummary({ program, onEdit }: { program: Program; onEdit: () => v
       <ul className="space-y-2.5 border-t border-border px-5 py-4 text-caption sm:px-6">
         <li className="flex gap-2.5">
           <CheckCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-up-green" />
-          NSTP and PE are already left out.
+          PE, HK, PATHFit, and NSTP are already left out. Numerically graded 199 courses are included.
         </li>
         {notes.map((note) => (
           <li key={note} className="flex gap-2.5 text-muted-foreground">
@@ -221,16 +233,23 @@ function ProgramSummary({ program, onEdit }: { program: Program; onEdit: () => v
         ))}
         <li className="pl-[1.625rem] text-muted-foreground">
           From the{' '}
-          <a
-            href={program.source}
-            target="_blank"
-            rel="noreferrer"
-            className="text-foreground underline decoration-border underline-offset-[3px] hover:decoration-current"
-          >
-            UP Cebu study plan
-            <ArrowSquareOut aria-hidden className="ml-0.5 inline size-3.5 align-[-2px]" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          {(() => {
+            const safeSource = safeExternalUrl(program.source)
+            return safeSource ? (
+              <a
+                href={safeSource}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline decoration-border underline-offset-[3px] hover:decoration-current"
+              >
+                UP Cebu study plan
+                <ArrowSquareOut aria-hidden className="ml-0.5 inline size-3.5 align-[-2px]" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <span className="text-foreground">UP Cebu study plan</span>
+            )
+          })()}
           {program.curriculum && ` (${yearRanges(program.curriculum)})`}, retrieved {formatDate(program.retrievedOn)}.
         </li>
       </ul>
@@ -263,5 +282,101 @@ function ProgramSummary({ program, onEdit }: { program: Program; onEdit: () => v
         </div>
       </div>
     </section>
+  )
+}
+
+const SITUATIONS: { id: StudentType; label: string; detail: string }[] = [
+  { id: 'regular', label: 'Regular student', detail: 'Following one UP program from first year.' },
+  { id: 'transferee-t2', label: 'Transferee from outside UP (T2)', detail: 'Credited units from another school reduce your UP units; outside grades do not enter your UP GWA.' },
+  { id: 'shiftee', label: 'Shiftee or UP-to-UP transferee (S1/S2/T1)', detail: 'Honors use your Curriculum Weighted Average (CWA): only UP courses credited to your new curriculum count.' },
+  { id: 'irregular', label: 'Irregular, delayed, or retaking a subject', detail: 'Extra years do not disqualify you, and failed (5.00) courses count alongside retakes automatically.' },
+]
+
+function StudentSituation({
+  studentType,
+  creditedUnits,
+  curriculumUnits,
+  creditedError,
+  nudgeKey,
+  onTypeChange,
+  onCreditedChange,
+}: {
+  studentType: StudentType
+  creditedUnits: string
+  curriculumUnits: number | null
+  creditedError?: string
+  nudgeKey: number
+  onTypeChange: (t: StudentType) => void
+  onCreditedChange: (v: string) => void
+}) {
+  const credited = parseNumber(creditedUnits) ?? 0
+  const residentUnits = curriculumUnits !== null && credited > 0 ? Math.max(0, curriculumUnits - credited) : null
+  const minResident = curriculumUnits !== null ? Math.ceil(curriculumUnits * rules.residency.minUnitRatio - 1e-9) : null
+  const ratio = residentUnits !== null && curriculumUnits ? residentUnits / curriculumUnits : null
+  const residencyOk = ratio !== null ? ratio >= rules.residency.minUnitRatio - 1e-9 : true
+
+  return (
+    <div className="border-t border-border pt-6">
+      <Field id="student-type" label="Your enrollment path">
+        <NativeSelect id="student-type" value={studentType} onChange={(e) => onTypeChange(e.target.value as StudentType)}>
+          {SITUATIONS.map((opt) => (
+            <option key={opt.id} value={opt.id}>
+              {opt.label}
+            </option>
+          ))}
+        </NativeSelect>
+      </Field>
+      <p className="mt-2 max-w-[60ch] text-caption text-muted-foreground">
+        {SITUATIONS.find((o) => o.id === studentType)?.detail}
+      </p>
+
+      {studentType === 'transferee-t2' && (
+        <div className="mt-5 space-y-3 rounded-lg border border-border bg-surface-alt p-4 sm:p-5">
+          <Field
+            id="credited-units"
+            label="Credited units from your previous school"
+            hint="Enter only validated academic units credited to your UP checklist (exclude PE and NSTP). Leave blank or 0 if none."
+            error={creditedError}
+            nudgeKey={nudgeKey}
+          >
+            <Input
+              id="credited-units"
+              inputMode="decimal"
+              placeholder="e.g. 24"
+              className="max-w-44 bg-background tabular"
+              value={creditedUnits}
+              aria-invalid={!!creditedError}
+              onChange={(e) => onCreditedChange(e.target.value)}
+            />
+          </Field>
+          {residentUnits !== null && ratio !== null && minResident !== null && !creditedError && (
+            <p className={`flex items-start gap-2 text-caption ${residencyOk ? 'text-up-green' : 'text-gold-ink'}`}>
+              {residencyOk ? (
+                <CheckCircle aria-hidden weight="fill" className="mt-0.5 size-4 shrink-0" />
+              ) : (
+                <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+              )}
+              {residencyOk
+                ? `${residentUnits} of ${curriculumUnits} units taken in UP (${Math.round(ratio * 100)}%). Meets UP’s 75% residency rule (Revised UP Code Art. 412). You must also be in residence for at least ${rules.residency.minYears} years before graduation.`
+                : `${residentUnits} of ${curriculumUnits} units in UP (${Math.round(ratio * 100)}%) is below UP’s 75% residency rule (needs at least ${minResident} units in UP, plus ${rules.residency.minYears} years in residence) for Latin honors.`}
+            </p>
+          )}
+        </div>
+      )}
+
+      {studentType === 'shiftee' && (
+        <p className="mt-4 flex gap-2.5 rounded-lg bg-surface-alt p-4 text-caption text-muted-foreground">
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-foreground" />
+          In the Grades step, enter only the UP courses credited to your new curriculum (GEs, required courses, and approved electives), plus any failed attempts of those prescribed courses. Request a Certification of Subjects Credited from your College Secretary to confirm which courses count.
+        </p>
+      )}
+
+      {studentType === 'irregular' && (
+        <p className="mt-4 flex gap-2.5 rounded-lg bg-surface-alt p-4 text-caption text-muted-foreground">
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-foreground" />
+          In UP, both a failing 5.00 and its passing retake count in your GWA. Enter each course (or enter the failed units in GWA mode) and BELaude will adjust your total GWA units automatically. Your final graduating semester is also exempt from the 15-unit underload rule.
+        </p>
+      )}
+    </div>
   )
 }
