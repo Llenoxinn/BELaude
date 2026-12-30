@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { safeParseImport } from './security'
-import { buildSemesters, clearState, initialState, saveState, STORAGE_KEY, type AppState } from './state'
+import { clearState, initialState, refreshSemesters, saveState, STORAGE_KEY, type AppState } from './state'
 
 interface StoreValue {
   state: AppState
@@ -26,9 +26,7 @@ function readInitial(): { state: AppState; corruptRaw: string | null; storageOk:
   }
   if (!raw) return { state: initialState, corruptRaw: null, storageOk: true }
   try {
-    const parsed = safeParseImport(raw)
-    const state = parsed.semesters.some((s) => s.unitsAuto || s.plannedAuto) ? { ...parsed, semesters: buildSemesters(parsed) } : parsed
-    return { state, corruptRaw: null, storageOk: true }
+    return { state: refreshSemesters(safeParseImport(raw)), corruptRaw: null, storageOk: true }
   } catch {
     return { state: initialState, corruptRaw: raw, storageOk: true }
   }
