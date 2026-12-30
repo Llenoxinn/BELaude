@@ -36,7 +36,7 @@ Compute your University of the Philippines GWA right away, or map the exact seme
 ## What it does
 
 - **Standalone Grade Calculator (`#/gwa`):** Enter courses for one or more semesters (or combine a known semester GWA with new courses). Automatically excludes PE, HK, PATHFit, NSTP (CWTS/ROTC/LTS), Residency, DRP, and qualitative grades; handles INC expected grades, 4.00 removal, thesis S grades, and UP Cebu University/College Scholar standing.
-- **Latin Honors Roadmap (`#/calculator`):** Pick your UP Cebu program (or custom units), enrollment path (Regular, T2 Transferee, Shiftee/T1, Irregular/Retaker), batch year, and grades to see per-semester targets, what-if plans, scenarios, and a shareable 1200×630 roadmap card (no name or grades).
+- **Latin Honors Roadmap (`#/calculator`):** Pick your UP Cebu program (or custom units), enrollment path (Regular, T2 Transferee, Shiftee/T1, Irregular/Retaker), batch year, and grades (a semester GWA, or a grade for each course already listed from your study plan) to see per-semester targets, what-if plans, scenarios, and a shareable 1200×630 roadmap card (no name or grades).
 - **Transcript Check:** Graduates can verify BELaude's computed 4-decimal GWA against their official Transcript of Records.
 
 ## Run it locally
@@ -94,7 +94,7 @@ Import the repository on Vercel. It detects Vite, builds with `npm run build`, a
 ## Add a program or campus
 
 1. Put the official study plan PDF in `prospectus/`.
-2. Add the program to `src/data/programs/ucebu.json`, or copy `_template.json` for a new campus (list each semester's academic units excluding PE/PATHFit and NSTP).
+2. Add the program to `src/data/programs/ucebu.json`, or copy `_template.json` for a new campus (list each semester's academic units and its courses, excluding PE/PATHFit and NSTP; the course units must add up to the semester's).
 3. Add its total to `tests/programs.test.ts` and run `npm test`.
 
 See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for branch, commit, and pull request workflow guidelines.

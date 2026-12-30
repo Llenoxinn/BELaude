@@ -1,4 +1,4 @@
-import { findProgram, programGwaUnits, semesterGwaUnits, type Program } from './programs'
+import { findProgram, programGwaUnits, semesterGwaUnits, type Program, type ProgramCourse } from './programs'
 import { rules, type TierId } from './rules'
 
 export type Term = 1 | 2 | 3 // 3 = midyear
@@ -39,6 +39,8 @@ export interface Semester {
    *  a rebuild may replace them (for example with the study plan's units). */
   unitsAuto?: boolean
   plannedAuto?: boolean
+  /** True while `courses` is the study plan's untouched list; false once the student changes it. Unset: never prefilled. */
+  coursesAuto?: boolean
   /** Added by the student (extra year, midyear), so it is kept when the list is rebuilt. */
   extra?: boolean
 }
@@ -153,6 +155,7 @@ interface Slot {
   term: Term
   yearLabel: string
   nominalUnits: number | null
+  courses: ProgramCourse[]
   /** True when the units are a guess (own numbers), not read from a study plan. */
   estimated: boolean
 }
@@ -176,6 +179,7 @@ function programSlots(state: AppState, batch: number): Slot[] {
         term,
         yearLabel: sem.label,
         nominalUnits: semesterGwaUnits(sem),
+        courses: sem.courses ?? [],
         estimated: false,
       })
       if (term === 3 || (term === 2 && program.semesters[slots.length]?.kind !== 'midyear')) ay += 1
@@ -193,6 +197,7 @@ function programSlots(state: AppState, batch: number): Slot[] {
     term: (i % 2 === 0 ? 1 : 2) as Term,
     yearLabel: `${ordinal(Math.floor(i / 2) + 1)} year, ${termName((i % 2 === 0 ? 1 : 2) as Term)}`,
     nominalUnits: whole ? base + (i >= count - extra ? 1 : 0) : null,
+    courses: [],
     estimated: true,
   }))
 }
@@ -227,6 +232,22 @@ export function blankSemester(ay: number, term: Term, now: Date, extra: Partial<
   }
 }
 
+/** The study plan's courses as rows waiting for a grade. */
+function planCourses(slot: Slot): Pick<Semester, 'courses' | 'coursesAuto'> {
+  return {
+    courses: slot.courses.map((c) => ({
+      id: newId('c'),
+      code: c.code,
+      title: c.title ?? '',
+      units: String(c.units),
+      grade: '',
+      expectedGrade: '',
+      ...(c.countsInGWA !== undefined ? { countsInGWA: c.countsInGWA } : {}),
+    })),
+    coursesAuto: slot.courses.length ? true : undefined,
+  }
+}
+
 function hasData(s: Semester): boolean {
   return s.gwa !== '' || s.courses.some((c) => c.grade !== '') || s.plannedGwa !== ''
 }
@@ -251,8 +272,11 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
       // Units the student typed are kept; BELaude's own fill-ins follow the current plan.
       const keepUnits = prev.units !== '' && !prev.unitsAuto
       const keepPlanned = prev.plannedUnits !== '' && !prev.plannedAuto
+      // An emptied list (false) stays empty; a list typed before prefilling existed (unset) stays too.
+      const keepCourses = prev.coursesAuto === false || (!prev.coursesAuto && prev.courses.length > 0)
       return {
         ...prev,
+        ...(keepCourses ? {} : planCourses(slot)),
         yearLabel: slot.yearLabel,
         units: keepUnits ? prev.units : doneUnits,
         unitsAuto: keepUnits ? prev.unitsAuto : doneUnits !== '',
@@ -262,6 +286,7 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
     }
     // Semester GWA and units are the default; entering each course is optional.
     return blankSemester(slot.ay, slot.term, now, {
+      ...planCourses(slot),
       yearLabel: slot.yearLabel,
       units: doneUnits,
       unitsAuto: doneUnits !== '',

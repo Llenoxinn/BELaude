@@ -16,7 +16,7 @@ import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGr
 import { blankSemester, endedNotDone, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
-import { gradesIssues, type SemesterIssues } from '@/lib/validate'
+import { gradesIssues, ungradedCourses, type SemesterIssues } from '@/lib/validate'
 
 export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const { state, update } = useStore()
@@ -46,7 +46,7 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
     patch(sem.id, {
       status: value ? 'done' : 'upcoming',
       units: sem.units || sem.plannedUnits,
-      mode: value && sem.courses.length && !sem.gwa ? 'courses' : sem.mode,
+      mode: value && sem.courses.some((c) => c.grade) && !sem.gwa ? 'courses' : sem.mode,
     })
     setMoved(sem.id)
   }
@@ -97,8 +97,8 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
           Your grades so far
         </CardTitle>
         <CardDescription>
-          For each finished semester, enter its <Term tip={GLOSSARY.GWA}>GWA</Term>. Not sure of it? Enter each course
-          instead and BELaude works it out.
+          For each finished semester, enter its <Term tip={GLOSSARY.GWA}>GWA</Term>. Not sure of it? Switch to
+          Enter each course, pick your grades, and BELaude works it out.
         </CardDescription>
       </CardHeader>
 
@@ -470,19 +470,29 @@ function courseInput(c: Course) {
 }
 
 function CourseTable({ semester: s, issues, onChange }: { semester: Semester; issues?: SemesterIssues; onChange: (p: Partial<Semester>) => void }) {
-  const setCourse = (id: string, p: Partial<Course>) => onChange({ courses: s.courses.map((c) => (c.id === id ? { ...c, ...p } : c)) })
-  const addCourse = () =>
-    onChange({ courses: [...s.courses, { id: newId('c'), code: '', title: '', units: '3', grade: '', expectedGrade: '' }] })
-  const removeCourse = (id: string) => onChange({ courses: s.courses.filter((c) => c.id !== id) })
+  const prefilled = s.coursesAuto !== undefined
+  // Once touched, the list is the student's: a rebuild must not put the study plan's version back.
+  const setCourses = (courses: Course[]) => onChange({ courses, ...(prefilled ? { coursesAuto: false } : {}) })
+  const setCourse = (id: string, p: Partial<Course>) => setCourses(s.courses.map((c) => (c.id === id ? { ...c, ...p } : c)))
+  const addCourse = () => setCourses([...s.courses, { id: newId('c'), code: '', title: '', units: '3', grade: '', expectedGrade: '' }])
+  const removeCourse = (id: string) => setCourses(s.courses.filter((c) => c.id !== id))
+  const graded = s.courses.filter((c) => c.grade).length
+  const ungraded = ungradedCourses(s)
 
   return (
     <div>
+      {prefilled && s.courses.length > 0 && (
+        <p className="mb-4 max-w-[60ch] text-caption text-muted-foreground">
+          These courses come from your study plan. Fix any that differ from what you took, then pick your grades. PE and
+          NSTP are left out because they don’t count in your GWA.
+        </p>
+      )}
       <div className="hidden grid-cols-[1fr_5.5rem_7rem_2.75rem] gap-2 pb-2 sm:grid" aria-hidden>
         <span className="meta-label">Course</span>
         <span className="meta-label">Units</span>
         <span className="meta-label">Grade</span>
       </div>
-      <ul className="space-y-3 sm:space-y-2">
+      <ul className={cn('space-y-3', prefilled ? 'space-y-5 sm:space-y-4' : 'sm:space-y-2')}>
         {s.courses.map((c) => {
           const t = classifyCourse(courseInput(c))
           const excluded = t.kind === 'excluded' && !['Dropped'].includes(t.label) && !t.label.startsWith('Grade')
@@ -493,11 +503,18 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
               <div className={cn('grid grid-cols-[5.5rem_1fr_2.75rem] gap-2 sm:grid-cols-[1fr_5.5rem_7rem_2.75rem]', excluded && 'opacity-60')}>
                 <Input
                   aria-label="Course code"
+                  aria-describedby={c.title ? `title-${c.id}` : undefined}
                   placeholder="e.g. CMSC 11"
                   className="col-span-3 sm:col-span-1"
                   value={c.code}
-                  onChange={(e) => setCourse(c.id, { code: e.target.value })}
+                  // The title belongs to the study plan's course, so it goes once the code changes.
+                  onChange={(e) => setCourse(c.id, { code: e.target.value, title: '' })}
                 />
+                {c.title && (
+                  <p id={`title-${c.id}`} className="col-span-3 -mt-1 text-caption text-muted-foreground sm:order-last sm:col-span-4">
+                    {c.title}
+                  </p>
+                )}
                 <div className="relative">
                   <Input
                     aria-label={`Units for ${name}`}
@@ -533,6 +550,11 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
       <Button variant="outline" size="sm" className="mt-4" onClick={addCourse}>
         <Plus aria-hidden /> Add a course
       </Button>
+      {graded > 0 && ungraded > 0 && !issues?.general && (
+        <p className="mt-3 text-caption text-muted-foreground">
+          {ungraded === 1 ? '1 course has' : `${ungraded} courses have`} no grade yet, so {ungraded === 1 ? 'it isn’t' : 'they aren’t'} in this GWA. Remove any you didn’t take.
+        </p>
+      )}
       {issues?.general && (
         <p role="alert" className="mt-3 text-caption text-up-maroon">
           {issues.general}
@@ -629,15 +651,17 @@ function SemesterSummary({
     s.mode === 'gwa'
       ? semesterTotals({ mode: 'gwa', gwa: parseNumber(s.gwa), units: parseNumber(s.units), failedUnits: parseNumber(s.failedUnits ?? '') })
       : semesterTotals({ mode: 'courses', courses: s.courses.map(courseInput) })
+  // Halfway through a prefilled list, the load looks light and the GWA isn't final: hold the verdicts.
+  const partial = s.mode === 'courses' && ungradedCourses(s) > 0
   const failing =
     s.mode === 'courses' ? s.courses.some((c) => isFailingGrade(c.grade, rules, c.expectedGrade)) : totals.failedUnits > 0
   const standing = semestralStanding(totals.gwa, totals.units, s.term === 3 ? 'midyear' : 'regular', failing, rules, {
-    hasPendingInc: totals.pendingInc > 0,
+    hasPendingInc: totals.pendingInc > 0 || partial,
     minUnits: minLoad,
   })
 
   if (totals.gwa === null) return null
-  const underload = s.term !== 3 && totals.units < minLoad - 1e-9
+  const underload = !partial && s.term !== 3 && totals.units < minLoad - 1e-9
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm">

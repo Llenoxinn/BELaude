@@ -7,15 +7,27 @@
       "name": "Example: BS Something (copy this, do not ship it)",
       "college": "College name",
       "curriculum": "2018 Curriculum, effective 1st sem AY 2018-19",
-      "totalUnits": 39,
+      "totalUnits": 9,
       "note": "Optional: anything students should know about this data.",
       "source": "https://link-to-the-official-study-plan.pdf",
       "retrievedOn": "YYYY-MM-DD",
       "verifiedBy": "Name or GitHub handle of the person who checked it",
       "semesters": [
-        { "label": "1st year, 1st sem", "kind": "regular", "units": 18 },
-        { "label": "1st year, 2nd sem", "kind": "regular", "units": 18, "courses": [{ "code": "ABC 199", "units": 3 }] },
-        { "label": "1st year, Midyear", "kind": "midyear", "units": 3 }
+        {
+          "label": "1st year, 1st sem",
+          "kind": "regular",
+          "units": 6,
+          "courses": [
+            { "code": "ABC 1", "title": "List every course except PE and NSTP", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
+        },
+        {
+          "label": "1st year, Midyear",
+          "kind": "midyear",
+          "units": 3,
+          "courses": [{ "code": "ABC 2", "title": "Units must add up to the semester's", "units": 3 }]
+        }
       ]
     }
   ]

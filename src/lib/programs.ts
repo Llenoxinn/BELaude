@@ -12,7 +12,7 @@ export interface ProgramSemester {
   kind: 'regular' | 'midyear'
   /** Credit units as the study plan prints them (NSTP and PE already left out). */
   units: number
-  /** Optional. Only courses that matter to the GWA need listing, such as a 199 course. */
+  /** Every course the study plan lists for this term, minus NSTP and PE. Prefills the Grades step. */
   courses?: ProgramCourse[]
 }
 
