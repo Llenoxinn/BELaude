@@ -271,16 +271,24 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
 
         {/* x-axis */}
         <line x1={pad.left} x2={width - pad.right} y1={base} y2={base} stroke="var(--text-faint)" />
-        {cols.map((c, i) => (
-          <g key={`l${i}`}>
-            <text x={cx(i)} y={base + 18} textAnchor="middle" className={`fill-[var(--text)] ${small ? 'text-label' : 'text-caption'}`}>
-              {c.label[0]}
-            </text>
-            <text x={cx(i)} y={base + 33} textAnchor="middle" className="fill-[var(--text-muted)] text-label">
-              {c.label[1]}
-            </text>
-          </g>
-        ))}
+        {(() => {
+          const stepX = Math.max(1, Math.ceil(28 / Math.max(1, colW)))
+          return cols.map((c, i) => {
+            const isLast = i === cols.length - 1
+            const show = isLast || (i % stepX === 0 && cols.length - 1 - i >= stepX)
+            if (!show) return null
+            return (
+              <g key={`l${i}`}>
+                <text x={cx(i)} y={base + 18} textAnchor="middle" className={`fill-[var(--text)] ${small ? 'text-label' : 'text-caption'}`}>
+                  {c.label[0]}
+                </text>
+                <text x={cx(i)} y={base + 33} textAnchor="middle" className="fill-[var(--text-muted)] text-label">
+                  {c.label[1]}
+                </text>
+              </g>
+            )
+          })
+        })()}
         <text x={pad.left + innerW / 2} y={HEIGHT - 8} textAnchor="middle" className="fill-[var(--text-muted)] text-caption">
           Semester (year and term)
         </text>
