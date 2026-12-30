@@ -1,4 +1,4 @@
-# BELaude  (// be loud // be a laude //)
+# BELaude
 
 > A simple website for UP students who want to know: **"Given my grades so far, can I still graduate with Latin honors, and what do I need to get each semester?"**
 
@@ -11,8 +11,6 @@ Status: v2 active · Audience: UP students (launch target: UP Cebu) · Scope: la
 ## 0. Unique selling point (USP)
 
 **One-line USP:** *The only UP tool that tells you exactly what GWA to get each semester to graduate with Latin honors, and tells you kindly if you can't.*
-
-**Tagline options** (pick one): "Be loud. Be a laude." / "Your roadmap to laude." / "Don't just compute your GWA. Plan it."
 
 **Who it's for:** UP students (UP Cebu first) in the middle of their degree who wonder "can I still make it?"
 

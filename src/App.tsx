@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Intro } from '@/components/Intro'
 import { RouteFallback } from '@/components/RouteFallback'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { StorageNotice } from '@/components/StorageNotice'
+import { WhatsNew } from '@/components/WhatsNew'
 import { MotionProvider } from '@/lib/motion'
 import { useRouteMatch, type Route } from '@/lib/router'
 import { StoreProvider } from '@/lib/store'
@@ -24,6 +25,8 @@ const TITLES: Record<Route, string> = {
 
 export default function App() {
   const { route, unknownPath } = useRouteMatch()
+  const [introOver, setIntroOver] = useState(false)
+  const onIntroDone = useCallback(() => setIntroOver(true), [])
 
   // On a route change, update the title and move focus to the new view (client routing resets nothing).
   const firstRender = useRef(true)
@@ -61,7 +64,8 @@ export default function App() {
           </Suspense>
         </ErrorBoundary>
         <SiteFooter />
-        <Intro />
+        <Intro onDone={onIntroDone} />
+        <WhatsNew ready={introOver} />
       </StoreProvider>
     </MotionProvider>
   )

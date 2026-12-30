@@ -45,6 +45,11 @@
   ],
   "stretchMaxRequired": 1.1,
   "regularLoadUnits": 15,
+  "maxLoadUnits": {
+    "source": "https://our.upd.edu.ph/files/acadinfo/ACADEMIC%20LOAD%20.pdf",
+    "regular": 21,
+    "midyear": 9
+  },
   "pandemicLowLoadYears": [
     2020,
     2021

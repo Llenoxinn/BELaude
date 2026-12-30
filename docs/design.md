@@ -4,7 +4,8 @@
 > - **Hero:** no sky, clouds or pattern, and no blue. The page's off-white paper with a dark headline, and the three final-GWA honor ceilings from `rules.json` (1.20, 1.45, 1.75) set huge along the bottom in the tier inks (gold, green, maroon). They roll up from 0.00 once on load (`RollingNumber`, `.roll-slow`). Tool pages open on a pale sage band (`PageSky`); the closing CTA sits on `bg-surface-alt`.
 > - **Type:** Geist for UI text and every number; Young Serif 400 for the wordmark and h1/h2 only, never italic or synthesized bold.
 > - **Palette:** near-white page `#fcfcfa`, green-black ink `#1f2a24`, UP green for primary actions, maroon and gold for honors. Gold is never text on light.
-> - **Logo:** the original sunflower, redrawn as an engraved print: hatched petals, stippled golden-angle seeds, a rough printed edge (`LogoMark.tsx`, `public/favicon.svg`). No laurels.
+> - **Logo:** the sunflower as an old seed-packet print: no two petals alike, veins along each petal, light from the upper left, colour slightly off its lines, patchy worn ink and a faint tea stain. Drawn by `scripts/sunflower_logo.mjs`, which writes both `public/favicon.svg` and `src/components/logo-mark.ts`; edit the script, never the outputs. No laurels.
+> - **Intro:** the sunflower rolls in from the left and the BELaude name fades in as it stops, about 2.4s, once per session.
 > - **Landing:** centred cover (headline, 2 CTAs, the honor ceilings), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, the developer note set like a letter, a closing sage band. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
 > - **Not used:** drawn objects or mascots, icon tiles, campus photos, the sablay line, laurels, and anything resembling the UP Seal, UP logo or Oblation (registered marks, OVPAA Memo 2025-99). The site says it is not affiliated with UP.
 > - Older sections below that describe laurels, the Oblation figure, `SablayLine`, Departure Mono or the cloud sky are superseded by this block and kept only as history.
@@ -116,7 +117,6 @@ How BELaude uses each (kept minimal, white canvas):
 
 | Device | BELaude version |
 |---|---|
-| Highlighted stacked wordmark | **BE LOUD / BE A / LAUDE** on three lines. Line 1 on UP Maroon with white text, line 2 on Forest Green with white text, line 3 white with a black border or on black. Used **only** in the hero and the share card. The "// be loud // be a laude //" slashes from your original name can appear as a small mono caption |
 | ASCII texture | See **2c** for the sunflower and UP-themed motifs. Original idea: a single low-contrast strip built from **grade symbols** instead of random brackets: `1.00 1.25 1.50 1.75 2.00` repeating, or bracket nesting `(( <{[( 1.45 )]}> ))` that visually "tightens" toward the honors cutoff. Maroon and green at 15 to 25% opacity on white. Decorative only, `aria-hidden`, never behind text that must be read |
 | Pixel bars | The **roadmap bars**: each remaining semester gets a row of block characters showing the target, for example `SEM 1  1.42  ■■■■■■■■□□`. Compact, scannable, and on-brand |
 | Three-column header strip | Left: small stacked wordmark. Middle: one sentence ("Your grades so far, and what you need next.") with a down arrow. Right: outlined button "CHECK MY STANDING" in mono caps |
@@ -164,7 +164,7 @@ Sunflower showing a result (the face holds the GWA target):
           _|_
 ```
 
-**Growth as the progress indicator.** The sunflower grows as the student completes units. It replaces a plain progress bar on the results page and the share card:
+**Growth as the progress indicator.** The sunflower grows as the student completes units. It replaces a plain progress bar on the results page (the roadmap card has its own version, 5.5):
 
 ```
   0 to 25%: seed        25 to 50%: sprout
@@ -190,7 +190,7 @@ Sunflower showing a result (the face holds the GWA target):
 
 Abstract and simple, never a copy of an official logo or seal.
 
-Oblation-style figure (arms raised, standing on a base), for the "Be loud" or hero moment:
+Oblation-style figure (arms raised, standing on a base), for the hero moment:
 
 ```
       \   O   /
@@ -289,6 +289,11 @@ shadcn is used as the base but **overridden** so it doesn't look like the defaul
 ### 5.1b Standalone Grade Calculator (`#/gwa`)
 Immediate zero-wizard UP GWA calculator with multi-semester support, regular/midyear toggle, automatic PE/HK/PATHFit/NSTP/DRP exclusions, INC & 4.00 removal pickers, sticky 4-decimal GWA + standing summary, copy-to-clipboard with icon cross-fade, and separate localStorage (`belaude:quick-gwa:v1`).
 
+**Grade card** (`GradeCardDialog.tsx`, `src/lib/gradeCard.ts`): a canvas poster with one huge GWA and the engraved sunflower bleeding off the right edge. Four sizes, four UP color styles, PNG/JPG/PDF, and the phone's share sheet where supported. Text with digits is set in Geist because Young Serif's old-style 1 reads as an I. It may show University/College Scholar, never a Latin honor, and says "Estimated GWA" when an expected INC grade is counted.
+
+### 5.1c What's new (`WhatsNew.tsx`)
+Release notes in a dialog, once per device (`belaude:whats-new`), after the intro ends. For a later release, change the text and bump `RELEASE` in `src/lib/whatsNew.ts`.
+
 ### 5.2 Calculator (stepper)
 Steps: Program, Batch, Grades, Results. Each step is one card with one decision. Autosave to the device with a quiet "Saved on this device" note and Export/Import buttons. Grade-by-grade entry is a compact table: Course, Units, Grade. Courses, titles and units come prefilled from the study plan, so the student only fixes what differs and picks grades; NSTP and PE are left out of that list, and if a student types one in it appears greyed with the note "Not counted in GWA". The underload note and scholar badge wait until every listed course has a grade.
 
@@ -303,13 +308,13 @@ The roadmap widens to `lg:max-w-6xl` on laptops and omits the `GrowthSunflower` 
    - `Figure 3`: cumulative grade-point budget with `Eq. 2` formula strip.
 5. **Sensitivity & course mixes (`Table 1` & `Figure 4`)**: two-column booktabs-style marginal impact table (`3u / 4u / 5u` toggle, all `GRADE_STEPS` `1.00–3.00`) paired with `Steady`, `Balanced`, and `Buffer` 6-course mixes (`Eq. 3`).
 6. **Scenarios table**: best, optimistic, likely, pessimistic, cliff, worst case.
-7. **Actions (`print:hidden`)**: Save my roadmap card (PNG), **Export roadmap** popover (`.json` stats, HTML-escaped `.doc` report, print-to-PDF via `@media print`), and Edit grades.
+7. **Actions (`print:hidden`)**: Make a roadmap card (5.5), **Export roadmap** popover (`.json` stats, HTML-escaped `.doc` report, print-to-PDF via `@media print`), and Edit grades.
 
 ### 5.4 Out-of-reach state
 Calm and gentle: neutral gray badge, serif sentence with warm wording, then the best realistic outcome as a normal-looking card. No red, no warning icon, no exclamation marks.
 
-### 5.5 Share card ("Laude Roadmap")
-1200 x 630, white, hairline border, serif headline ("My path to Magna"), the target number large in maroon, a mini roadmap list, a small green or gold status dot, and the BELaude wordmark at the bottom. No student name or grades shown by default.
+### 5.5 Roadmap card (`RoadmapCardDialog.tsx`, `src/lib/roadmapCard.ts`, `src/lib/plant.ts`)
+The path to the honor as a sunflower: the bloom is the goal and each semester is a leaf on the stem, coloured in once it is finished and bare line work while it is ahead. It reads upward, so the next semester is the lowest target, in bold. The stem and leaves are drawn inside the logo's own print filter (ink line, hatching, colour slightly off its lines, worn specks), so the plant is one print; keep new parts inside it. Sizes, colors, name, message, file types and sharing come from the same dialog as the grade card (`CardDialog.tsx`, `src/lib/card.ts`). Past semester GWAs are off by default, and the footer always says it is unofficial.
 
 ---
 
@@ -340,7 +345,6 @@ Goal: the site feels **alive but calm**, like a sunflower slowly turning toward 
 
 | Motif | Animation | How |
 |---|---|---|
-| **Stacked wordmark** (BE LOUD / BE A / LAUDE) | Lines "type in" one after another on first load: each block's background wipes in left to right, then its text appears (about 350ms per line, 120ms between). Loops never. | CSS `clip-path` or `transform: scaleX()` on the block with `transform-origin: left`, plus staggered opacity |
 | **Hero sunflower** | Slow **sway**: rotates about 1.5 degrees around the base, 8s ease-in-out infinite alternate. The face brightens slightly as the page loads | CSS transform on the `<pre>` |
 | **Sunflower growth stages** (progress) | When the result appears, the flower **grows from seed to its current stage**, frame by frame: swap between the pre-drawn ASCII frames about every 250ms until it reaches the right stage, then rest. Re-grows only when data changes | Small frame array swapped with a timer, or CSS `steps()` on a sprite-like stack of lines. Cap at 8 to 10 frames |
 | **Sunflower with GWA face** | The face number "rolls in": digits settle from `0.00` to the target over about 700ms (once), then stay still | Short timer, tabular-nums so width never jumps |
@@ -357,7 +361,7 @@ Rules: ASCII animations live in `aria-hidden` elements; anything meaningful keep
 
 | Area | Motion |
 |---|---|
-| **Page load** | Wordmark types in, then the headline fades up (translateY 12px to 0, 600ms), then the button and note, staggered 80ms |
+| **Page load** | The headline fades up (translateY 12px to 0, 600ms), then the button and note, staggered 80ms |
 | **Scroll reveals** | Each section fades up once when it enters the viewport (IntersectionObserver, never a scroll listener). Cards in a grid stagger by index |
 | **How it works (3 steps)** | Step numbers light up in maroon one by one as you scroll past them, with a thin line connecting them that draws down |
 | **Thresholds table** | Rows reveal in sequence; the maroon "you are here" marker slides to the user's GWA on the results page |
@@ -376,7 +380,7 @@ Rules: ASCII animations live in `aria-hidden` elements; anything meaningful keep
 | **Results arrival** (a choreographed 1.5s sequence, played once) | 1) status sentence fades up, 2) tier badge pops in (scale 0.96 to 1), 3) big target number rolls in, 4) sunflower grows to its stage, 5) roadmap bars fill row by row, 6) chart line draws from left to right (stroke-dashoffset), 7) scenario table rows fade in |
 | **What-if / rolling update** | When the user changes a semester's GWA, only the affected targets animate: old number crossfades to new, bars slide to the new length, the chart line morphs smoothly. Nothing else on the page moves |
 | **Tier card state change** | When a tier flips (for example magna becomes "out of reach"), the badge color cross-fades to neutral and the laurel sprigs relax; the cum laude card gently becomes the main one. Calm, never dramatic |
-| **Share card** | Preview fades in; download button shows a brief check mark. The exported image itself is static |
+| **Cards** | The preview swaps when an option changes. The exported image itself is static |
 
 ### 6.6 Micro-interactions
 - Buttons: hover darkens (150ms), press scales to 0.98. Outlined buttons draw their border color to maroon.

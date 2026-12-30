@@ -327,31 +327,6 @@
     opacity: 1;
   }
 }
-/* Stacked wordmark: each block wipes in left to right, then its text appears */
-.wm-line {
-  position: relative;
-  isolation: isolate;
-}
-.wm-line::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--wm-bg);
-  border: var(--wm-border, 0);
-  transform-origin: left;
-  animation: wipe-in 350ms var(--ease-out) both;
-  animation-delay: calc(var(--i) * 470ms);
-}
-.wm-line > span {
-  animation: fade-in 200ms var(--ease-out) both;
-  animation-delay: calc(var(--i) * 470ms + 300ms);
-}
-.wm-static .wm-line::before,
-.wm-static .wm-line > span {
-  animation: none;
-}
-
 /* Scroll reveals: hidden only until the element has been seen */
 .reveal {
   transition:
@@ -679,102 +654,39 @@ body::after {
   }
 }
 
-/* ---------- First-load intro: Be Loud → Be a Laude → BeLaude → (sunflower) BELaude. ---------- */
-/* A one-time sequence, so keyframes are right here. Words rise through masks and drop out the same way;
-   the join is on-screen movement, so it eases in and out; the flower turns in with a slight overshoot. */
-.intro-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.12em; /* room for descenders inside the mask */
-  margin-bottom: -0.12em;
-}
-.intro-word {
-  display: inline-block;
-}
-@keyframes intro-rise {
-  from {
-    transform: translateY(110%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-@keyframes intro-drop {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-110%);
-  }
-}
-/* "a" folds away while "Laude" slides over to meet "Be" */
-.intro-fold {
-  animation: intro-fade 280ms var(--ease-out) 2100ms forwards;
-}
-@keyframes intro-fade {
-  to {
-    opacity: 0;
-  }
-}
-.intro-join {
-  animation: intro-join 520ms var(--ease-in-out) 2120ms forwards;
-}
-@keyframes intro-join {
-  to {
-    transform: translateX(calc(-1 * var(--join)));
-  }
-}
-/* The sunflower is the transition: it rolls in from the right, spinning, and wipes the sentence away
-   as it passes; the wordmark is revealed behind it, and the flower comes to rest beside the name. */
-/* A feathered edge, not a hard cut: the sentence fades out behind a soft mask that travels right to
-   left with the flower, softening into a slight blur as it goes */
-/* Sentence out, wordmark in: opacity and transform only, so the whole hand-off runs on the compositor
-   (the old mask-position + blur wipe repainted 6rem text every frame and stuttered while the page loaded) */
-.intro-word,
-.intro-line,
-.intro-name,
-.intro-flower {
+/* ---------- First-load intro: the sunflower rolls in, and the name fades in as it stops. ---------- */
+/* Transform and opacity only, so it stays smooth while the page loads. Nothing shows until it is measured. */
+.intro-flower,
+.intro-name {
+  opacity: 0;
   will-change: transform, opacity;
 }
-.intro-line {
-  animation: intro-line-out 700ms var(--ease-in-out) 2780ms forwards;
+.intro[data-rolling] {
+  animation: intro-out 350ms var(--ease-out) 2050ms forwards;
 }
-@keyframes intro-line-out {
-  to {
-    opacity: 0;
-    transform: translateX(-4%);
-  }
+.intro[data-rolling] .intro-flower {
+  opacity: 1;
+  animation: intro-roll 1300ms cubic-bezier(0.22, 0.7, 0.3, 1) both;
 }
-.intro-flower {
-  animation: intro-flower-in 900ms var(--ease-out) 2900ms both;
+.intro[data-rolling] .intro-name {
+  animation: intro-name-in 600ms var(--ease-out) 800ms forwards;
 }
-@keyframes intro-flower-in {
+@keyframes intro-roll {
   from {
-    opacity: 0;
-    transform: translateX(var(--swirl)) translateY(18%) scale(0.86);
+    transform: translateX(var(--roll)) rotate(var(--turn));
   }
-  35% {
-    opacity: 1;
+  to {
+    transform: translateX(0) rotate(0rad);
   }
-}
-.intro-name {
-  animation: intro-name-in 800ms var(--ease-out) 3000ms both;
 }
 @keyframes intro-name-in {
-  from {
-    opacity: 0;
-    transform: translateY(14%);
+  to {
+    opacity: 1;
   }
-}
-
-.intro {
-  animation: intro-out 480ms var(--ease-out) 4200ms forwards;
 }
 @keyframes intro-out {
   to {
     opacity: 0;
-    transform: translateY(-2%);
     visibility: hidden;
   }
 }
