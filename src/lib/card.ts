@@ -31,7 +31,7 @@ export const SERIF = '"Young Serif", Georgia, serif'
 export const face = (t: string) => (/\d/.test(t) ? { weight: '600 ', family: SANS } : { weight: '', family: SERIF })
 
 let flower: Promise<HTMLImageElement | null> | null = null
-function loadFlower() {
+export function loadFlower() {
   flower ??= new Promise((resolve) => {
     const img = new Image()
     img.onload = () => resolve(img)
@@ -45,10 +45,9 @@ function loadFlower() {
 }
 
 /** Call before drawing: canvas text falls back to a system font when the web font is not loaded yet. */
-export async function loadCardAssets(): Promise<HTMLImageElement | null> {
+export async function loadCardFonts(): Promise<void> {
   const fonts = [`600 60px ${SANS}`, `32px ${SANS}`, `60px ${SERIF}`].map((f) => document.fonts.load(f))
-  const [img] = await Promise.all([loadFlower(), ...fonts.map((f) => f.catch(() => undefined))])
-  return img
+  await Promise.all(fonts.map((f) => f.catch(() => undefined)))
 }
 
 /** Measured text on a canvas, so long names always fit. */

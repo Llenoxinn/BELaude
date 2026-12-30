@@ -6,8 +6,8 @@ import { blankSemester, initialState, type AppState, type Semester } from '@/lib
 const sem = (ay: number, term: 1 | 2, extra: Partial<Semester>): Semester => ({ ...blankSemester(ay, term, new Date(2026, 11, 30)), ...extra })
 const done = (ay: number, term: 1 | 2, gwa: string) => sem(ay, term, { status: 'done', mode: 'gwa', gwa, units: '18' })
 const ahead = (ay: number, term: 1 | 2, plannedGwa = '') => sem(ay, term, { status: 'upcoming', plannedUnits: '18', plannedGwa })
-const card = (semesters: Semester[]) => {
-  const app: AppState = { ...initialState, campusId: 'other', custom: { totalUnits: '72', semesters: '4' }, batchYear: '2025', semesters }
+const card = (semesters: Semester[], focusTier: AppState['focusTier'] = '', totalUnits = '72') => {
+  const app: AppState = { ...initialState, campusId: 'other', custom: { totalUnits, semesters: '4' }, batchYear: '2025', focusTier, semesters }
   return roadmapData(computeResults(app))
 }
 
@@ -22,6 +22,15 @@ describe('roadmapData', () => {
   it('shows where a full what-if plan ends, without calling it a target', () => {
     const d = card([done(2025, 1, '1.40'), done(2025, 2, '1.40'), ahead(2026, 1, '1.5'), ahead(2026, 2, '1.5')])!
     expect(d).toMatchObject({ big: '1.4500', orBetter: false, sub: 'Inside the Magna cutoff of 1.45' })
+  })
+
+  it('says so when the honor is secured or nearly out of reach', () => {
+    const safe = card([done(2025, 1, '1.00'), done(2025, 2, '1.00'), done(2026, 1, '1.00'), ahead(2026, 2)], 'cum')!
+    expect(safe).toMatchObject({ label: 'Semester GWA to aim for', big: '4.00', orBetter: true })
+    const secured = card([done(2025, 1, '1.00'), done(2025, 2, '1.00'), done(2026, 1, '1.00'), sem(2026, 2, { status: 'upcoming', plannedUnits: '6' })], 'cum', '60')!
+    expect(secured).toMatchObject({ big: 'Secured', orBetter: false, sub: 'My final GWA stays 1.75 or better' })
+    const stretch = card([done(2025, 1, '1.25'), done(2025, 2, '1.25'), done(2026, 1, '1.25'), ahead(2026, 2)], 'summa')
+    expect(stretch?.label).toBe('Semester GWA to aim for, a stretch')
   })
 
   it('is null when no honor is within reach', () => {

@@ -164,7 +164,7 @@ Sunflower showing a result (the face holds the GWA target):
           _|_
 ```
 
-**Growth as the progress indicator.** The sunflower grows as the student completes units. It replaces a plain progress bar on the results page and the share card:
+**Growth as the progress indicator.** The sunflower grows as the student completes units. It replaces a plain progress bar on the results page (the roadmap card has its own version, 5.5):
 
 ```
   0 to 25%: seed        25 to 50%: sprout

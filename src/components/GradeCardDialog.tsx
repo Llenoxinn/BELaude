@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo, useState } from 'react'
 import { CardDialog, CardToggle } from '@/components/CardDialog'
 import { NativeSelect } from '@/components/ui/native-select'
-import type { CardOptions } from '@/lib/card'
+import { loadFlower, type CardOptions } from '@/lib/card'
 import { cardData, cardTerms, drawCard } from '@/lib/gradeCard'
 import type { QuickTerm } from '@/lib/quickGwa'
 
@@ -15,8 +15,8 @@ export function GradeCardDialog({ open, onClose, terms }: { open: boolean; onClo
   const picked = usable.find((t) => t.id === termId)
   const data = useMemo(() => cardData(picked ? [picked] : usable), [picked, usable])
   const draw = useCallback(
-    (canvas: HTMLCanvasElement, opt: CardOptions, flower: HTMLImageElement | null) => {
-      if (data) drawCard(canvas, data, { ...opt, showRows }, flower)
+    async (canvas: HTMLCanvasElement, opt: CardOptions) => {
+      if (data) drawCard(canvas, data, { ...opt, showRows }, await loadFlower())
     },
     [data, showRows],
   )

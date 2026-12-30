@@ -160,14 +160,16 @@ export async function drawRoadmap(
   const bottom = side ? H - 40 : H - M - 100
   const ahead = opt.showAhead ? data.ahead : []
   const past = opt.showPast ? data.past : []
-  const height = bottom - top
+  // Targets hidden but past GWAs shown: the semesters ahead still belong between the bloom and the past ones
+  const lead = !opt.showAhead && past.length ? Math.min(data.ahead.length * 46, (bottom - top) * 0.3) : 0
+  const height = bottom - top - lead
   const minBloom = Math.min(260, height * 0.42)
-  const rows = stemRows(ahead, past, Math.max(1, Math.floor((height - minBloom) / 46)))
+  const rows = stemRows(ahead, past, Math.max(2, Math.floor((height - minBloom) / 46)))
   const rowH = rows.length ? Math.max(46, Math.min(84, (height - minBloom) / rows.length)) : 0
   const bloom = Math.min(height - rowH * rows.length, W * (side ? 0.42 : 0.62), 640)
   const stemX = W - Math.max(side && !wide ? 100 : 140, bloom * 0.34)
   const bloomY = top + bloom / 2
-  const rowsTop = top + bloom
+  const rowsTop = top + bloom + lead
   const unit = bloom / 64 // the plant is drawn in the logo's units
   const leaves: Leaf[] = []
   const leaf = (at: number, size: number, done: boolean) =>
@@ -175,6 +177,9 @@ export async function drawRoadmap(
 
   const leafSize = side && !wide ? 56 : Math.min(80, Math.max(56, rowH))
   const right = stemX - leafSize * 1.25 - 20
+  const leadLeaves = Math.min(data.ahead.length, Math.floor(lead / 34))
+  for (let i = 0; i < leadLeaves; i++) leaf(top + bloom + ((i + 0.5) * lead) / leadLeaves, 60, false)
+
   let px = Math.round(Math.min(34, Math.max(24, rowH * 0.46)))
   // On the square card the column is narrow: smaller type beats a cut-off school year
   const widest = () => {
@@ -197,8 +202,8 @@ export async function drawRoadmap(
     if (r.kind !== 'more') leaf(mid + 12, leafSize, r.kind === 'past')
   })
 
-  // Semesters not listed still grow a leaf, as far as there is stem left for them
-  const bare = [...(opt.showAhead ? [] : data.ahead.map(() => false)), ...(opt.showPast ? [] : data.past.map(() => true))]
+  // A hidden group still shows as leaves without text, when the stem below the rows has room for all of them
+  const bare = [...(opt.showAhead || lead ? [] : data.ahead.map(() => false)), ...(opt.showPast ? [] : data.past.map(() => true))]
   const from = rowsTop + rows.length * rowH + (rows.length ? 34 : 10)
   const gap = Math.min(64, (H - 24 - from) / Math.max(1, bare.length))
   if (gap >= 34) bare.forEach((done, i) => leaf(from + (i + 0.5) * gap, 60, done))

@@ -3,7 +3,7 @@ import { DownloadSimple, ShareNetwork } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { CARD_SIZES, CARD_STYLES, cardFile, loadCardAssets, type CardFormat, type CardOptions, type CardSize, type CardStyle } from '@/lib/card'
+import { CARD_SIZES, CARD_STYLES, cardFile, loadCardFonts, type CardFormat, type CardOptions, type CardSize, type CardStyle } from '@/lib/card'
 import { cn, downloadBlob } from '@/lib/utils'
 
 const FORMATS: CardFormat[] = ['png', 'jpg', 'pdf']
@@ -42,7 +42,7 @@ interface Props {
   summary: string
   messageHint: string
   /** Memoize it: a new function redraws the card. */
-  draw: (canvas: HTMLCanvasElement, opt: CardOptions, flower: HTMLImageElement | null) => void | Promise<void>
+  draw: (canvas: HTMLCanvasElement, opt: CardOptions) => Promise<void>
   /** Controls above the size choices, and below the message. */
   before?: ReactNode
   after?: ReactNode
@@ -56,6 +56,7 @@ export function CardDialog({ open, onClose, kind, summary, messageHint, draw, be
   const [opt, setOpt] = useState<CardOptions>({ size: 'story', style: 'paper', name: '', message: '' })
   const [format, setFormat] = useState<CardFormat>('png')
   const [failed, setFailed] = useState(false)
+  const [saved, setSaved] = useState(false)
   const set = (p: Partial<CardOptions>) => setOpt((o) => ({ ...o, ...p }))
 
   useEffect(() => {
@@ -63,14 +64,17 @@ export function CardDialog({ open, onClose, kind, summary, messageHint, draw, be
     let alive = true
     // Drawn off screen first, so a slow drawing can't land on top of a newer one
     const next = document.createElement('canvas')
-    drawing.current = loadCardAssets()
-      .then((flower) => draw(next, opt, flower))
+    drawing.current = loadCardFonts()
+      .then(() => draw(next, opt))
       .then(() => {
         const shown = canvas.current
         if (!alive || !shown) return
         shown.width = next.width
         shown.height = next.height
         shown.getContext('2d')?.drawImage(next, 0, 0)
+      })
+      .catch(() => {
+        if (alive) setFailed(true)
       })
     return () => {
       alive = false
@@ -87,12 +91,16 @@ export function CardDialog({ open, onClose, kind, summary, messageHint, draw, be
 
   const exportCard = async (share: boolean) => {
     setFailed(false)
+    setSaved(false)
     try {
       await drawing.current // a quick Save still gets the card as it is set now
       const file = canvas.current && (await cardFile(canvas.current, kind, opt.size, format))
       if (!file) return setFailed(true)
       if (share && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] })
-      else downloadBlob(file, file.name)
+      else {
+        downloadBlob(file, file.name)
+        setSaved(true)
+      }
     } catch (e) {
       // Closing the share sheet is not an error
       if (!(e instanceof DOMException && e.name === 'AbortError')) setFailed(true)
@@ -171,7 +179,7 @@ export function CardDialog({ open, onClose, kind, summary, messageHint, draw, be
             </fieldset>
 
             <p role="status" className={cn('text-caption text-up-maroon', !failed && 'sr-only')}>
-              {failed ? 'The card couldn’t be saved. If you opened BELaude inside another app, open it in your browser and try again.' : ''}
+              {failed ? 'The card couldn’t be saved. If you opened BELaude inside another app, open it in your browser and try again.' : saved ? 'Card saved.' : ''}
             </p>
             <div className="flex flex-wrap gap-3">
               <Button variant={canShareFiles ? 'outline' : 'accent'} className="flex-1" onClick={() => void exportCard(false)}>
