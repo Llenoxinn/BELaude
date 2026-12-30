@@ -78,7 +78,7 @@ export function Landing() {
       </section>
 
       {/* Two tools, beside the arch illustration */}
-      <section aria-labelledby="tools-title" className="border-y border-border">
+      <section aria-labelledby="tools-title" className="border-b border-border">
         <SablayLine />
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <div className="max-w-3xl">
