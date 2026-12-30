@@ -125,6 +125,6 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for branches, commits and pull re
 
 ## Credits and license
 
-Code is [MIT](LICENSE). Fonts (Geist, Cormorant Garamond, Noto Sans Symbols 2) are SIL OFL 1.1. Study plans belong to the University of the Philippines. Full attributions are in [CREDITS.md](CREDITS.md).
+Code is [MIT](LICENSE). Fonts (Geist, Young Serif, Noto Sans Symbols 2) are SIL OFL 1.1. Study plans belong to the University of the Philippines. Full attributions are in [CREDITS.md](CREDITS.md).
 
 Made by [Llenoxinn](https://github.com/Llenoxinn), a UP student. Not affiliated with or endorsed by the University of the Philippines.

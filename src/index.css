@@ -101,7 +101,7 @@
   /* No monospace face: numbers use Geist with tabular figures so columns still line up */
   --font-mono: var(--font-sans);
   /* Classical serif for the wordmark and display headings; everything else stays Geist */
-  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Young Serif', Georgia, 'Times New Roman', serif;
 
   /* Type scale by role (design.md 2): rem so the reader's browser size still applies */
   --text-label: 0.75rem;
@@ -146,13 +146,13 @@
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
-  /* Display headings in the classical serif. font-size-adjust lifts Cormorant's small x-height to Geist's,
-     so the existing size classes still fit. */
+  /* Display headings in Young Serif. It ships one upright weight, so never synthesize bold or italic. */
   h1,
   h2 {
     font-family: var(--font-serif);
-    font-size-adjust: 0.46;
-    letter-spacing: -0.012em;
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: -0.01em;
   }
   /* Display headings sit tight; smaller headings get room to wrap */
   h1 {

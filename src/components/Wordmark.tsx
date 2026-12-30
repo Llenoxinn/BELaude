@@ -17,7 +17,7 @@ export function Wordmark({ size = 'lg', animate = true, className }: { size?: 's
     <span
       role="img"
       aria-label="BELaude: be loud, be a laude"
-      className={cn('inline-flex flex-col items-start font-serif font-semibold tracking-[0.04em] leading-none', !animate && 'wm-static', className)}
+      className={cn('inline-flex flex-col items-start font-serif tracking-[0.02em] leading-none', !animate && 'wm-static', className)}
     >
       {LINES.map((line, i) => (
         <span

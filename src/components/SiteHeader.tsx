@@ -28,7 +28,7 @@ export function SiteHeader({ route }: { route: Route }) {
           >
             {/* The laurel lifts slightly on hover */}
             <LogoMark className="size-8 transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-0.5 [html[data-motion=reduce]_&]:transition-none" />
-            <span className="font-serif text-[1.625rem] leading-none font-semibold tracking-[-0.01em]">BELaude</span>
+            <span className="font-serif text-[1.5rem] leading-none tracking-[-0.01em]">BELaude</span>
           </a>
 
           <nav aria-label="Main" className="flex items-center gap-1.5 sm:gap-5">

@@ -52,7 +52,7 @@ export function Intro() {
     }
     measure()
     // Load the serif now so the wordmark never swaps fonts mid-animation
-    document.fonts?.load('600 1em "Cormorant Garamond"').then(measure, measure)
+    document.fonts?.load('1em "Young Serif"').then(measure, measure)
   }, [show])
 
   useEffect(() => {
@@ -115,7 +115,7 @@ export function Intro() {
         <span ref={flower} className="intro-flower relative z-10 inline-flex">
           <LogoMark className="size-[1.15em]" />
         </span>
-        <span ref={name} className="intro-name font-serif font-semibold tracking-[-0.01em]">
+        <span ref={name} className="intro-name font-serif tracking-[-0.01em]">
           BELaude<span className="text-up-maroon">.</span>
         </span>
       </p>

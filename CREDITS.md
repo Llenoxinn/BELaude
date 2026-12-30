@@ -7,7 +7,7 @@ BELaude's own code is released under the [MIT License](LICENSE). The pieces belo
 | Font | Use | Author | License |
 |---|---|---|---|
 | [Geist](https://vercel.com/font) | All interface text | Vercel | SIL Open Font License 1.1 |
-| [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant) | Wordmark and display headings | Christian Thalmann (Catharsis Fonts) | SIL Open Font License 1.1 |
+| [Young Serif](https://github.com/noirblancrouge/YoungSerif) | Wordmark and display headings | Bastien Sozeau (Noir Blanc Rouge) | SIL Open Font License 1.1 |
 | [Noto Sans Symbols 2](https://github.com/notofonts/symbols) (Braille subset) | Braille dot art | The Noto Project Authors | SIL Open Font License 1.1, see `src/assets/fonts/NotoSansSymbols2-LICENSE.txt` |
 
 The fonts are self-hosted through [Fontsource](https://fontsource.org).
