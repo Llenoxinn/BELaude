@@ -1,5 +1,5 @@
 import { findProgram, programGwaUnits, semesterGwaUnits, type Program } from './programs'
-import type { TierId } from './rules'
+import { rules, type TierId } from './rules'
 
 export type Term = 1 | 2 | 3 // 3 = midyear
 
@@ -92,13 +92,24 @@ export function termKey(ay: number, term: Term): number {
   return ay * 10 + term
 }
 
-/** The term in progress on a date: Aug to Dec is 1st sem, Jan to May 2nd sem, Jun and Jul midyear. */
-export function currentTerm(now: Date): { ay: number; term: Term } {
-  const m = now.getMonth()
+/**
+ * The term in progress on a date or, between terms, the next one (`started` is false until classes begin).
+ * A term is over the day after its last final exam.
+ */
+export function currentTerm(now: Date): { ay: number; term: Term; started: boolean } {
+  const { firstSem, secondSem, midyear } = rules.academicCalendar
   const y = now.getFullYear()
-  if (m >= 7) return { ay: y, term: 1 }
-  if (m <= 4) return { ay: y - 1, term: 2 }
-  return { ay: y - 1, term: 3 }
+  const day = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  if (day > firstSem.end) return { ay: y, term: 2, started: false }
+  if (day <= secondSem.end) return { ay: y - 1, term: 2, started: day >= secondSem.start }
+  if (day <= midyear.end) return { ay: y - 1, term: 3, started: day >= midyear.start }
+  return { ay: y, term: 1, started: day >= firstSem.start }
+}
+
+/** Over by the calendar but still marked as not done: grades may be pending, so the student decides. */
+export function endedNotDone(s: Semester, now: Date): boolean {
+  const cur = currentTerm(now)
+  return s.status !== 'done' && termKey(s.ay, s.term) < termKey(cur.ay, cur.term)
 }
 
 export function termName(term: Term): string {

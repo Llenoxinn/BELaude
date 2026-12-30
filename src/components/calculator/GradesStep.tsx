@@ -13,7 +13,7 @@ import { fmt } from '@/lib/copy'
 import { semestralStanding, semesterTotals } from '@/lib/gwa'
 import { minRegularLoadFor, unitsTally } from '@/lib/results'
 import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGrade, rules } from '@/lib/rules'
-import { blankSemester, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
+import { blankSemester, endedNotDone, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import { gradesIssues, type SemesterIssues } from '@/lib/validate'
@@ -306,6 +306,7 @@ function UpcomingRow({
       <div>
         <h3 className="text-lg leading-tight">{label}</h3>
         {s.yearLabel && <p className="text-caption text-muted-foreground">{s.yearLabel}</p>}
+        {endedNotDone(s, new Date()) && <p className="text-caption text-up-maroon">Ended. Mark it Done once your grades are out.</p>}
       </div>
       <div className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
         <label htmlFor={id} className="sr-only">

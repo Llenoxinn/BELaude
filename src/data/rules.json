@@ -50,6 +50,12 @@
     2021
   ],
   "pandemicLoadUnits": 12,
+  "academicCalendar": {
+    "source": "https://our.upcebu.edu.ph/wp-content/uploads/2026/04/2026-2027-UP-Cebu-Academic-Calendar.pdf",
+    "firstSem": { "start": "08-10", "end": "12-18" },
+    "secondSem": { "start": "01-19", "end": "06-01" },
+    "midyear": { "start": "06-11", "end": "07-21" }
+  },
   "residency": {
     "minUnitRatio": 0.75,
     "minYears": 2

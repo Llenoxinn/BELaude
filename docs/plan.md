@@ -181,7 +181,7 @@ Rules for the copy:
 2. **Program.** Choose campus and degree program.
    - UP Cebu: preloaded from the online prospectus (total units, units per semester, course list). Show "Data source and date" and an **Edit** link.
    - Other / "I'd rather use my own": enter total units, number of semesters, and optionally units per semester by typing them in. No file upload.
-3. **Batch.** Enter the year you entered UP (for example 2024). The app lists the semesters that should be done by now. For a 2024-2025 batch in 1st sem AY 2026-2027, that is 1st and 2nd sem of 2024-25 and 2025-26 completed; current sem 2026-27 1st optional. Allow adding extra semesters or a midyear term, and allow LOA, shifting, or a 5th year.
+3. **Batch.** Enter the year you entered UP (for example 2024). The app lists the semesters that should be done by now. For a 2024-2025 batch in 1st sem AY 2026-2027, that is 1st and 2nd sem of 2024-25 and 2025-26 completed; current sem 2026-27 1st optional. A semester counts as done the day after its last final exam, and the one after it shows "Next" until classes start (dates in `rules.json`, `academicCalendar`). Allow adding extra semesters or a midyear term, and allow LOA, shifting, or a 5th year.
 4. **Grades per semester.** For each completed semester, choose:
    - **Option A:** enter the semester GWA and units, or
    - **Option B:** "I don't know my GWA": enter each course with grade and units. The app computes the semester GWA and shows the working. NSTP and PE rows are greyed out and skipped.
