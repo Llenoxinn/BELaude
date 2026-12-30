@@ -96,8 +96,22 @@ export function GwaScale({ markers, range, focus }: { markers: ScaleMarker[]; ra
         <span className="block text-body-sm text-muted-foreground">Your final GWA at graduation: where you are, where you are headed, and what is still possible</span>
       </figcaption>
 
-      {/* Region names over the plot */}
-      <div className={row}>
+      {/* Narrow screens: inline legend avoids overlapping labels on small tracks */}
+      <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-label md:hidden">
+        {zones(max).map((z) => (
+          <li key={z.id} className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className={cn('size-2.5 shrink-0 rounded-full', z.id === 'none' && 'border border-border-strong')}
+              style={{ background: z.id === 'none' ? 'transparent' : ZONE_BG[z.id] }}
+            />
+            <span className={ZONE_INK[z.id]}>{z.id === 'none' ? 'No honors' : z.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      {/* Region names over the plot (tablet and desktop) */}
+      <div className={cn(row, 'hidden md:grid')}>
         <span className="hidden md:block" />
         <div className={cn('relative h-6', plotCell, 'row-start-1')}>
           {zones(max).map((z) => {
@@ -263,10 +277,17 @@ export function PointsBudget({
           </div>
         </div>
         <div aria-hidden className="relative h-8 border-t border-[var(--text-faint)]">
-          {axisTicks.map((t) => (
-            <span key={t} className="absolute top-0 flex flex-col items-center" style={{ left: `${(t / cap) * 100}%`, transform: t === 0 ? 'none' : t >= cap ? 'translateX(-100%)' : 'translateX(-50%)' }}>
+          {axisTicks.map((t, i) => (
+            <span
+              key={t}
+              className={cn(
+                'absolute top-0 flex flex-col items-center',
+                i > 0 && i < axisTicks.length - 1 && i % 2 === 1 && 'max-sm:hidden',
+              )}
+              style={{ left: `${(t / cap) * 100}%`, transform: t === 0 ? 'none' : t >= cap ? 'translateX(-100%)' : 'translateX(-50%)' }}
+            >
               <span className="h-1.5 w-px bg-[var(--text-faint)]" />
-              <span className="mt-1 text-label tabular text-muted-foreground">{t === cap ? `${cap.toFixed(2)} cap` : t}</span>
+              <span className="mt-1 whitespace-nowrap text-label tabular text-muted-foreground">{t === cap ? `${cap.toFixed(2)} cap` : t}</span>
             </span>
           ))}
         </div>

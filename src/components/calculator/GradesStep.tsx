@@ -261,7 +261,7 @@ function SemesterControls({ label, isDone, onDone, onRemove }: { label: string; 
             aria-pressed={isDone === v}
             onClick={() => onDone(v)}
             className={cn(
-              'min-h-9 rounded-[4px] px-3 text-caption transition-colors duration-150',
+              'min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150 sm:min-h-9',
               isDone === v ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -301,56 +301,58 @@ function UpcomingRow({
   return (
     <li
       id={`sem-${s.id}`}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[1fr_9rem_auto]"
+      className="grid grid-cols-1 items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[1fr_9rem_auto]"
     >
-      <div>
+      <div className="min-w-0">
         <h3 className="text-lg leading-tight">{label}</h3>
         {s.yearLabel && <p className="text-caption text-muted-foreground">{s.yearLabel}</p>}
         {endedNotDone(s, new Date()) && <p className="text-caption text-up-maroon">Ended. Mark it Done once your grades are out.</p>}
       </div>
-      <div className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-        <label htmlFor={id} className="sr-only">
-          Expected units for {label}
-        </label>
-        <div className="relative">
-          <Input
-            id={id}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="18"
-            className="pr-14 tabular"
-            value={s.plannedUnits}
-            aria-invalid={!!error}
-            aria-describedby={error ? `${id}-error` : PLANNED_HINT}
-            onChange={(e) => onChange({ plannedUnits: e.target.value, plannedAuto: false })}
-          />
-          <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-caption text-muted-foreground">
-            units
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:contents">
+        <div className="w-32 shrink-0 sm:col-start-2 sm:row-start-1 sm:w-auto">
+          <label htmlFor={id} className="sr-only">
+            Expected units for {label}
+          </label>
+          <div className="relative">
+            <Input
+              id={id}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="18"
+              className="pr-14 tabular"
+              value={s.plannedUnits}
+              aria-invalid={!!error}
+              aria-describedby={error ? `${id}-error` : PLANNED_HINT}
+              onChange={(e) => onChange({ plannedUnits: e.target.value, plannedAuto: false })}
+            />
+            <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-caption text-muted-foreground">
+              units
+            </span>
+          </div>
+          {error && (
+            <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-caption text-up-maroon">
+              <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {error}
+            </p>
+          )}
         </div>
-        {error && (
-          <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-caption text-up-maroon">
-            <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {error}
-          </p>
-        )}
-      </div>
-      <div className="col-start-2 row-start-1 sm:col-start-3">
-        <SemesterControls label={label} isDone={false} onDone={onDone} onRemove={onRemove} />
+        <div className="sm:col-start-3 sm:row-start-1">
+          <SemesterControls label={label} isDone={false} onDone={onDone} onRemove={onRemove} />
+        </div>
       </div>
       {isLight && (
-        <div className="col-span-2 sm:col-span-3">
+        <div className="sm:col-span-3">
           {isTerminal ? (
             <p className="text-caption text-muted-foreground">
               Final graduating semester: underloads are exempt under UP Code Art. 414.
             </p>
           ) : (
-            <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-caption text-muted-foreground">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-caption text-muted-foreground">
               <input
                 type="checkbox"
                 checked={Boolean(s.underloadExcused)}
                 onChange={(e) => onChange({ underloadExcused: e.target.checked })}
-                className="size-4 accent-up-maroon"
+                className="size-4 shrink-0 accent-up-maroon"
               />
               Approved underload permit (below {minLoad} units)
             </label>
@@ -449,7 +451,7 @@ function SemesterBlock({
             <button
               type="button"
               onClick={() => setRevealFailed(true)}
-              className="mt-3 inline-flex min-h-9 items-center text-caption text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+              className="mt-3 inline-flex min-h-11 items-center text-caption text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
             >
               Had a failed (5.00) subject this semester?
             </button>
@@ -601,7 +603,7 @@ function CourseNote({
     return (
       <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
         <label htmlFor={`rem-${c.id}`}>Removal status:</label>
-        <NativeSelect id={`rem-${c.id}`} value={c.expectedGrade} className="w-56 tabular" onChange={(e) => onExpected(e.target.value)}>
+        <NativeSelect id={`rem-${c.id}`} value={c.expectedGrade} className="w-full tabular sm:w-56" onChange={(e) => onExpected(e.target.value)}>
           <option value="">Pending (4.00)</option>
           {REMOVAL_GRADES.map((g) => (
             <option key={g} value={g}>
@@ -687,12 +689,12 @@ function SemesterSummary({
               <p>
                 {fmt.units(totals.units)} units is below the {minLoad}-unit normal load for this term (excluding PE, HK, PATHFit, and NSTP). An unexcused underload can cost Latin honors.
               </p>
-              <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-foreground">
+              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-foreground">
                 <input
                   type="checkbox"
                   checked={Boolean(s.underloadExcused)}
                   onChange={(e) => onExcuse(e.target.checked)}
-                  className="size-4 accent-up-maroon"
+                  className="size-4 shrink-0 accent-up-maroon"
                 />
                 I had an approved underload permit for this semester
               </label>

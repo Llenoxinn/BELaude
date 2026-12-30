@@ -6,7 +6,7 @@ export const STEP_NAMES = ['Program', 'Batch', 'Grades', 'Results']
 export function Stepper({ current, max, onSelect }: { current: number; max: number; onSelect: (step: number) => void }) {
   return (
     <nav aria-label="Calculator steps">
-      <ol className="grid grid-cols-4 gap-2">
+      <ol className="grid grid-cols-4 gap-1.5 sm:gap-2">
         {STEP_NAMES.map((name, i) => {
           const state = i === current ? 'current' : i < current ? 'done' : 'todo'
           return (
@@ -22,8 +22,9 @@ export function Stepper({ current, max, onSelect }: { current: number; max: numb
                   aria-hidden
                   className={cn('h-1 w-full rounded-full transition-colors duration-300', state === 'todo' ? 'bg-border' : 'bg-up-black')}
                 />
-                <span className={cn('text-caption', state === 'current' ? 'font-semibold text-foreground' : 'text-muted-foreground group-disabled:text-faint')}>
-                  <span className="tabular">{i + 1}</span> <span className="ml-0.5">{name}</span>
+                <span className={cn('flex flex-col text-caption leading-tight sm:flex-row sm:items-baseline sm:gap-1', state === 'current' ? 'font-semibold text-foreground' : 'text-muted-foreground group-disabled:text-faint')}>
+                  <span className="tabular">{i + 1}</span>
+                  <span>{name}</span>
                 </span>
               </button>
             </li>

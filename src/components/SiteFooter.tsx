@@ -116,7 +116,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between md:gap-12">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 md:flex-row md:items-center md:justify-between md:gap-12">
           <div className="max-w-[72ch] text-caption text-muted-foreground">
             <p>
               <span className="text-foreground">Unofficial.</span> Made by a UP student, not by UP. Your grades stay on your
