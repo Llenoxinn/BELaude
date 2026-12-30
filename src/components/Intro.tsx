@@ -32,7 +32,7 @@ function Word({ children, inAt, outAt, className }: { children: string; inAt: nu
  * transition, wiping the sentence into the BELaude wordmark. Once per session, skipped by any click or key, never shown with
  * reduced motion. Decorative: the page is already rendered underneath and screen readers skip it.
  */
-export function Intro() {
+export function Intro({ onDone }: { onDone?: () => void }) {
   const { reduced } = useMotion()
   const [show, setShow] = useState(() => !reduced && !seen())
   const be = useRef<HTMLSpanElement>(null)
@@ -80,7 +80,12 @@ export function Intro() {
     }
   }, [show])
 
-  if (!show || reduced) return null
+  const over = !show || reduced
+  useEffect(() => {
+    if (over) onDone?.()
+  }, [over, onDone])
+
+  if (over) return null
   return (
     <div id="intro" aria-hidden className="intro fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-background px-4 sm:px-6">
       {/* The sentence: left-aligned, so "Be" never moves while the words around it change */}
