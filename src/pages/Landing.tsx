@@ -530,7 +530,11 @@ function HeroCeilings() {
               className={cn('mt-1 text-[clamp(2.5rem,11.5vw,11rem)] leading-none font-semibold tracking-[-0.05em] tabular', CEILING_INK[t.id])}
               style={{ '--roll-delay': `${i * 140}ms` } as CSSProperties}
             >
-              <RollingNumber value={shown ? t.maxGwa.toFixed(2) : '0.00'} />
+              {/* Screen readers get the real ceiling at once; the count-up is visual only */}
+              <span className="sr-only">{t.maxGwa.toFixed(2)}</span>
+              <span aria-hidden>
+                <RollingNumber value={shown ? t.maxGwa.toFixed(2) : '0.00'} />
+              </span>
             </dd>
           </div>
         ))}
