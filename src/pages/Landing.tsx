@@ -173,7 +173,7 @@ export function Landing() {
 
       <Faq />
 
-      {/* The developer's note, set like a letter: the dot-art sunflower over it, a pull quote to close */}
+      {/* The developer's note, set like a letter: the dot-art sunflower over it */}
       <section aria-labelledby="note-title" className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="border-t border-border py-16 text-center md:py-24">
           <Ambient className="note-art mx-auto w-fit">
@@ -192,10 +192,10 @@ export function Landing() {
                 Learn because you want to understand, not just for the number. Don’t trade your health, your sleep or the people
                 you care about for a cutoff. No laude is worth that.
               </p>
+              <p className="text-foreground">
+                And if you do graduate with one, it doesn’t put you above anyone. It’s one more reason to serve the people.
+              </p>
             </div>
-            <blockquote className="mx-auto mt-10 max-w-[26ch] border-y border-border py-6 font-serif text-[1.625rem] leading-[1.3] text-balance sm:text-[2rem]">
-              And if you do graduate with one, it doesn’t put you above anyone. It’s one more reason to serve the people.
-            </blockquote>
           </Reveal>
         </div>
       </section>
