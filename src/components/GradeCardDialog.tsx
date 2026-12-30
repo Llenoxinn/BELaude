@@ -87,17 +87,17 @@ export function GradeCardDialog({ open, onClose, terms }: { open: boolean; onClo
 
   const { w, h } = CARD_SIZES[opt.size]
   return (
-    <Dialog open={open} onClose={onClose} title="Make a card" description="Made on your device. Nothing is uploaded." className="max-w-3xl">
+    <Dialog open={open} onClose={onClose} title="Make a card" description="Made on your device. Nothing is uploaded." className="max-w-3xl max-sm:[@media(min-height:640px)]:scroll-pt-[34dvh]">
       {data && (
         <div className="mt-5 grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="sticky top-0 z-10 flex h-[32dvh] items-center justify-center rounded-lg bg-surface-alt p-3 sm:top-6 sm:h-[26rem]">
+          <div className="z-10 flex h-[32dvh] items-center justify-center rounded-lg bg-surface-alt p-3 [@media(min-height:640px)]:sticky [@media(min-height:640px)]:top-0 sm:h-[26rem] sm:[@media(min-height:640px)]:top-6">
             <canvas
               ref={canvas}
               width={w}
               height={h}
               role="img"
               aria-label={`Card preview: ${data.title}, ${data.gwaLabel} ${data.gwa}, ${data.units}${data.standing ? `, ${data.standing}` : ''}`}
-              className="max-h-full max-w-full shadow-md"
+              className="size-full min-h-0 min-w-0 object-contain drop-shadow-md"
             />
           </div>
 
