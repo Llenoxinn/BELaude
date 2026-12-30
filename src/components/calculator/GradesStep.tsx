@@ -10,9 +10,10 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { fmt } from '@/lib/copy'
-import { semestralStanding, semesterTotals } from '@/lib/gwa'
+import { carriedUnits, semestralStanding, semesterTotals } from '@/lib/gwa'
 import { minRegularLoadFor, unitsTally } from '@/lib/results'
 import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGrade, rules } from '@/lib/rules'
+import { MAX_COURSES_PER_SEMESTER, MAX_SEMESTERS } from '@/lib/security'
 import { blankSemester, endedNotDone, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
@@ -28,6 +29,8 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
   const semesters = sortSemesters(state.semesters)
   const done = semesters.filter((s) => s.status === 'done')
   const upcoming = semesters.filter((s) => s.status !== 'done')
+  // A backup or saved copy above this size is refused on load, so the list stops here.
+  const full = semesters.length >= MAX_SEMESTERS
   const terminalId = semesters.length > 0 ? semesters[semesters.length - 1].id : null
 
   const patch = (id: string, p: Partial<Semester>) =>
@@ -194,14 +197,15 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button variant="outline" size="sm" onClick={() => add(false)}>
+        <Button variant="outline" size="sm" disabled={full} onClick={() => add(false)}>
           <Plus aria-hidden /> Add a semester
         </Button>
-        <Button variant="outline" size="sm" onClick={() => add(true)}>
+        <Button variant="outline" size="sm" disabled={full} onClick={() => add(true)}>
           <Plus aria-hidden /> Add a midyear term
         </Button>
       </div>
       <p className="mt-3 text-caption text-muted-foreground">
+        {full && `BELaude can hold up to ${MAX_SEMESTERS} semesters. `}
         Took a leave of absence, shifted, or need a 5th year? Add or remove semesters so the list matches your plan.
       </p>
 
@@ -264,7 +268,7 @@ function SemesterControls({ label, isDone, onDone, onRemove }: { label: string; 
             aria-pressed={isDone === v}
             onClick={() => onDone(v)}
             className={cn(
-              'min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150 sm:min-h-9',
+              'min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150 sm:min-h-9 pointer-coarse:min-h-11',
               isDone === v ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -439,6 +443,8 @@ function SemesterBlock({
                 id={ids.failed}
                 label="Failed (5.00) units included above (optional)"
                 hint="Enter e.g. 3 if a 3-unit subject in this semester was 5.00 so BELaude counts both the failure and the retake."
+                error={issues?.failed}
+                nudgeKey={nudgeKey}
               >
                 <Input
                   id={ids.failed}
@@ -446,6 +452,7 @@ function SemesterBlock({
                   placeholder="0"
                   className="max-w-36 tabular"
                   value={s.failedUnits ?? ''}
+                  aria-invalid={!!issues?.failed}
                   onChange={(e) => onChange({ failedUnits: e.target.value })}
                 />
               </Field>
@@ -562,9 +569,12 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
           )
         })}
       </ul>
-      <Button variant="outline" size="sm" className="mt-4" data-add-course onClick={addCourse}>
+      <Button variant="outline" size="sm" className="mt-4" data-add-course disabled={s.courses.length >= MAX_COURSES_PER_SEMESTER} onClick={addCourse}>
         <Plus aria-hidden /> Add a course
       </Button>
+      {s.courses.length >= MAX_COURSES_PER_SEMESTER && (
+        <p className="mt-2 text-caption text-muted-foreground">A semester can hold up to {MAX_COURSES_PER_SEMESTER} courses.</p>
+      )}
       {graded > 0 && ungraded > 0 && !issues?.general && (
         <p className="mt-3 text-caption text-muted-foreground">
           {ungraded === 1 ? '1 course has' : `${ungraded} courses have`} no grade yet, so {ungraded === 1 ? 'it isn’t' : 'they aren’t'} in this GWA. Remove any you didn’t take.
@@ -676,7 +686,8 @@ function SemesterSummary({
   })
 
   if (totals.gwa === null) return null
-  const underload = !partial && s.term !== 3 && totals.units < minLoad - 1e-9
+  const carried = carriedUnits(totals)
+  const underload = !partial && s.term !== 3 && carried < minLoad - 1e-9
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm">
@@ -700,7 +711,7 @@ function SemesterSummary({
           ) : (
             <>
               <p>
-                {fmt.units(totals.units)} units is below the {minLoad}-unit normal load for this term (excluding PE, HK, PATHFit, and NSTP). An unexcused underload can cost Latin honors.
+                {fmt.units(carried)} units is below the {minLoad}-unit normal load for this term (excluding PE, HK, PATHFit, and NSTP). An unexcused underload can cost Latin honors.
               </p>
               <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-foreground">
                 <input

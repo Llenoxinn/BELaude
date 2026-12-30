@@ -41,6 +41,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [savedTick, setSavedTick] = useState(0)
   const [storageOk, setStorageOk] = useState(initial.current.storageOk)
   const first = useRef(true)
+  const unsaved = useRef<(() => void) | null>(null)
+  const fromOtherTab = useRef<AppState | null>(null)
+  const latest = useRef(state)
+  latest.current = state
 
   // Autosave to this device only, debounced so typing doesn’t write on every key.
   // Pauses if unreadable data was found so we never silently destroy it.
@@ -50,13 +54,50 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return
     }
     if (corruptRaw !== null) return
-    const t = setTimeout(() => {
+    // This state just came from another tab's save, so there is nothing new to write.
+    if (fromOtherTab.current === state) return
+    const save = () => {
+      unsaved.current = null
       const ok = saveState(state)
       setStorageOk(ok)
       if (ok) setSavedTick((n) => n + 1)
-    }, 500)
-    return () => clearTimeout(t)
+    }
+    unsaved.current = save
+    const t = setTimeout(save, 500)
+    return () => {
+      clearTimeout(t)
+      unsaved.current = null
+    }
   }, [state, corruptRaw])
+
+  // Leaving or hiding the page saves right away, so the last edit isn't lost to the delay above.
+  // Another tab saving newer data replaces ours, so an old tab can't write over it.
+  useEffect(() => {
+    const flush = () => unsaved.current?.()
+    const onHide = () => document.visibilityState === 'hidden' && flush()
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return
+      let next = initialState
+      try {
+        if (e.newValue) next = safeParseImport(e.newValue)
+      } catch {
+        return
+      }
+      setCorruptRaw(null)
+      // Each tab keeps its own step.
+      const adopted = { ...next, step: e.newValue ? latest.current.step : 0 }
+      fromOtherTab.current = adopted
+      setState(adopted)
+    }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [])
 
   const update = useCallback((fn: (s: AppState) => AppState) => setState(fn), [])
   const replace = useCallback((s: AppState) => {

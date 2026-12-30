@@ -35,7 +35,7 @@ export function SensitivitySection({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Table 1: Marginal Impact */}
         <figure className="flex flex-col rounded-xl border border-border bg-background p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
