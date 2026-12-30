@@ -303,6 +303,15 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
 }
 
 /**
+ * Brings a saved list up to date with the study plan (fill-ins, prefilled courses) without
+ * putting back semesters the student removed.
+ */
+export function refreshSemesters(state: AppState, now = new Date()): AppState {
+  const rebuilt = new Map(buildSemesters(state, now).map((s) => [s.id, s]))
+  return { ...state, semesters: state.semesters.map((s) => rebuilt.get(s.id) ?? s) }
+}
+
+/**
  * Applies the answer to "Have you graduated?". A graduate keeps only semesters already taken; a
  * student still studying gets the term in progress (or the next regular one) as a semester ahead.
  */
@@ -336,9 +345,8 @@ export function loadState(): AppState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
-    const state = parseImport(raw)
-    // Saves from before fill-ins were tracked may hold a guess like 19.38: rebuild once to replace it.
-    return state.semesters.some((s) => s.unitsAuto || s.plannedAuto) ? { ...state, semesters: buildSemesters(state) } : state
+    // Saves from before fill-ins were tracked may hold a guess like 19.38, or no course list.
+    return refreshSemesters(parseImport(raw))
   } catch {
     return null
   }

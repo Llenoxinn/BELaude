@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { safeParseImport } from '@/lib/security'
 import { gradesIssues, maxStep } from '@/lib/validate'
-import { buildSemesters, initialState, type AppState, type Semester } from '@/lib/state'
+import { buildSemesters, initialState, refreshSemesters, type AppState, type Semester } from '@/lib/state'
 
 const now = new Date(2026, 11, 30)
 const cs: AppState = { ...initialState, programId: 'bs-computer-science', batchYear: '2024' }
@@ -56,6 +56,32 @@ describe('courses prefilled from the study plan', () => {
     expect(gradesIssues(grade(5))[start.semesters[0].id].general).toMatch(/^1 course has no grade yet/)
     expect(maxStep(grade(5))).toBe(2)
     expect(maxStep(grade(99))).toBe(3)
+  })
+
+  it('refreshes a saved list without bringing back removed semesters', () => {
+    const start = built(cs)
+    const old = { ...start, semesters: start.semesters.slice(1).map((s) => ({ ...s, courses: [], coursesAuto: undefined })) }
+    const back = refreshSemesters(old, now)
+    expect(back.semesters.map((s) => s.id)).toEqual(old.semesters.map((s) => s.id))
+    expect(codes(back.semesters[0])).toContain('CMSC 21')
+    // A hand-edited file may list a term twice: neither copy may replace the other.
+    const twin = { ...start.semesters[0], id: 'twin', gwa: '1.25' }
+    const both = refreshSemesters({ ...start, semesters: [twin, ...start.semesters] }, now).semesters
+    expect(both.slice(0, 2).map((s) => [s.id, s.gwa])).toEqual([['twin', '1.25'], [start.semesters[0].id, '']])
+    // A half-typed batch year must not empty the list.
+    expect(refreshSemesters({ ...start, batchYear: '20' }, now).semesters).toHaveLength(start.semesters.length)
+  })
+
+  it('stops a units typo and a final GWA with no numeric grade', () => {
+    const start = built({ ...cs, batchYear: '2018', graduated: true })
+    const all = (grade: string, units?: string) => ({
+      ...start,
+      semesters: start.semesters.map((s) => ({ ...s, mode: 'courses' as const, courses: s.courses.map((c, i) => ({ ...c, grade, units: i === 0 && units ? units : c.units })) })),
+    })
+    expect(gradesIssues(all('1.50', '999'))[start.semesters[0].id].general).toMatch(/at most 40/)
+    expect(maxStep(all('DRP'))).toBe(2)
+    expect(maxStep(all('INC'))).toBe(2)
+    expect(maxStep(all('1.50'))).toBe(3)
   })
 
   it('survives a backup round trip', () => {
