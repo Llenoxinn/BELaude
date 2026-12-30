@@ -216,11 +216,9 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   })()
 
   // Subtle honor bands inside the boxed plot frame
-  const plotBands = [
-    { id: 'summa', from: 1, to: 1.2, fill: 'var(--zone-summa)' },
-    { id: 'magna', from: 1.2, to: 1.45, fill: 'var(--zone-magna)' },
-    { id: 'cum', from: 1.45, to: 1.75, fill: 'var(--zone-cum)' },
-  ].filter((b) => b.to > lo && b.from < hi)
+  const plotBands = rules.latinHonors
+    .map((t, i, all) => ({ id: t.id, from: i === 0 ? 1 : all[i - 1].maxGwa, to: t.maxGwa, fill: `var(--zone-${t.id})` }))
+    .filter((b) => b.to > lo && b.from < hi)
 
   return (
     <figure ref={box} className="relative w-full rounded-xl border border-border bg-background p-5 sm:p-6">
@@ -453,7 +451,7 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
           <>
             <Var name="P" /> = {res.P.toFixed(2)}, <Var name="R" /> = {fmt.units(res.R)}, <Var name="T" /> = {fmt.units(res.T)}
             {paceDelta !== null && goal
-              ? ` · Recent pace vs ${goal.short}: ${paceDelta <= 0 ? '−' : '+'}${Math.abs(paceDelta).toFixed(4)} (${paceDelta <= 0 ? 'inside cutoff' : 'above cutoff'})`
+              ? ` · Recent pace vs ${goal.short}: ${Math.abs(paceDelta) < 0.00005 ? 'right at the cutoff' : `${paceDelta <= 0 ? '−' : '+'}${Math.abs(paceDelta).toFixed(4)} (${paceDelta <= 0 ? 'inside cutoff' : 'above cutoff'})`}`
               : ''}
             {' · '}Computed locally from entered coursework (unofficial).
           </>
