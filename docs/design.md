@@ -5,6 +5,7 @@
 > - **Type:** Geist for UI text and every number; Young Serif 400 for the wordmark and h1/h2 only, never italic or synthesized bold.
 > - **Palette:** near-white page `#fcfcfa`, green-black ink `#1f2a24`, UP green for primary actions, maroon and gold for honors. Gold is never text on light.
 > - **Logo:** the sunflower as an old seed-packet print: no two petals alike, veins along each petal, light from the upper left, colour slightly off its lines, patchy worn ink and a faint tea stain. Drawn by `scripts/sunflower_logo.mjs`, which writes both `public/favicon.svg` and `src/components/logo-mark.ts`; edit the script, never the outputs. No laurels.
+> - **Intro:** the sunflower rolls in from the left and the BELaude name fades in as it stops, about 2.4s, once per session.
 > - **Landing:** centred cover (headline, 2 CTAs, the honor ceilings), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, the developer note set like a letter, a closing sage band. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
 > - **Not used:** drawn objects or mascots, icon tiles, campus photos, the sablay line, laurels, and anything resembling the UP Seal, UP logo or Oblation (registered marks, OVPAA Memo 2025-99). The site says it is not affiliated with UP.
 > - Older sections below that describe laurels, the Oblation figure, `SablayLine`, Departure Mono or the cloud sky are superseded by this block and kept only as history.
@@ -116,7 +117,6 @@ How BELaude uses each (kept minimal, white canvas):
 
 | Device | BELaude version |
 |---|---|
-| Highlighted stacked wordmark | **BE LOUD / BE A / LAUDE** on three lines. Line 1 on UP Maroon with white text, line 2 on Forest Green with white text, line 3 white with a black border or on black. Used **only** in the hero and the share card. The "// be loud // be a laude //" slashes from your original name can appear as a small mono caption |
 | ASCII texture | See **2c** for the sunflower and UP-themed motifs. Original idea: a single low-contrast strip built from **grade symbols** instead of random brackets: `1.00 1.25 1.50 1.75 2.00` repeating, or bracket nesting `(( <{[( 1.45 )]}> ))` that visually "tightens" toward the honors cutoff. Maroon and green at 15 to 25% opacity on white. Decorative only, `aria-hidden`, never behind text that must be read |
 | Pixel bars | The **roadmap bars**: each remaining semester gets a row of block characters showing the target, for example `SEM 1  1.42  ■■■■■■■■□□`. Compact, scannable, and on-brand |
 | Three-column header strip | Left: small stacked wordmark. Middle: one sentence ("Your grades so far, and what you need next.") with a down arrow. Right: outlined button "CHECK MY STANDING" in mono caps |
@@ -190,7 +190,7 @@ Sunflower showing a result (the face holds the GWA target):
 
 Abstract and simple, never a copy of an official logo or seal.
 
-Oblation-style figure (arms raised, standing on a base), for the "Be loud" or hero moment:
+Oblation-style figure (arms raised, standing on a base), for the hero moment:
 
 ```
       \   O   /
@@ -345,7 +345,6 @@ Goal: the site feels **alive but calm**, like a sunflower slowly turning toward 
 
 | Motif | Animation | How |
 |---|---|---|
-| **Stacked wordmark** (BE LOUD / BE A / LAUDE) | Lines "type in" one after another on first load: each block's background wipes in left to right, then its text appears (about 350ms per line, 120ms between). Loops never. | CSS `clip-path` or `transform: scaleX()` on the block with `transform-origin: left`, plus staggered opacity |
 | **Hero sunflower** | Slow **sway**: rotates about 1.5 degrees around the base, 8s ease-in-out infinite alternate. The face brightens slightly as the page loads | CSS transform on the `<pre>` |
 | **Sunflower growth stages** (progress) | When the result appears, the flower **grows from seed to its current stage**, frame by frame: swap between the pre-drawn ASCII frames about every 250ms until it reaches the right stage, then rest. Re-grows only when data changes | Small frame array swapped with a timer, or CSS `steps()` on a sprite-like stack of lines. Cap at 8 to 10 frames |
 | **Sunflower with GWA face** | The face number "rolls in": digits settle from `0.00` to the target over about 700ms (once), then stay still | Short timer, tabular-nums so width never jumps |

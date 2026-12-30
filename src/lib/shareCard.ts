@@ -76,20 +76,9 @@ export async function renderShareCard(res: Results): Promise<Blob | null> {
   const n = res.upcoming.filter((u) => u.planned === null).length
   const planned = n < res.upcoming.length
 
-  // Wordmark as the card's header
-  const lines = [
-    { text: 'BE LOUD', bg: C.maroon, fg: '#FFFFFF' },
-    { text: 'BE A', bg: C.green, fg: '#FFFFFF' },
-    { text: 'LAUDE', bg: C.gold, fg: C.black },
-  ]
-  ctx.font = `22px ${FONTS.serif}`
-  lines.forEach((l, i) => {
-    const y = 56 + i * 34
-    ctx.fillStyle = l.bg
-    ctx.fillRect(L, y, ctx.measureText(l.text).width + 20, 30)
-    ctx.fillStyle = l.fg
-    ctx.fillText(l.text, L + 10, y + 22)
-  })
+  ctx.font = `44px ${FONTS.serif}`
+  ctx.fillStyle = C.black
+  ctx.fillText('BELaude', L, 104)
 
   // The goal
   const title = `My path to ${focus.tier.short}`
