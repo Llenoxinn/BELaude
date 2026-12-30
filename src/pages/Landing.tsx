@@ -46,8 +46,8 @@ export function Landing() {
   return (
     <main id="main" tabIndex={-1}>
       {/* Hero: the subject is the picture. The three honor ceilings, set as large as a textbook cover's title */}
-      <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-14 text-center sm:px-6 sm:pt-20">
+      <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden py-14 sm:py-20">
+        <div className="mx-auto w-full max-w-6xl px-4 text-center sm:px-6">
           <h1 className="mx-auto max-w-[21ch] text-[2.5rem] leading-[1.06] sm:text-[3.5rem] lg:text-[4.25rem]">
             Find out the grades you need for Latin honors.
           </h1>
@@ -518,7 +518,7 @@ function HeroCeilings() {
     return () => clearTimeout(t)
   }, [])
   return (
-    <div className="mx-auto mt-auto w-full max-w-6xl px-4 pt-16 pb-10 sm:px-6 sm:pb-14">
+    <div className="mx-auto mt-14 w-full max-w-6xl px-4 sm:mt-20 sm:px-6">
       <dl className="roll-slow grid grid-cols-3 border-t border-border-strong text-center">
         {rules.latinHonors.map((t, i) => (
           <div key={t.id} className="border-border-strong pt-3 not-first:border-l sm:pt-4">

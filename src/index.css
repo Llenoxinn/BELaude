@@ -812,7 +812,8 @@ body::after {
   display: inline-block;
   height: 1em;
   line-height: 1em;
-  overflow: hidden;
+  /* Clip only top and bottom: round digits overhang their advance width under tight tracking */
+  clip-path: inset(-0.04em -0.3em);
 }
 .roll-strip {
   display: flex;
