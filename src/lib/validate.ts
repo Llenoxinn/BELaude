@@ -1,12 +1,18 @@
 import { classifyCourse } from './rules'
 import { parseNumber, totalUnits, type AppState, type Semester } from './state'
 
-export function programErrors(state: AppState): { totalUnits?: string; semesters?: string } {
-  const errors: { totalUnits?: string; semesters?: string } = {}
-  if (totalUnits(state) === null) errors.totalUnits = 'Enter the total units counted in your GWA (a number above 0).'
+export function programErrors(state: AppState): { totalUnits?: string; semesters?: string; creditedUnits?: string } {
+  const errors: { totalUnits?: string; semesters?: string; creditedUnits?: string } = {}
+  const total = totalUnits(state)
+  if (total === null) errors.totalUnits = 'Enter the total units counted in your GWA (a number above 0).'
   const sems = parseNumber(state.custom.semesters)
   if (!state.programId && (sems === null || sems < 1 || sems > 20 || !Number.isInteger(sems))) {
     errors.semesters = 'Enter how many regular semesters your program has (1 to 20).'
+  }
+  if (state.studentType === 'transferee-t2' && state.creditedUnits.trim() !== '') {
+    const credited = parseNumber(state.creditedUnits)
+    if (credited === null || credited < 0) errors.creditedUnits = 'Enter 0 or a positive number of credited units.'
+    else if (total !== null && credited >= total) errors.creditedUnits = `Must be fewer than your program’s ${total} units.`
   }
   return errors
 }

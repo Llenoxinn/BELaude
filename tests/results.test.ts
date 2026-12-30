@@ -236,3 +236,103 @@ describe('batch year and imports', () => {
     expect(r.U).toBe(60)
   })
 })
+
+describe('UP standards edge cases: failed/retaken subjects, transferees, and underload exceptions', () => {
+  it('failed 5.00 increases effective GWA denominator T = U + R without blocking tally', () => {
+    // 150-unit curriculum: 60 units taken (57 passed + 3 failed at 5.00), so 93 curriculum units remain (incl. 3-unit retake)
+    const done = blankSemester(2024, 1, now, {
+      status: 'done',
+      mode: 'courses',
+      courses: [
+        { id: 'p', code: 'GE 1', title: '', units: '57', grade: '1.25', expectedGrade: '' },
+        { id: 'f', code: 'MATH 21', title: '', units: '3', grade: '5.00', expectedGrade: '' },
+      ],
+    })
+    const rest = [21, 18, 18, 18, 18].map((u, i) =>
+      blankSemester(2025 + Math.floor(i / 2), ((i % 2) + 1) as Term, now, { status: 'upcoming', plannedUnits: String(u) }),
+    )
+    const s: AppState = { ...initialState, campusId: 'other', custom: { totalUnits: '150', semesters: '8' }, semesters: [done, ...rest] }
+    const r = computeResults(s)
+    expect(r.errors).toEqual([])
+    expect(r.U).toBe(60)
+    expect(r.failedUnits).toBe(3)
+    expect(r.R).toBe(93)
+    expect(r.T).toBe(153) // 60 done + 93 remaining = 153 total GWA-counted units
+    // Magna (1.45): (1.45 * 153 - (57*1.25 + 3*5.00)) / 93 = (221.85 - 86.25) / 93 = 135.6 / 93
+    expect(r.tiers[1].required).toBeCloseTo((1.45 * 153 - 86.25) / 93, 8)
+    const t = unitsTally(s)
+    expect(t.matches).toBe(true)
+  })
+
+  it('T2 transferee: credited external units reduce resident total and enforce 75% residency check', () => {
+    // 150-unit curriculum, 24 credited external units -> 126 UP units (84% >= 75%)
+    const okState: AppState = {
+      ...stateWith('1.40', '150', 4),
+      studentType: 'transferee-t2',
+      creditedUnits: '24',
+      semesters: [
+        blankSemester(2024, 1, now, { status: 'done', mode: 'gwa', gwa: '1.40', units: '54' }),
+        ...[18, 18, 18, 18].map((u, i) =>
+          blankSemester(2025 + Math.floor(i / 2), ((i % 2) + 1) as Term, now, { status: 'upcoming', plannedUnits: String(u) }),
+        ),
+      ],
+    }
+    const ok = computeResults(okState)
+    expect(ok.errors).toEqual([])
+    expect(ok.T).toBe(126)
+    expect(ok.R).toBe(72)
+    expect(ok.residency?.ok).toBe(true)
+    expect(ok.residency?.ratio).toBeCloseTo(126 / 150, 6)
+    expect(unitsTally(okState).matches).toBe(true)
+
+    // 45 credited units -> 105 UP units (70% < 75%) -> residency warning!
+    const lowState: AppState = {
+      ...okState,
+      creditedUnits: '45',
+      semesters: [
+        blankSemester(2024, 1, now, { status: 'done', mode: 'gwa', gwa: '1.40', units: '51' }),
+        ...[18, 18, 18].map((u, i) =>
+          blankSemester(2025 + Math.floor(i / 2), ((i % 2) + 1) as Term, now, { status: 'upcoming', plannedUnits: String(u) }),
+        ),
+      ],
+    }
+    const low = computeResults(lowState)
+    expect(low.residency?.ok).toBe(false)
+    expect(low.residency?.minUnits).toBe(113)
+  })
+
+  it('exempts terminal graduating semester, approved underload, and pandemic 12-unit terms from underload warnings', () => {
+    const s: AppState = {
+      ...initialState,
+      campusId: 'other',
+      custom: { totalUnits: '45', semesters: '3' },
+      semesters: [
+        // Pandemic AY 2020-21 with 12 units -> exempt (12-unit pandemic regular load)
+        blankSemester(2020, 1, now, { status: 'done', mode: 'gwa', gwa: '1.40', units: '12' }),
+        // Approved underload with 12 units -> exempt
+        blankSemester(2023, 1, now, { status: 'done', mode: 'gwa', gwa: '1.40', units: '12', underloadExcused: true }),
+        // Non-terminal upcoming semester with 12 units -> flagged!
+        blankSemester(2026, 1, now, { status: 'upcoming', plannedUnits: '12' }),
+        // Final (terminal) upcoming semester with 9 units -> exempt per Art. 414!
+        blankSemester(2026, 2, now, { status: 'upcoming', plannedUnits: '9' }),
+      ],
+    }
+    const r = computeResults(s)
+    expect(r.underload.done).toHaveLength(0)
+    expect(r.underload.upcoming.map((u) => u.semester.term)).toEqual([1])
+  })
+
+  it('exempts UP Cebu B Sports Science 12-unit prescribed final semester from underload warning', () => {
+    const s: AppState = {
+      ...initialState,
+      campusId: 'upc',
+      programId: 'bachelor-sports-science',
+      batchYear: '2023',
+    }
+    const sems = buildSemesters(s, now).map((sem) =>
+      sem.status === 'done' ? { ...sem, gwa: '1.40' } : sem,
+    )
+    const r = computeResults({ ...s, semesters: sems })
+    expect(r.underload.upcoming).toHaveLength(0)
+  })
+})

@@ -48,12 +48,12 @@ describe('UP Cebu programs', () => {
     })
   })
 
-  it('leaves 199 courses out of the GWA units', () => {
+  it('counts numerically graded 199 courses in GWA units by default', () => {
     const polsci = upc.programs.find((p) => p.id === 'ba-political-science')!
-    expect(programGwaUnits(polsci)).toBe(138)
+    expect(programGwaUnits(polsci)).toBe(144)
     const cs = upc.programs.find((p) => p.id === 'bs-computer-science')!
     expect(programGwaUnits(cs)).toBe(155)
     const bsa = upc.programs.find((p) => p.id === 'bs-accountancy')!
-    expect(programGwaUnits(bsa)).toBe(178)
+    expect(programGwaUnits(bsa)).toBe(184)
   })
 })

@@ -1,14 +1,22 @@
 {
-  "thresholdsCheckedOn": "2026-10-31",
+  "thresholdsCheckedOn": "2026-12-29",
   "registrarVerifiedOn": null,
   "sources": [
     {
-      "label": "UP Visayas graduation requirements",
-      "url": "https://our.upv.edu.ph/index.php/academics/graduation/graduation-requirements"
+      "label": "Revised UP Code, Art. 410-414 (UP Diliman OUR)",
+      "url": "https://our.upd.edu.ph"
     },
     {
       "label": "UP Cebu Office of the University Registrar",
       "url": "https://our.upcebu.edu.ph"
+    },
+    {
+      "label": "UP Cebu Student Handbook",
+      "url": "https://upcebu.edu.ph"
+    },
+    {
+      "label": "UP Visayas graduation requirements",
+      "url": "https://our.upv.edu.ph/index.php/academics/graduation/graduation-requirements"
     }
   ],
   "gwa": {
@@ -37,8 +45,17 @@
   ],
   "stretchMaxRequired": 1.1,
   "regularLoadUnits": 15,
+  "pandemicLowLoadYears": [
+    2020,
+    2021
+  ],
+  "pandemicLoadUnits": 12,
+  "residency": {
+    "minUnitRatio": 0.75,
+    "minYears": 2
+  },
   "semestralStanding": {
-    "verified": false,
+    "verified": true,
     "tiers": [
       {
         "id": "university",
@@ -49,11 +66,6 @@
         "id": "college",
         "name": "College Scholar",
         "maxGwa": 1.75
-      },
-      {
-        "id": "honor-roll",
-        "name": "Honor Roll",
-        "maxGwa": 2.0
       }
     ]
   },
@@ -61,6 +73,10 @@
     "coursePatterns": [
       {
         "pattern": "^NSTP",
+        "label": "NSTP"
+      },
+      {
+        "pattern": "^(CWTS|ROTC|LTS)(\\s|\\d|$)",
         "label": "NSTP"
       },
       {
@@ -72,22 +88,22 @@
         "label": "HK"
       },
       {
+        "pattern": "^PATHFIT(\\s|\\d|$)",
+        "label": "PATHFit"
+      },
+      {
         "pattern": "RESIDENCY",
         "label": "Residency"
       }
     ],
-    "courseNumbers": [
-      199,
-      299,
-      399
-    ],
+    "courseNumbers": [],
     "qualitativeGrades": [
       "P",
       "F",
       "S",
       "U"
     ],
-    "verified": false
+    "verified": true
   },
   "thesisCourseNumbers": [
     190,
@@ -98,6 +114,7 @@
   "failingGrades": [
     "4.00",
     "5.00",
-    "F"
+    "F",
+    "U"
   ]
 }

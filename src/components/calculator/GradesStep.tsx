@@ -11,8 +11,8 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { fmt } from '@/lib/copy'
 import { semestralStanding, semesterTotals } from '@/lib/gwa'
-import { unitsTally } from '@/lib/results'
-import { ALL_GRADES, NUMERIC_GRADES, classifyCourse, isFailingGrade, rules } from '@/lib/rules'
+import { minRegularLoadFor, unitsTally } from '@/lib/results'
+import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGrade, rules } from '@/lib/rules'
 import { blankSemester, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
@@ -28,6 +28,7 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
   const semesters = sortSemesters(state.semesters)
   const done = semesters.filter((s) => s.status === 'done')
   const upcoming = semesters.filter((s) => s.status !== 'done')
+  const terminalId = semesters.length > 0 ? semesters[semesters.length - 1].id : null
 
   const patch = (id: string, p: Partial<Semester>) =>
     update((s) => ({ ...s, semesters: s.semesters.map((x) => (x.id === id ? { ...x, ...p } : x)) }))
@@ -112,6 +113,9 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
               <SemesterBlock
                 key={sem.id}
                 semester={sem}
+                minLoad={minRegularLoadFor(sem, state)}
+                isTerminal={sem.id === terminalId && upcoming.length === 0}
+                showFailedField={state.studentType === 'irregular' || Boolean(sem.failedUnits)}
                 issues={issues[sem.id]}
                 nudgeKey={tried}
                 onChange={(p) => patch(sem.id, p)}
@@ -141,6 +145,8 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
               <UpcomingRow
                 key={sem.id}
                 semester={sem}
+                minLoad={minRegularLoadFor(sem, state)}
+                isTerminal={sem.id === terminalId}
                 error={issues[sem.id]?.units}
                 onChange={(p) => patch(sem.id, p)}
                 onDone={(v) => setDone(sem, v)}
@@ -157,9 +163,11 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
           className={cn('mt-8 rounded-lg px-4 py-3 text-body-sm', unitsError ? 'bg-maroon-tint/60' : 'bg-surface-alt')}
         >
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular">
-            <span className="text-muted-foreground">Units in your GWA:</span>
+            <span className="text-muted-foreground">
+              {tally.creditedUnits > 0 ? 'UP curriculum units:' : 'Curriculum units:'}
+            </span>
             <span>
-              {fmt.units(tally.done)} finished + {fmt.units(tally.planned)} still to take ={' '}
+              {fmt.units(tally.passedDone)} {tally.failedUnits > 0 ? 'passed' : 'finished'} + {fmt.units(tally.planned)} still to take ={' '}
               <strong className={cn('font-semibold', unitsError && 'text-up-maroon')}>{fmt.units(tally.sum)}</strong> of{' '}
               {fmt.units(tally.total)}
             </span>
@@ -169,6 +177,12 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
               </span>
             )}
           </p>
+          {(tally.failedUnits > 0 || tally.creditedUnits > 0) && (
+            <p className="mt-1 text-caption text-muted-foreground tabular">
+              {tally.failedUnits > 0 && `Total units counted in your final GWA: ${fmt.units(tally.gwaSum)} (includes ${fmt.units(tally.failedUnits)} failed/retake units). `}
+              {tally.creditedUnits > 0 && `${fmt.units(tally.creditedUnits)} credited units from outside UP are excluded from your UP GWA.`}
+            </p>
+          )}
           {/* Neutral while the student is still typing; red once they try to continue */}
           {!tally.matches && (
             <p className={cn('mt-1 text-caption', unitsError ? 'text-up-maroon' : 'text-muted-foreground')}>{unitsMessage(tally.sum, tally.total)}</p>
@@ -265,12 +279,16 @@ function SemesterControls({ label, isDone, onDone, onRemove }: { label: string; 
 /** A semester still to take: one row with its expected units. The shared hint sits above the list. */
 function UpcomingRow({
   semester: s,
+  minLoad,
+  isTerminal,
   error,
   onChange,
   onDone,
   onRemove,
 }: {
   semester: Semester
+  minLoad: number
+  isTerminal: boolean
   error?: string
   onChange: (p: Partial<Semester>) => void
   onDone: (v: boolean) => void
@@ -278,6 +296,8 @@ function UpcomingRow({
 }) {
   const label = semesterLabel(s)
   const id = `planned-${s.id}`
+  const unitsVal = parseNumber(s.plannedUnits)
+  const isLight = s.term !== 3 && unitsVal !== null && unitsVal > 0 && unitsVal < minLoad
   return (
     <li
       id={`sem-${s.id}`}
@@ -320,12 +340,34 @@ function UpcomingRow({
       <div className="col-start-2 row-start-1 sm:col-start-3">
         <SemesterControls label={label} isDone={false} onDone={onDone} onRemove={onRemove} />
       </div>
+      {isLight && (
+        <div className="col-span-2 sm:col-span-3">
+          {isTerminal ? (
+            <p className="text-caption text-muted-foreground">
+              Final graduating semester: underloads are exempt under UP Code Art. 414.
+            </p>
+          ) : (
+            <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-caption text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={Boolean(s.underloadExcused)}
+                onChange={(e) => onChange({ underloadExcused: e.target.checked })}
+                className="size-4 accent-up-maroon"
+              />
+              Approved underload permit (below {minLoad} units)
+            </label>
+          )}
+        </div>
+      )}
     </li>
   )
 }
 
 function SemesterBlock({
   semester: s,
+  minLoad,
+  isTerminal,
+  showFailedField,
   issues,
   nudgeKey,
   onChange,
@@ -333,6 +375,9 @@ function SemesterBlock({
   onRemove,
 }: {
   semester: Semester
+  minLoad: number
+  isTerminal: boolean
+  showFailedField: boolean
   issues?: SemesterIssues
   nudgeKey: number
   onChange: (p: Partial<Semester>) => void
@@ -340,7 +385,8 @@ function SemesterBlock({
   onRemove: () => void
 }) {
   const label = semesterLabel(s)
-  const ids = { gwa: `gwa-${s.id}`, units: `units-${s.id}` }
+  const ids = { gwa: `gwa-${s.id}`, units: `units-${s.id}`, failed: `failed-${s.id}` }
+  const [revealFailed, setRevealFailed] = useState(showFailedField)
 
   return (
     // A 1st sem always starts a row, so a midyear never pushes the next year out of its pair
@@ -373,7 +419,7 @@ function SemesterBlock({
                 onChange={(e) => onChange({ gwa: e.target.value })}
               />
             </Field>
-            <Field id={ids.units} label="Units counted in GWA" hint="Leave out NSTP and PE." error={issues?.units} nudgeKey={nudgeKey}>
+            <Field id={ids.units} label="Units counted in GWA" hint="Leave out PE, HK, PATHFit, and NSTP." error={issues?.units} nudgeKey={nudgeKey}>
               <Input
                 id={ids.units}
                 inputMode="decimal"
@@ -385,11 +431,37 @@ function SemesterBlock({
               />
             </Field>
           </div>
-          <SemesterSummary semester={s} />
+          {revealFailed || showFailedField ? (
+            <div className="mt-4">
+              <Field
+                id={ids.failed}
+                label="Failed (5.00) units included above (optional)"
+                hint="Enter e.g. 3 if a 3-unit subject in this semester was 5.00 so BELaude counts both the failure and the retake."
+              >
+                <Input
+                  id={ids.failed}
+                  inputMode="decimal"
+                  placeholder="0"
+                  className="max-w-36 tabular"
+                  value={s.failedUnits ?? ''}
+                  onChange={(e) => onChange({ failedUnits: e.target.value })}
+                />
+              </Field>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRevealFailed(true)}
+              className="mt-3 inline-flex min-h-9 items-center text-caption text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+            >
+              Had a failed (5.00) subject this semester?
+            </button>
+          )}
+          <SemesterSummary semester={s} minLoad={minLoad} isTerminal={isTerminal} onExcuse={(v) => onChange({ underloadExcused: v })} />
         </TabsContent>
         <TabsContent value="courses">
           <CourseTable semester={s} issues={issues} onChange={onChange} />
-          <SemesterSummary semester={s} showWorking />
+          <SemesterSummary semester={s} minLoad={minLoad} isTerminal={isTerminal} onExcuse={(v) => onChange({ underloadExcused: v })} showWorking />
         </TabsContent>
       </Tabs>
     </section>
@@ -506,6 +578,35 @@ function CourseNote({
       </div>
     )
   }
+  if (c.grade.toUpperCase() === '4.00') {
+    return (
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
+        <label htmlFor={`rem-${c.id}`}>Removal status:</label>
+        <NativeSelect id={`rem-${c.id}`} value={c.expectedGrade} className="w-44 tabular" onChange={(e) => onExpected(e.target.value)}>
+          <option value="">Pending (4.00)</option>
+          {REMOVAL_GRADES.map((g) => (
+            <option key={g} value={g}>
+              {g === '3.00' ? 'Passed removal (3.00)' : 'Lapsed / failed (5.00)'}
+            </option>
+          ))}
+        </NativeSelect>
+        <span>
+          {c.expectedGrade === '3.00'
+            ? '3.00 replaces 4.00 in your GWA.'
+            : c.expectedGrade === '5.00'
+              ? 'Counts as 5.00; retake will also be counted.'
+              : 'Counted at 4.00 until removed within 1 year (UP Form 26A).'}
+        </span>
+      </div>
+    )
+  }
+  if (c.grade.toUpperCase() === '5.00') {
+    return (
+      <p className="mt-1 text-caption text-muted-foreground">
+        5.00 counts in your GWA alongside your passing retake. BELaude adjusts your total GWA units automatically.
+      </p>
+    )
+  }
   if (t.kind === 'excluded') return <p className="mt-1 text-caption text-muted-foreground">{t.label}: not counted in GWA.</p>
   if (t.kind === 'pending' && t.reason === 'thesis-s') {
     return <p className="mt-1 text-caption text-muted-foreground">S in thesis or SP: counts at your final thesis grade once you enter it.</p>
@@ -514,37 +615,69 @@ function CourseNote({
 }
 
 /** The semester’s computed GWA, with the working when entered per course, and its scholar standing. */
-function SemesterSummary({ semester: s, showWorking = false }: { semester: Semester; showWorking?: boolean }) {
+function SemesterSummary({
+  semester: s,
+  minLoad,
+  isTerminal,
+  onExcuse,
+  showWorking = false,
+}: {
+  semester: Semester
+  minLoad: number
+  isTerminal: boolean
+  onExcuse: (v: boolean) => void
+  showWorking?: boolean
+}) {
   const totals =
     s.mode === 'gwa'
-      ? semesterTotals({ mode: 'gwa', gwa: parseNumber(s.gwa), units: parseNumber(s.units) })
+      ? semesterTotals({ mode: 'gwa', gwa: parseNumber(s.gwa), units: parseNumber(s.units), failedUnits: parseNumber(s.failedUnits ?? '') })
       : semesterTotals({ mode: 'courses', courses: s.courses.map(courseInput) })
-  const failing = s.mode === 'courses' && s.courses.some((c) => isFailingGrade(c.grade))
-  const standing = semestralStanding(totals.gwa, totals.units, s.term === 3 ? 'midyear' : 'regular', failing)
+  const failing =
+    s.mode === 'courses' ? s.courses.some((c) => isFailingGrade(c.grade, rules, c.expectedGrade)) : totals.failedUnits > 0
+  const standing = semestralStanding(totals.gwa, totals.units, s.term === 3 ? 'midyear' : 'regular', failing, rules, {
+    hasPendingInc: totals.pendingInc > 0,
+    minUnits: minLoad,
+  })
 
   if (totals.gwa === null) return null
-  const underload = s.term !== 3 && totals.units < rules.regularLoadUnits
+  const underload = s.term !== 3 && totals.units < minLoad - 1e-9
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm">
-      <span className="meta-label">Semester GWA</span>
-      <span className="tabular text-base">{fmt.gwa(totals.gwa)}</span>
-      {showWorking && (
-        <span className="tabular text-caption text-muted-foreground">
-          {totals.points.toFixed(2)} grade points ÷ {fmt.units(totals.units)} units
-        </span>
-      )}
-      {standing && (
-        <Badge tone="green" title="Unofficial guide. Your college confirms semester awards.">
-          {standing}
-        </Badge>
-      )}
+        <span className="meta-label">Semester GWA</span>
+        <span className="tabular text-base font-medium">{fmt.gwa(totals.gwa)}</span>
+        {showWorking && (
+          <span className="tabular text-caption text-muted-foreground">
+            {totals.points.toFixed(2)} grade points ÷ {fmt.units(totals.units)} units
+          </span>
+        )}
+        {standing && (
+          <Badge tone="green" title="Unofficial guide. Your college confirms semester awards.">
+            {standing}
+          </Badge>
+        )}
       </div>
       {underload && (
-        <p className="mt-2 text-caption text-muted-foreground">
-          {fmt.units(totals.units)} units is below a regular load of {rules.regularLoadUnits} (not counting PE and NSTP). If this
-          semester was an underload, it can cost you Latin honors.
-        </p>
+        <div className="mt-2 space-y-1.5 text-caption text-muted-foreground">
+          {isTerminal ? (
+            <p>Final graduating semester: underloads are exempt under UP Code Art. 414.</p>
+          ) : (
+            <>
+              <p>
+                {fmt.units(totals.units)} units is below the {minLoad}-unit normal load for this term (excluding PE, HK, PATHFit, and NSTP). An unexcused underload can cost Latin honors.
+              </p>
+              <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-foreground">
+                <input
+                  type="checkbox"
+                  checked={Boolean(s.underloadExcused)}
+                  onChange={(e) => onExcuse(e.target.checked)}
+                  className="size-4 accent-up-maroon"
+                />
+                I had an approved underload permit for this semester
+              </label>
+            </>
+          )}
+        </div>
       )}
     </>
   )

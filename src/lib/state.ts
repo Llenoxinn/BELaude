@@ -3,6 +3,8 @@ import type { TierId } from './rules'
 
 export type Term = 1 | 2 | 3 // 3 = midyear
 
+export type StudentType = 'regular' | 'transferee-t2' | 'shiftee' | 'irregular'
+
 export interface Course {
   id: string
   code: string
@@ -25,10 +27,14 @@ export interface Semester {
   /** Option A: the semester GWA and its GWA-counted units. */
   gwa: string
   units: string
+  /** Optional failed (5.00) units included inside `units` when entering by semester GWA. */
+  failedUnits?: string
   courses: Course[]
   /** For upcoming semesters: expected GWA-counted units, and an optional planned GWA (what-if). */
   plannedUnits: string
   plannedGwa: string
+  /** True when a light regular semester (< 15 units) has an approved underload permit. */
+  underloadExcused?: boolean
   /** True while `units` / `plannedUnits` hold BELaude's fill-in rather than what the student typed:
    *  a rebuild may replace them (for example with the study plan's units). */
   unitsAuto?: boolean
@@ -43,6 +49,10 @@ export interface AppState {
   campusId: string
   programId: string
   custom: { totalUnits: string; semesters: string }
+  /** Student pathway for UP rules: regular, T2 transferee (external), shiftee/T1, or irregular/delayed. */
+  studentType: StudentType
+  /** Credited academic units from outside UP (T2 transferees only; excluded from UP GWA). */
+  creditedUnits: string
   batchYear: string
   /** Asked only when every semester in the study plan is already past. */
   graduated: boolean | null
@@ -61,6 +71,8 @@ export const initialState: AppState = {
   campusId: 'upc',
   programId: '',
   custom: { totalUnits: '', semesters: '8' },
+  studentType: 'regular',
+  creditedUnits: '',
   batchYear: '',
   graduated: null,
   officialGwa: '',
@@ -319,9 +331,12 @@ export function parseImport(text: string): AppState {
   if (!data || data.version !== 1 || !Array.isArray(data.semesters)) {
     throw new Error('This file is not a BELaude backup.')
   }
+  const validTypes: StudentType[] = ['regular', 'transferee-t2', 'shiftee', 'irregular']
   return {
     ...initialState,
     ...data,
+    studentType: validTypes.includes(data.studentType as StudentType) ? (data.studentType as StudentType) : 'regular',
+    creditedUnits: asText(data.creditedUnits),
     batchYear: asText(data.batchYear),
     officialGwa: asText(data.officialGwa),
     custom: { totalUnits: asText(data.custom?.totalUnits), semesters: asText(data.custom?.semesters ?? initialState.custom.semesters) },
@@ -331,8 +346,10 @@ export function parseImport(text: string): AppState {
       // A hand-edited file may hold numbers where the form keeps text.
       gwa: asText(s.gwa),
       units: asText(s.units),
+      failedUnits: asText(s.failedUnits),
       plannedUnits: asText(s.plannedUnits),
       plannedGwa: asText(s.plannedGwa),
+      underloadExcused: Boolean(s.underloadExcused),
       // Older saves have no flags. Units are whole or half numbers, so a value like 19.38 was BELaude's guess.
       unitsAuto: s.unitsAuto ?? notUnits(asText(s.units)),
       plannedAuto: s.plannedAuto ?? notUnits(asText(s.plannedUnits)),
