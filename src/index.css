@@ -738,7 +738,7 @@ body::after {
   will-change: transform, opacity;
 }
 .intro-line {
-  animation: intro-line-out 700ms var(--ease-in-out) 2780ms forwards;
+  animation: intro-line-out 280ms var(--ease-out) 2740ms forwards; /* gone before the wordmark shows, so the two never overlap */
 }
 @keyframes intro-line-out {
   to {
@@ -759,7 +759,7 @@ body::after {
   }
 }
 .intro-name {
-  animation: intro-name-in 800ms var(--ease-out) 3000ms both;
+  animation: intro-name-in 800ms var(--ease-out) 3020ms both;
 }
 @keyframes intro-name-in {
   from {
