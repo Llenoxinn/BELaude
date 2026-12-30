@@ -11,6 +11,18 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\')) return 'react-vendor'
+          if (id.includes('radix-ui') || id.includes('@radix-ui')) return 'radix-vendor'
+          if (id.includes('@phosphor-icons')) return 'icons-vendor'
+        },
+      },
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
   },
