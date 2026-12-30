@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Equation, Fraction, Var } from './MathFormula'
 import { fmt } from '@/lib/copy'
 import type { Results } from '@/lib/results'
 import { rules } from '@/lib/rules'
@@ -355,11 +356,26 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
       {hover !== null && <Tooltip col={cols[hover]} left={cx(hover)} width={width} />}
 
       {/* Equation & Source note (academic paper convention) */}
-      <p className="mt-2 border-t border-border pt-3 text-caption text-muted-foreground tabular">
-        <span className="font-semibold text-foreground">Eq. 1</span> GWA_final = (P + G_req × R) / T
-        {' · '}P = {res.P.toFixed(2)}, R = {fmt.units(res.R)}, T = {fmt.units(res.T)}
-        {' · '}Source: Computed locally from entered coursework (unofficial).
-      </p>
+      <Equation
+        label="Eq. 1"
+        note={
+          <>
+            <Var name="P" /> = {res.P.toFixed(2)}, <Var name="R" /> = {fmt.units(res.R)}, <Var name="T" /> = {fmt.units(res.T)}
+            {' · '}Computed locally from entered coursework (unofficial).
+          </>
+        }
+      >
+        <Var name="GWA" sub="final" />
+        <span>=</span>
+        <Fraction
+          num={
+            <>
+              <Var name="P" /> + <Var name="G" sub="req" /> × <Var name="R" />
+            </>
+          }
+          den={<Var name="T" />}
+        />
+      </Equation>
 
       {/* Plain-English takeaway box */}
       <div className="mt-3 rounded-lg border border-border border-l-2 border-l-up-maroon bg-surface-alt/70 px-4 py-3 text-body-sm">
