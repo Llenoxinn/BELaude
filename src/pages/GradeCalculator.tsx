@@ -110,15 +110,15 @@ export function GradeCalculator() {
       <PageSky>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="sky-title text-[2rem] leading-[1.1] text-white sm:text-[2.75rem]">Grade calculator</h1>
-          <p className="sky-title mt-2 max-w-[56ch] text-body-sm text-white">
+          <h1 className="text-[2rem] leading-[1.1] sm:text-[2.75rem]">Grade calculator</h1>
+          <p className="mt-2 max-w-[56ch] text-body-sm">
             Compute your UP <Term tip={GLOSSARY.GWA}>GWA</Term> for one semester or across several terms.{' '}
             <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, <Term tip={GLOSSARY.DRP}>DRP</Term>, and
             qualitative grades are left out automatically.
           </p>
         </div>
         {hasAnyData && (
-          <Button variant="outline" size="sm" className="border-white/70 bg-white/90 hover:bg-white" onClick={() => setConfirmClear(true)}>
+          <Button variant="outline" size="sm" onClick={() => setConfirmClear(true)}>
             <ArrowCounterClockwise aria-hidden className="size-4" />
             Clear grades
           </Button>

@@ -537,18 +537,6 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
 }
 
 /* Sky behind SkyCanvas: the same blues as the shader, shown if WebGL is unavailable */
-/* Hero and closing band: a deep, even blue so large white type keeps its contrast to the bottom */
-.hero-sky {
-  background: linear-gradient(to bottom, #164fa6, #2a69bf);
-}
-.sky {
-  background: linear-gradient(to bottom, #1a5cbd, #6fa6dc 55%, #a8d2f0);
-}
-/* White type on the sky: a soft blue shadow keeps it readable over passing cloud */
-.sky-title {
-  text-shadow: 0 1px 2px rgb(12 52 110 / 0.45), 0 0 24px rgb(12 52 110 / 0.35);
-}
-
 /* Paper grain over the whole page, like a printed prospectus. Fixed and click-through, so it is
    painted once and never repainted on scroll. */
 body::after {

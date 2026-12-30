@@ -46,22 +46,22 @@ export function Landing() {
   return (
     <main id="main" tabIndex={-1}>
       {/* Hero: the subject is the picture. The three honor ceilings, set as large as a textbook cover's title */}
-      <section className="hero-sky relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden text-white">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20">
-          <h1 className="max-w-[21ch] text-[2.5rem] leading-[1.06] sm:text-[3.5rem] lg:text-[4.25rem]">
+      <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-14 text-center sm:px-6 sm:pt-20">
+          <h1 className="mx-auto max-w-[21ch] text-[2.5rem] leading-[1.06] sm:text-[3.5rem] lg:text-[4.25rem]">
             Find out the grades you need for Latin honors.
           </h1>
-          <p className="mt-5 max-w-[40ch] text-lead text-white/85">
+          <p className="mx-auto mt-5 max-w-[40ch] text-lead text-muted-foreground">
             Compute your UP GWA, then see the semester average each honor needs.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button variant="accent" size="lg" className="cta-pulse group" asChild>
               <a href={href('/calculator')}>
                 Check my standing
                 <ArrowRight aria-hidden className="cta-arrow size-4" />
               </a>
             </Button>
-            <Button variant="outline" size="lg" className="border-white/70 bg-white/90 hover:bg-white" asChild>
+            <Button variant="outline" size="lg" asChild>
               <a href={href('/gwa')}>Calculate my GWA</a>
             </Button>
           </div>
@@ -199,10 +199,10 @@ export function Landing() {
         </div>
       </section>
 
-      {/* Closing band: the hero's blue returns once */}
-      <section aria-labelledby="cta" className="hero-sky relative isolate overflow-hidden">
+      {/* Closing band: a pale sage panel, the page's one tint */}
+      <section aria-labelledby="cta" className="bg-surface-alt">
         <Reveal className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 md:py-28">
-          <h2 id="cta" className="mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] text-white sm:text-[3.25rem]">
+          <h2 id="cta" className="mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">
             See what your next semester needs.
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -212,7 +212,7 @@ export function Landing() {
                 <ArrowRight aria-hidden className="cta-arrow size-4" />
               </a>
             </Button>
-            <Button variant="outline" size="lg" className="border-white/70 bg-white/90 hover:bg-white" asChild>
+            <Button variant="outline" size="lg" asChild>
               <a href={href('/gwa')}>Calculate my GWA</a>
             </Button>
           </div>
@@ -508,6 +508,8 @@ function TargetStage() {
   )
 }
 
+const CEILING_INK: Record<string, string> = { summa: 'text-gold-ink', magna: 'text-green-ink', cum: 'text-maroon-ink' }
+
 /** The three final-GWA ceilings from rules.json, rolling up from 0.00 once on load. */
 function HeroCeilings() {
   const [shown, setShown] = useState(false)
@@ -517,15 +519,15 @@ function HeroCeilings() {
   }, [])
   return (
     <div className="mx-auto mt-auto w-full max-w-6xl px-4 pt-16 pb-10 sm:px-6 sm:pb-14">
-      <dl className="roll-slow grid grid-cols-3 border-t border-white/40">
+      <dl className="roll-slow grid grid-cols-3 border-t border-border-strong text-center">
         {rules.latinHonors.map((t, i) => (
-          <div key={t.id} className="border-white/40 pt-3 not-first:border-l not-first:pl-3 sm:pt-4 sm:not-first:pl-5">
-            <dt className="text-caption text-white/85 sm:text-body-sm">
+          <div key={t.id} className="border-border-strong pt-3 not-first:border-l sm:pt-4">
+            <dt className="text-caption text-muted-foreground sm:text-body-sm">
               <span className="sm:hidden">{t.short}</span>
               <span className="max-sm:hidden">{t.name}</span>
             </dt>
             <dd
-              className="mt-1 text-[clamp(2.5rem,11.5vw,11rem)] leading-none font-semibold tracking-[-0.05em] tabular"
+              className={cn('mt-1 text-[clamp(2.5rem,11.5vw,11rem)] leading-none font-semibold tracking-[-0.05em] tabular', CEILING_INK[t.id])}
               style={{ '--roll-delay': `${i * 140}ms` } as CSSProperties}
             >
               <RollingNumber value={shown ? t.maxGwa.toFixed(2) : '0.00'} />
@@ -533,7 +535,7 @@ function HeroCeilings() {
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-caption text-white/85">Final GWA ceilings. In UP, a lower GWA is better.</p>
+      <p className="mt-4 text-center text-caption text-muted-foreground">Final GWA ceilings. In UP, a lower GWA is better.</p>
     </div>
   )
 }
