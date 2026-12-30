@@ -180,37 +180,13 @@ export function Landing() {
 
       <Faq />
 
-      {/* The developer's note, set like a letter: the dot-art sunflower over it */}
-      <section aria-labelledby="note-title" className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="border-t border-border py-16 text-center md:py-24">
-          <Ambient className="note-art mx-auto w-fit">
+      {/* Closing band: the dot-art sunflower on a pale sage panel, the page's one tint */}
+      <section aria-labelledby="cta" className="bg-surface-alt">
+        <Reveal className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 md:py-24">
+          <Ambient className="closing-art mx-auto w-fit">
             <HeroSunflower />
           </Ambient>
-          <Reveal>
-            <h2 id="note-title" className="mt-8 text-[2rem] leading-[1.1] sm:text-[2.25rem]">
-              A note from the developer
-            </h2>
-            <div className="mx-auto mt-5 max-w-[58ch] space-y-4 text-lead text-muted-foreground">
-              <p>
-                BELaude only does the math. It can’t tell you how much you’ve learned, or how hard a semester was to get
-                through.
-              </p>
-              <p>
-                So check your numbers, then go eat, sleep and see your friends. If you miss the cutoff, you still keep
-                everything you learned.
-              </p>
-              <p className="text-foreground">
-                And if you make it, congratulations. The people paid for your education, so use it for them too.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Closing band: a pale sage panel, the page's one tint */}
-      <section aria-labelledby="cta" className="bg-surface-alt">
-        <Reveal className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 md:py-28">
-          <h2 id="cta" className="mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">
+          <h2 id="cta" className="mx-auto mt-10 max-w-[18ch] text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">
             See what your next semester needs.
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

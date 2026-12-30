@@ -6,7 +6,7 @@
 > - **Palette:** near-white page `#fcfcfa`, green-black ink `#1f2a24`, UP green for primary actions, maroon and gold for honors. Gold is never text on light.
 > - **Logo:** the sunflower as an old seed-packet print: no two petals alike, veins along each petal, light from the upper left, colour slightly off its lines, patchy worn ink and a faint tea stain. Drawn by `scripts/sunflower_logo.mjs`, which writes both `public/favicon.svg` and `src/components/logo-mark.ts`; edit the script, never the outputs. No laurels.
 > - **Intro:** the sunflower rolls in from the left and the BELaude name fades in as it stops, about 2.4s, once per session.
-> - **Landing:** centred cover (headline, 2 CTAs, the honor ceilings), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, the developer note set like a letter, a closing sage band. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
+> - **Landing:** centred cover (headline, 2 CTAs, the honor ceilings), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, a closing sage band with the Braille sunflower. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
 > - **Not used:** drawn objects or mascots, icon tiles, campus photos, the sablay line, laurels, and anything resembling the UP Seal, UP logo or Oblation (registered marks, OVPAA Memo 2025-99). The site says it is not affiliated with UP.
 > - Older sections below that describe laurels, the Oblation figure, `SablayLine`, Departure Mono or the cloud sky are superseded by this block and kept only as history.
 > - **Still open:** photo cut-out objects collaged around the title, like the reference covers.
@@ -284,7 +284,7 @@ shadcn is used as the base but **overridden** so it doesn't look like the defaul
 3. **Two tools band (`SablayLine`):** Contrasts the Latin honors roadmap (`#/calculator`) and the standalone Grade calculator (`#/gwa`), grounded with real UP Cebu Oblation photography.
 4. **UP standards & thresholds (`#rules`):** 4-decimal Latin honors cutoffs table plus cards covering T2 transferees (75% residency), shiftees/T1 (CWA), failed/retaken subjects, and Art. 414 underload exemptions.
 5. **FAQ (`#faq`):** Native `<details>` accordion covering GWA exclusions (PE/HK/PATHFit/NSTP/199 courses), failed & retaken subjects, 4.00 removal, transferees/shiftees, irregular/underload rules, semestral standing, and privacy.
-6. **A note from the developer** with Braille sunflower, followed by the closing CTA and **Footer** (Braille UP Cebu campus scene, links to both tools, unofficial disclaimer, `Reduce motion` switch).
+6. **Closing CTA** with the Braille sunflower, then the **Footer** (Braille UP Cebu campus scene, links to both tools, the not-affiliated note, `Reduce motion` switch).
 
 ### 5.1b Standalone Grade Calculator (`#/gwa`)
 Immediate zero-wizard UP GWA calculator with multi-semester support, regular/midyear toggle, automatic PE/HK/PATHFit/NSTP/DRP exclusions, INC & 4.00 removal pickers, sticky 4-decimal GWA + standing summary, copy-to-clipboard with icon cross-fade, and separate localStorage (`belaude:quick-gwa:v1`).
@@ -423,7 +423,7 @@ Rules: ASCII animations live in `aria-hidden` elements; anything meaningful keep
 ---
 
 ## 8. Imagery
-Mostly none. Allowed: a few hairline line illustrations or a faint UP-flavored pattern at very low opacity, and the share card. No stock photos of graduating students. **Logo caution:** do not use the official UP seal or logo in BELaude's branding in a way that suggests an official UP product. Use the colors, not the seal, and keep the "unofficial tool" line in the footer.
+Mostly none. Allowed: a few hairline line illustrations or a faint UP-flavored pattern at very low opacity, and the share card. No stock photos of graduating students. **Logo caution:** do not use the official UP seal or logo in BELaude's branding in a way that suggests an official UP product. Use the colors, not the seal, and keep the not-affiliated line in the footer.
 
 ---
 
