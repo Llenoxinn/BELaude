@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { ArrowRight, Calculator as CalcIcon, Compass } from '@phosphor-icons/react'
-import oblePhoto from '@/assets/images/up cebu with oble.jpg'
 import { HeroSunflower } from '@/components/ascii'
+import { ArchScene } from '@/components/ArchScene'
+import { LogoMark } from '@/components/LogoMark'
 import { SablayLine } from '@/components/SablayLine'
 import { Term, GLOSSARY } from '@/components/Term'
 import { Wordmark } from '@/components/Wordmark'
@@ -48,16 +49,17 @@ export function Landing() {
 
   return (
     <main id="main" tabIndex={-1}>
-      {/* Hero: two clear paths on the left, live interactive UP target stage on the right */}
-      <section className="hero-glow relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 lg:pb-24">
-        <div>
-          <h1 className="max-w-[15ch] text-[2.375rem] leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem] lg:text-[4rem]">
-            Know your GWA. Plan your laude.
+      {/* Hero: a classical arch, the sun rising behind the headline, and the live target stage set on its sill */}
+      <section className="relative mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:pb-24">
+        <div className="hero-arch mx-auto max-w-3xl rounded-t-full border border-b-0 border-border-strong px-6 pt-24 pb-16 text-center sm:pt-32 sm:pb-24">
+          <LogoMark className="mx-auto size-14 sm:size-16" />
+          <h1 className="mx-auto mt-6 max-w-[16ch] pb-1 text-[2.75rem] leading-[1.05] sm:text-[4rem] lg:text-[4.75rem]">
+            Know your GWA. Plan your <em>laude</em>.
           </h1>
-          <p className="mt-5 max-w-[46ch] text-lead text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-[44ch] text-lead text-muted-foreground">
             Compute your UP semester GWA right away, or map the exact grades you need each semester for Latin honors.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button variant="accent" size="lg" className="cta-pulse group" asChild>
               <a href={href('/calculator')}>
                 Check my standing
@@ -70,12 +72,12 @@ export function Landing() {
           </div>
         </div>
 
-        <Reveal index={1}>
+        <Reveal index={1} className="relative mx-auto max-w-2xl">
           <HeroTargetStage />
         </Reveal>
       </section>
 
-      {/* Two tools, grounded with real UP Cebu campus photography */}
+      {/* Two tools, beside the arch illustration */}
       <section aria-labelledby="tools-title" className="border-y border-border bg-surface-alt">
         <SablayLine />
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
@@ -134,13 +136,8 @@ export function Landing() {
             </div>
 
             <Reveal index={2}>
-              <figure className="overflow-hidden rounded-xl bg-background p-2">
-                <img
-                  src={oblePhoto}
-                  alt="The Oblation statue in front of the University of the Philippines Cebu campus"
-                  loading="lazy"
-                  className="aspect-[4/3] w-full rounded-[8px] object-cover outline -outline-offset-1 outline-black/10"
-                />
+              <figure className="mx-auto max-w-sm">
+                <ArchScene />
                 <figcaption className="px-2 pt-3 pb-1 text-caption text-muted-foreground">
                   Built for UP Cebu study plans first, open to every UP constituent unit. Unofficial student project.
                 </figcaption>
@@ -228,7 +225,7 @@ export function Landing() {
         <Reveal className="grid gap-8 border-t border-border py-16 md:grid-cols-[1fr_auto] md:items-end md:gap-16 md:py-24">
           <div>
             <Wordmark size="sm" animate={false} />
-            <h2 id="cta" className="mt-8 max-w-[18ch] text-[2.25rem] leading-[1.08] tracking-[-0.035em] sm:text-[3.25rem]">
+            <h2 id="cta" className="mt-8 max-w-[18ch] text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">
               See what your next semester needs.
             </h2>
           </div>
@@ -392,7 +389,7 @@ function HeroTargetStage() {
   const tier = tierForGwa(target)
 
   return (
-    <div className="rounded-xl border border-border bg-surface-alt p-6 sm:p-8">
+    <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgb(0_87_63/0.05),0_18px_40px_-24px_rgb(0_87_63/0.28)] sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className="meta-label">
           Try a target semester GWA

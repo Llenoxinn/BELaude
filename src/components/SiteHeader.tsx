@@ -26,9 +26,9 @@ export function SiteHeader({ route }: { route: Route }) {
             aria-current={route === '/' ? 'page' : undefined}
             className="group mr-auto inline-flex min-h-11 items-center gap-2.5 rounded-sm"
           >
-            {/* Eight petals: a 45° turn on hover lands back on the same shape */}
-            <LogoMark className="size-8 transition-transform duration-500 ease-[var(--ease-out)] group-hover:rotate-45 [html[data-motion=reduce]_&]:transition-none" />
-            <span className="font-pixel text-[1.375rem] leading-none">BELaude</span>
+            {/* The laurel lifts slightly on hover */}
+            <LogoMark className="size-8 transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-0.5 [html[data-motion=reduce]_&]:transition-none" />
+            <span className="font-serif text-[1.625rem] leading-none font-semibold tracking-[-0.01em]">BELaude</span>
           </a>
 
           <nav aria-label="Main" className="flex items-center gap-1.5 sm:gap-5">

@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] hover:bg-primary-hover',
-        accent: 'bg-up-maroon text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(139_19_53/0.2)] hover:bg-accent-hover',
+        accent: 'bg-up-green text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_87_63/0.24)] hover:bg-primary-hover',
         outline: 'border border-border-strong bg-background text-foreground hover:border-up-maroon hover:text-up-maroon',
         mono: 'border border-foreground bg-background text-foreground hover:border-up-maroon hover:text-up-maroon',
         ghost: 'text-foreground hover:bg-surface-alt',

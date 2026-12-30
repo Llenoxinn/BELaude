@@ -1,36 +1,16 @@
 import { cn } from '@/lib/utils'
 
-// Same drawing as public/favicon.svg: a broad petal from the centre outward, pointing up.
-const PETAL = 'M16 16C11.6 12.4 12.4 5.2 16 2.4C19.6 5.2 20.4 12.4 16 16Z'
-const BACK = Array.from({ length: 8 }, (_, i) => 22.5 + i * 45)
-const FRONT = Array.from({ length: 8 }, (_, i) => i * 45)
-// Seeds on the golden angle, the spiral real sunflower heads grow in
-const GOLDEN = Math.PI * (3 - Math.sqrt(5))
-const SEEDS = Array.from({ length: 25 }, (_, k) => {
-  const i = k + 1
-  return [16 + Math.sqrt(i) * Math.cos(i * GOLDEN), 16 + Math.sqrt(i) * Math.sin(i * GOLDEN)]
-})
-
-/** The app icon: two rings of gold petals around a maroon seed disk. */
+// Same drawing as public/favicon.svg (generated together): two laurel branches, the Latin honors,
+// cradling a sun rising over a maroon horizon.
+/** The app icon: laurel and rising sun. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={cn('shrink-0', className)}>
-      <g fill="#d48c06">
-        {BACK.map((a) => (
-          <path key={a} d={PETAL} transform={`rotate(${a} 16 16)`} />
-        ))}
-      </g>
-      <g fill="var(--up-gold)">
-        {FRONT.map((a) => (
-          <path key={a} d={PETAL} transform={`rotate(${a} 16 16)`} />
-        ))}
-      </g>
-      <circle cx={16} cy={16} r={7} fill="#6f0f2a" />
-      <g fill="var(--up-gold)" fillOpacity={0.8}>
-        {SEEDS.map(([cx, cy], i) => (
-          <circle key={i} cx={cx} cy={cy} r={0.6} />
-        ))}
-      </g>
+      <g fill="none" stroke="#f5b21a" strokeWidth="1.5" strokeLinecap="round"><path d="M16 12.2L16 9.6"/><path d="M20.45 13.48L21.83 11.27"/><path d="M11.55 13.48L10.17 11.27"/></g>
+      <path d="M9.6 20.6A6.4 6.4 0 0 1 22.4 20.6Z" fill="#f5b21a"/>
+      <path d="M10.4 22.2H21.6" stroke="#8b1335" strokeWidth="1" strokeLinecap="round"/>
+      <g><path d="M13.4,28Q3.2,25 7.4,9.4" fill="none" stroke="#00573f" strokeWidth="1" strokeLinecap="round"/><g fill="#00573f"><path d="M0 0C1.23 -1.23 1.23 -3.07 0 -4.09C-1.23 -3.07 -1.23 -1.23 0 0Z" transform="translate(11.5 27.27) rotate(-106.07)"/><path d="M0 0C1.19 -1.19 1.19 -2.97 0 -3.96C-1.19 -2.97 -1.19 -1.19 0 0Z" transform="translate(9.61 26.07) rotate(-8.62)"/><path d="M0 0C1.15 -1.15 1.15 -2.89 0 -3.85C-1.15 -2.89 -1.15 -1.15 0 0Z" transform="translate(8.35 24.79) rotate(-80.49)"/><path d="M0 0C1.11 -1.11 1.11 -2.78 0 -3.71C-1.11 -2.78 -1.11 -1.11 0 0Z" transform="translate(7.14 22.75) rotate(18.78)"/><path d="M0 0C1.08 -1.08 1.08 -2.7 0 -3.61C-1.08 -2.7 -1.08 -1.08 0 0Z" transform="translate(6.58 21.09) rotate(-55.89)"/><path d="M0 0C1.04 -1.04 1.04 -2.6 0 -3.46C-1.04 -2.6 -1.04 -1.04 0 0Z" transform="translate(6.2 18.32) rotate(39.24)"/><path d="M0 0C1.01 -1.01 1.01 -2.52 0 -3.36C-1.01 -2.52 -1.01 -1.01 0 0Z" transform="translate(6.21 16.16) rotate(-38.61)"/><path d="M0 0C0.97 -0.97 0.97 -2.42 0 -3.23C-0.97 -2.42 -0.97 -0.97 0 0Z" transform="translate(6.6 12.96) rotate(51.95)"/><path d="M0 0C1.08 -1.08 1.08 -2.7 0 -3.6C-1.08 -2.7 -1.08 -1.08 0 0Z" transform="translate(7.4 9.4) rotate(15.07)"/></g></g>
+      <g transform="matrix(-1 0 0 1 32 0)"><path d="M13.4,28Q3.2,25 7.4,9.4" fill="none" stroke="#00573f" strokeWidth="1" strokeLinecap="round"/><g fill="#00573f"><path d="M0 0C1.23 -1.23 1.23 -3.07 0 -4.09C-1.23 -3.07 -1.23 -1.23 0 0Z" transform="translate(11.5 27.27) rotate(-106.07)"/><path d="M0 0C1.19 -1.19 1.19 -2.97 0 -3.96C-1.19 -2.97 -1.19 -1.19 0 0Z" transform="translate(9.61 26.07) rotate(-8.62)"/><path d="M0 0C1.15 -1.15 1.15 -2.89 0 -3.85C-1.15 -2.89 -1.15 -1.15 0 0Z" transform="translate(8.35 24.79) rotate(-80.49)"/><path d="M0 0C1.11 -1.11 1.11 -2.78 0 -3.71C-1.11 -2.78 -1.11 -1.11 0 0Z" transform="translate(7.14 22.75) rotate(18.78)"/><path d="M0 0C1.08 -1.08 1.08 -2.7 0 -3.61C-1.08 -2.7 -1.08 -1.08 0 0Z" transform="translate(6.58 21.09) rotate(-55.89)"/><path d="M0 0C1.04 -1.04 1.04 -2.6 0 -3.46C-1.04 -2.6 -1.04 -1.04 0 0Z" transform="translate(6.2 18.32) rotate(39.24)"/><path d="M0 0C1.01 -1.01 1.01 -2.52 0 -3.36C-1.01 -2.52 -1.01 -1.01 0 0Z" transform="translate(6.21 16.16) rotate(-38.61)"/><path d="M0 0C0.97 -0.97 0.97 -2.42 0 -3.23C-0.97 -2.42 -0.97 -0.97 0 0Z" transform="translate(6.6 12.96) rotate(51.95)"/><path d="M0 0C1.08 -1.08 1.08 -2.7 0 -3.6C-1.08 -2.7 -1.08 -1.08 0 0Z" transform="translate(7.4 9.4) rotate(15.07)"/></g></g>
     </svg>
   )
 }

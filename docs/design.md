@@ -1,5 +1,12 @@
 # BELaude: Design Plan
 
+> **Current direction (2026-12-30): Utopian Scholastic.** This overrides the colour, type and logo notes below where they disagree.
+> - **Palette (Dawn campus):** ivory page `#fbfbf7`, pale sage surfaces `#f1f5f0`, UP green `#00573f` for primary actions, UP gold as sunlight (never text on light), UP maroon for honors and the horizon line. A dawn gradient sits at the top of every page and a light paper grain covers the page (fixed, click-through).
+> - **Type:** Geist for all UI text; Cormorant Garamond 600 for the wordmark and h1/h2 only (`font-size-adjust: 0.46` keeps the size classes working). The pixel font is retired.
+> - **Logo:** a laurel wreath cradling a rising sun on a maroon horizon (`src/components/LogoMark.tsx`, `public/favicon.svg`).
+> - **Landing:** a centered classical-arch hero with the sun rising behind the headline, the live target stage set on its sill, and a pure-SVG arch illustration (`ArchScene`) instead of photos.
+> - **Motion:** the first-load intro uses opacity and transform only, so it stays smooth while the page loads.
+
 Direction: **white-dominant, minimalist, editorial.** The UP brandbook palette appears as small, deliberate accents on a clean white page. It follows the "premium utilitarian minimalism" approach (document-like pages, thin borders, generous whitespace, almost no shadows). It is deliberately **not** a flashy, animation-heavy, trendy-landing-page style.
 
 Principle: the page should feel like a calm, well-typeset UP document that happens to do math. Numbers and targets are the heroes; decoration is not.
