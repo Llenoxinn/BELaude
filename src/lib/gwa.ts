@@ -103,6 +103,11 @@ export function semesterTotals(sem: SemesterInput, r: Rules = defaultRules): Sem
   return out
 }
 
+/** Units the student carried: graded ones plus INC and thesis S units, taken but not in the GWA yet. */
+export function carriedUnits(t: SemesterTotals): number {
+  return t.units + t.pendingIncUnits + t.thesisS.reduce((a, s) => a + s.units, 0)
+}
+
 export interface Cumulative extends Totals {
   gwa: number | null
   /** Total failed (5.00) units counted in GWA across completed semesters. */
@@ -415,7 +420,7 @@ export function scenarios(input: ScenarioInput, r: Rules = defaultRules): Scenar
   if (cliff) {
     list.push(make('cliff', `Just enough for ${cliff.tier.short}`, `You average exactly ${floorTarget(cliff.required).toFixed(2)}`, cliff.required))
   }
-  list.push(make('worst', 'Worst case', `Every remaining grade is ${worstGrade.toFixed(2)}`, worstGrade))
+  list.push(make('worst', 'Worst passing case', `Every remaining grade is ${worstGrade.toFixed(2)}`, worstGrade))
   return list
 }
 

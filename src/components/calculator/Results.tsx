@@ -200,7 +200,7 @@ function SectionHead({ id, title }: { id: string; title: string }) {
 
 function scaleMarkers(res: Results): ScaleMarker[] {
   const markers: ScaleMarker[] = []
-  if (res.cumulativeGwa !== null) markers.push({ value: res.cumulativeGwa, label: res.R > 0 ? 'Your GWA now' : 'Your final GWA', tone: 'black' })
+  if (res.cumulativeGwa !== null) markers.push({ value: res.cumulativeGwa, label: res.R > 0 || res.upcoming.length > 0 ? 'Your GWA now' : 'Your final GWA', tone: 'black' })
   const likely = res.scenarios.find((s) => s.id === 'likely')
   if (likely?.final != null && res.done.length > 0) markers.push({ value: likely.final, label: 'At your recent pace', tone: 'gray' })
   return markers
@@ -234,7 +234,7 @@ function Notices({ res, studentType }: { res: Results; studentType: string }) {
   }
   if (res.underload.done.length) {
     items.push(
-      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than the normal load counted in your GWA. Unless excused with an approved underload permit, an underload can disqualify you from Latin honors even with the right GWA.`,
+      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than the normal load counted in your GWA. Unless excused with an approved underload permit, an underload can disqualify you from Latin honors even with the right GWA.${studentType === 'shiftee' ? ' If you left out courses that were not credited to your new program, check your full load that semester instead.' : ''}`,
     )
   }
   if (res.underload.upcoming.length) {
@@ -379,7 +379,7 @@ function BestOutcome({ res }: { res: Results }) {
 function FinalOutcome({ res, onEdit }: { res: Results; onEdit: () => void }) {
   return (
     <div className="rounded-xl border border-border p-6 sm:p-8">
-      <p className="meta-label">Your final GWA</p>
+      <p className="meta-label">{res.upcoming.length > 0 ? 'Your GWA so far' : 'Your final GWA'}</p>
       <p className="mt-2 font-display text-[3.25rem] leading-none text-up-maroon tabular sm:text-[4.5rem]">
         {res.cumulativeGwa !== null ? fmt.gwa(res.cumulativeGwa) : 'n/a'}
       </p>

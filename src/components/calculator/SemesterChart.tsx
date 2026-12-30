@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Equation, Fraction, Var } from './MathFormula'
 import { fmt } from '@/lib/copy'
 import type { Results } from '@/lib/results'
 import { rules } from '@/lib/rules'
@@ -92,12 +93,39 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   const values = cols.flatMap((c) => [c.value, c.overall]).filter(plottable)
   if (cols.length === 0 || values.length === 0) return null
 
+  // Option B: projection cone (best possible all 1.00s path vs recent-pace path)
+  const likelyAvg = res.scenarios.find((s) => s.id === 'likely')?.average ?? null
+  const lastPast = pastCount - 1
+  const fanPts: { i: number; best: number; pace: number }[] = []
+  if (lastPast >= 0 && plottable(cols[lastPast].overall) && ahead.length > 0 && res.R > 0) {
+    let pBest = res.P
+    let pPace = res.P
+    let uRun = res.U
+    const paceAvg = likelyAvg !== null && plottable(likelyAvg) ? likelyAvg : null
+    fanPts.push({ i: lastPast, best: cols[lastPast].overall!, pace: cols[lastPast].overall! })
+    ahead.forEach((_, idx) => {
+      const u = res.upcoming[idx]?.units ?? 0
+      if (u <= 0) return
+      pBest += 1 * u
+      pPace += (paceAvg ?? 1) * u
+      uRun += u
+      fanPts.push({ i: pastCount + idx, best: pBest / uRun, pace: pPace / uRun })
+    })
+  }
+  const hasFan = fanPts.length > 1 && likelyAvg !== null && plottable(likelyAvg)
+  const fanLast = hasFan ? fanPts[fanPts.length - 1] : null
+
   // Reference lines: the honors cutoffs near the data, the goal's always included
   const goal = focus?.tier
   const cutoffs = rules.latinHonors.filter(
     (t) => t.id === goal?.id || (t.maxGwa >= Math.min(...values) - 0.15 && t.maxGwa <= Math.max(...values) + 0.15),
   )
-  const { lo, hi, step } = fitDomain([...values, ...cutoffs.map((t) => t.maxGwa)])
+  const domainValues = [
+    ...values,
+    ...cutoffs.map((t) => t.maxGwa),
+    ...(fanLast ? [fanLast.best, Math.min(fanLast.pace, Math.max(...values) + 0.45)] : []),
+  ]
+  const { lo, hi, step } = fitDomain(domainValues)
   const innerW = width - pad.left - pad.right
   const innerH = HEIGHT - pad.top - pad.bottom
   const colW = innerW / cols.length
@@ -113,10 +141,15 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
       .map((c, k) => (plottable(c.overall) ? `${cx(from + k)},${y(c.overall)}` : null))
       .filter(Boolean)
       .join(' ')
-  const lastPast = pastCount - 1
-  const projected = ahead.some((c) => c.overall !== null)
+  const fanPolygon = hasFan
+    ? [...fanPts.map((pt) => `${cx(pt.i)},${y(pt.best)}`), ...[...fanPts].reverse().map((pt) => `${cx(pt.i)},${y(pt.pace)}`)].join(' ')
+    : '';
+  const fanBestLine = hasFan ? fanPts.map((pt) => `${cx(pt.i)},${y(pt.best)}`).join(' ') : '';
+  const fanPaceLine = hasFan ? fanPts.map((pt) => `${cx(pt.i)},${y(pt.pace)}`).join(' ') : '';
+  const projected = ahead.some((c) => c.overall !== null);
   const lastIdx = cols.reduce((a, c, i) => (plottable(c.overall) ? i : a), -1)
   const endValue = lastIdx >= 0 ? cols[lastIdx].overall : null
+  const paceDelta = fanLast && goal ? fanLast.pace - goal.maxGwa : null
   const small = colW < 44
   const d = { '--seq': seq } as CSSProperties
   const requiredAvg = focus?.plan.required
@@ -172,6 +205,12 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
           <li className="inline-flex items-center gap-2">
             <svg aria-hidden width="26" height="10"><line x1="0" x2="26" y1="5" y2="5" stroke="var(--up-maroon)" strokeWidth="2" strokeDasharray="5 4" /></svg>
             Overall GWA, projected
+          </li>
+        )}
+        {hasFan && (
+          <li className="inline-flex items-center gap-2">
+            <svg aria-hidden width="18" height="12"><rect x="1" y="1" width="16" height="10" rx="2" fill="var(--zone-magna)" stroke="var(--up-green)" strokeOpacity="0.45" /></svg>
+            Projection envelope (all 1.00s to recent pace)
           </li>
         )}
       </ul>
@@ -253,6 +292,25 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
             <text x={pad.left + colW * pastCount + 6} y={pad.top + 12} className="fill-[var(--text-muted)] text-label">
               Now
             </text>
+          </g>
+        )}
+
+        {/* Option B: shaded projection cone (best all-1.00s path to recent pace) */}
+        {hasFan && (
+          <g className="seq-fade" style={d} aria-hidden>
+            <polygon points={fanPolygon} fill="var(--up-green)" opacity={0.09} />
+            <polyline points={fanBestLine} fill="none" stroke="var(--up-green)" strokeWidth={1.25} strokeOpacity={0.75} />
+            <polyline points={fanPaceLine} fill="none" stroke="var(--text-muted)" strokeWidth={1.1} strokeDasharray="3 3" strokeOpacity={0.85} />
+            {fanLast && !narrow && (
+              <>
+                <text x={width - pad.right + 6} y={y(fanLast.best) + 4} className="fill-green-ink text-label tabular">
+                  Best {fmt.gwa(fanLast.best)}
+                </text>
+                <text x={width - pad.right + 6} y={y(fanLast.pace) + 12} className="fill-[var(--text-muted)] text-label tabular">
+                  Pace {fmt.gwa(fanLast.pace)}
+                </text>
+              </>
+            )}
           </g>
         )}
 
@@ -355,11 +413,29 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
       {hover !== null && <Tooltip col={cols[hover]} left={cx(hover)} width={width} />}
 
       {/* Equation & Source note (academic paper convention) */}
-      <p className="mt-2 border-t border-border pt-3 text-caption text-muted-foreground tabular">
-        <span className="font-semibold text-foreground">Eq. 1</span> GWA_final = (P + G_req × R) / T
-        {' · '}P = {res.P.toFixed(2)}, R = {fmt.units(res.R)}, T = {fmt.units(res.T)}
-        {' · '}Source: Computed locally from entered coursework (unofficial).
-      </p>
+      <Equation
+        label="Eq. 1"
+        note={
+          <>
+            <Var name="P" /> = {res.P.toFixed(2)}, <Var name="R" /> = {fmt.units(res.R)}, <Var name="T" /> = {fmt.units(res.T)}
+            {paceDelta !== null && goal
+              ? ` · Recent pace vs ${goal.short}: ${paceDelta <= 0 ? '−' : '+'}${Math.abs(paceDelta).toFixed(4)} (${paceDelta <= 0 ? 'inside cutoff' : 'above cutoff'})`
+              : ''}
+            {' · '}Computed locally from entered coursework (unofficial).
+          </>
+        }
+      >
+        <Var name="GWA" sub="final" />
+        <span>=</span>
+        <Fraction
+          num={
+            <>
+              <Var name="P" /> + <Var name="G" sub="req" /> × <Var name="R" />
+            </>
+          }
+          den={<Var name="T" />}
+        />
+      </Equation>
 
       {/* Plain-English takeaway box */}
       <div className="mt-3 rounded-lg border border-border border-l-2 border-l-up-maroon bg-surface-alt/70 px-4 py-3 text-body-sm">

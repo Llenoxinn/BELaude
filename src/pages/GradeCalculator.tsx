@@ -16,11 +16,15 @@ import {
   initialQuickTerms,
   loadQuickTerms,
   makeQuickTerm,
+  parseQuickTerms,
+  quickCourseInput,
+  quickCourseTreatment,
+  quickTermErrors,
   type QuickCourse,
   type QuickTerm,
 } from '@/lib/quickGwa'
 import { href } from '@/lib/router'
-import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGrade, rules } from '@/lib/rules'
+import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, isFailingGrade, rules } from '@/lib/rules'
 import { parseNumber } from '@/lib/state'
 import { cn } from '@/lib/utils'
 
@@ -40,30 +44,37 @@ export function GradeCalculator() {
   const [confirmClear, setConfirmClear] = useState(false)
 
   useEffect(() => {
-    const t = window.setTimeout(() => {
-      try {
-        localStorage.setItem(QUICK_GWA_STORAGE_KEY, JSON.stringify(terms))
-      } catch {
-        // storage unavailable; works in memory for this visit
-      }
-    }, 300)
-    return () => window.clearTimeout(t)
+    // Saved on every change, with no delay, so a refresh right after typing loses nothing.
+    try {
+      localStorage.setItem(QUICK_GWA_STORAGE_KEY, JSON.stringify(terms))
+    } catch {
+      // storage unavailable; works in memory for this visit
+    }
   }, [terms])
+
+  // Another tab saved newer grades: show those, so this tab can't write its old copy over them.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === QUICK_GWA_STORAGE_KEY && e.newValue) setTerms(parseQuickTerms(e.newValue))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   const termResults = useMemo(
     () =>
       terms.map((term) => {
+        const errors = quickTermErrors(term)
         const totals =
           term.mode === 'gwa'
-            ? semesterTotals({ mode: 'gwa', gwa: parseNumber(term.gwa), units: parseNumber(term.units) })
+            ? semesterTotals({
+                mode: 'gwa',
+                gwa: errors.gwa ? null : parseNumber(term.gwa),
+                units: errors.units ? null : parseNumber(term.units),
+              })
             : semesterTotals({
                 mode: 'courses',
-                courses: term.courses.map((c) => ({
-                  code: c.code,
-                  units: parseNumber(c.units),
-                  grade: c.grade,
-                  expectedGrade: c.expectedGrade,
-                })),
+                courses: term.courses.map(quickCourseInput),
               })
         const failing =
           term.mode === 'courses' && term.courses.some((c) => isFailingGrade(c.grade, rules, c.expectedGrade))
@@ -298,6 +309,7 @@ function TermCard({
   onChange: (p: Partial<QuickTerm>) => void
   onRemove: () => void
 }) {
+  const errors = quickTermErrors(term)
   const setCourse = (id: string, p: Partial<QuickCourse>) =>
     onChange({ courses: term.courses.map((c) => (c.id === id ? { ...c, ...p } : c)) })
   const addCourse = () => onChange({ courses: [...term.courses, blankQuickCourse()] })
@@ -322,7 +334,7 @@ function TermCard({
                 aria-pressed={term.kind === kind}
                 onClick={() => onChange({ kind })}
                 className={cn(
-                  'min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150 sm:min-h-9 sm:px-2.5',
+                  'min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150 sm:min-h-9 pointer-coarse:min-h-11 sm:px-2.5',
                   term.kind === kind ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -352,12 +364,7 @@ function TermCard({
           </div>
           <ul className="space-y-3 sm:space-y-2">
             {term.courses.map((c, i) => {
-              const t = classifyCourse({
-                code: c.code,
-                units: parseNumber(c.units),
-                grade: c.grade,
-                expectedGrade: c.expectedGrade,
-              })
+              const t = quickCourseTreatment(c)
               const excluded = t.kind === 'excluded' && t.label !== 'Dropped' && !t.label.startsWith('Grade')
               const label = c.code || `Course ${i + 1}`
               return (
@@ -376,6 +383,8 @@ function TermCard({
                         inputMode="decimal"
                         autoComplete="off"
                         className="pr-8 tabular"
+                        aria-invalid={t.kind === 'invalid'}
+                        aria-describedby={t.kind === 'invalid' ? `q-err-${c.id}` : undefined}
                         value={c.units}
                         onChange={(e) => setCourse(c.id, { units: e.target.value })}
                       />
@@ -441,6 +450,9 @@ function TermCard({
                     </div>
                   )}
 
+                  {t.kind === 'invalid' && (
+                    <p id={`q-err-${c.id}`} className="mt-1 text-caption text-up-maroon">{t.message}. Not counted yet.</p>
+                  )}
                   {t.kind === 'excluded' && (
                     <p className="mt-1 text-caption text-muted-foreground">{t.label}: not counted in GWA.</p>
                   )}
@@ -471,8 +483,11 @@ function TermCard({
                 placeholder="e.g. 1.50"
                 className="tabular"
                 value={term.gwa}
+                aria-invalid={!!errors.gwa}
+                aria-describedby={errors.gwa ? `q-gwa-${term.id}-error` : undefined}
                 onChange={(e) => onChange({ gwa: e.target.value })}
               />
+              {errors.gwa && <p id={`q-gwa-${term.id}-error`} className="mt-1.5 text-caption text-up-maroon">{errors.gwa}</p>}
             </div>
             <div>
               <label htmlFor={`q-u-${term.id}`} className="mb-1.5 block text-body-sm font-medium">
@@ -484,8 +499,11 @@ function TermCard({
                 placeholder="e.g. 18"
                 className="tabular"
                 value={term.units}
+                aria-invalid={!!errors.units}
+                aria-describedby={errors.units ? `q-u-${term.id}-error` : undefined}
                 onChange={(e) => onChange({ units: e.target.value })}
               />
+              {errors.units && <p id={`q-u-${term.id}-error`} className="mt-1.5 text-caption text-up-maroon">{errors.units}</p>}
             </div>
           </div>
         </TabsContent>

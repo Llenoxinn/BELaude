@@ -283,14 +283,17 @@ Immediate zero-wizard UP GWA calculator with multi-semester support, regular/mid
 Steps: Program, Batch, Grades, Results. Each step is one card with one decision. Autosave to the device with a quiet "Saved on this device" note and Export/Import buttons. Grade-by-grade entry is a compact table: Course, Units, Grade. Courses, titles and units come prefilled from the study plan, so the student only fixes what differs and picks grades; NSTP and PE are left out of that list, and if a student types one in it appears greyed with the note "Not counted in GWA". The underload note and scholar badge wait until every listed course has a grade.
 
 ### 5.3 Results (the main screen)
-Order, top to bottom:
-1. **Status sentence** in the serif (examples in plan.md section 4b), with one small tier badge.
-2. **Big number**: "Aim for 1.42 or better each semester" in the serif at a large size, with the tier name small above it.
-3. **Roadmap table**: one row per remaining semester with units, target GWA (mono, maroon), and a grade-mix hint.
-4. **Trajectory chart**: simple line chart, past semesters in black, target line in maroon dashed, thin green band showing the honors zone. No gridline clutter.
-5. **Scenarios table**: best, optimistic, likely, pessimistic, worst-that-still-works.
-6. **Eligibility checklist** with "check with the Registrar" items.
-7. **Actions**: Save roadmap card (image), Export data.
+The roadmap widens to `lg:max-w-6xl` on laptops and omits the `GrowthSunflower` and `Laurel` Braille graphics for a cleaner quantitative layout. Order, top to bottom:
+1. **Status sentence** with one small tier badge and any underload/INC notices.
+2. **Goal picker** (`Summa`, `Magna`, `Cum laude`) with clean pastel tier tags.
+3. **Big number & Goal card**: final GWA cutoff, required semester GWA, grade-mix example, and compact units-done bar.
+4. **Academic figures (`Figure 1–3`)**:
+   - `Figure 1`: boxed trajectory chart with subtle honor bands, **Option B projection envelope** (all `1.00`s down to recent pace), `Eq. 1` live formula & pace delta, and a **What this means for you** box.
+   - `Figure 2`: honors-scale forest plot with **What this means for you** takeaway box.
+   - `Figure 3`: cumulative grade-point budget with `Eq. 2` formula strip.
+5. **Sensitivity & course mixes (`Table 1` & `Figure 4`)**: two-column booktabs-style marginal impact table (`3u / 4u / 5u` toggle, all `GRADE_STEPS` `1.00–3.00`) paired with `Steady`, `Balanced`, and `Buffer` 6-course mixes (`Eq. 3`).
+6. **Scenarios table**: best, optimistic, likely, pessimistic, cliff, worst case.
+7. **Actions (`print:hidden`)**: Save my roadmap card (PNG), **Export roadmap** popover (`.json` stats, HTML-escaped `.doc` report, print-to-PDF via `@media print`), and Edit grades.
 
 ### 5.4 Out-of-reach state
 Calm and gentle: neutral gray badge, serif sentence with warm wording, then the best realistic outcome as a normal-looking card. No red, no warning icon, no exclamation marks.

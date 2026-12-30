@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { fmt } from '@/lib/copy'
 import { exampleGradeMixes, marginalCourseImpact } from '@/lib/gwa'
+import { Equation, Fraction, Var } from './MathFormula'
 import { cn } from '@/lib/utils'
 
 const UNIT_OPTIONS = [3, 4, 5] as const
@@ -35,9 +36,9 @@ export function SensitivitySection({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Table 1: Marginal Impact */}
-        <figure className="flex flex-col rounded-xl border border-border bg-background p-5 sm:p-6">
+        <figure className="flex min-w-0 flex-col rounded-xl border border-border bg-background p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <figcaption className="min-w-0">
               <span className="block text-caption font-semibold text-foreground">Table 1.</span>
@@ -121,7 +122,7 @@ export function SensitivitySection({
 
         {/* Figure 4: Example 6-Course Mixes */}
         {mixes.length > 0 && (
-          <figure className="flex flex-col rounded-xl border border-border bg-background p-5 sm:p-6">
+          <figure className="flex min-w-0 flex-col rounded-xl border border-border bg-background p-4 sm:p-6">
             <figcaption>
               <span className="block text-caption font-semibold text-foreground">Figure 4.</span>
               <span className="block text-body-sm italic text-foreground">
@@ -185,11 +186,25 @@ export function SensitivitySection({
                   Above target (offset)
                 </span>
               </div>
-              <p className="mt-3 text-caption text-muted-foreground">
-                <span className="font-medium text-foreground">Eq. 3</span>{' '}
-                <span className="tabular">ΔGWA = ((g − {target.toFixed(2)}) × u) / {fmt.units(totalUnits)}</span> · Sensitivity assumes all other remaining courses average{' '}
-                <span className="tabular">{target.toFixed(4)}</span>. Unofficial estimate.
-              </p>
+              <Equation
+                label="Eq. 3"
+                note={
+                  <>
+                    Assumes all other remaining courses average <span className="tabular">{target.toFixed(4)}</span>. Unofficial estimate.
+                  </>
+                }
+              >
+                <Var name="ΔGWA" />
+                <span>=</span>
+                <Fraction
+                  num={
+                    <>
+                      (<Var name="g" /> − {target.toFixed(2)}) × <Var name="u" />
+                    </>
+                  }
+                  den={fmt.units(totalUnits)}
+                />
+              </Equation>
             </div>
           </figure>
         )}

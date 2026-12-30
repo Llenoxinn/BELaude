@@ -36,7 +36,7 @@ Compute your University of the Philippines GWA right away, or map the exact seme
 ## What it does
 
 - **Standalone Grade Calculator (`#/gwa`):** Enter courses for one or more semesters (or combine a known semester GWA with new courses). Automatically excludes PE, HK, PATHFit, NSTP (CWTS/ROTC/LTS), Residency, DRP, and qualitative grades; handles INC expected grades, 4.00 removal, thesis S grades, and UP Cebu University/College Scholar standing.
-- **Latin Honors Roadmap (`#/calculator`):** Pick your UP Cebu program (or custom units), enrollment path (Regular, T2 Transferee, Shiftee/T1, Irregular/Retaker), batch year, and grades (a semester GWA, or a grade for each course already listed from your study plan) to see per-semester targets, what-if plans, scenarios, and a shareable 1200×630 roadmap card (no name or grades).
+- **Latin Honors Roadmap (`#/calculator`):** Pick your UP Cebu program (or custom units), enrollment path (Regular, T2 Transferee, Shiftee/T1, Irregular/Retaker), batch year, and grades (a semester GWA, or a grade for each course already listed from your study plan) to see per-semester targets, what-if plans, academic-style figures (including a projection envelope and `3u/4u/5u` marginal course sensitivity matrix), a shareable 1200×630 roadmap card (no name or grades), and `.json` / `.doc` / print-to-PDF exports.
 - **Transcript Check:** Graduates can verify BELaude's computed 4-decimal GWA against their official Transcript of Records.
 
 ## Run it locally

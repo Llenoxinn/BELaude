@@ -282,6 +282,7 @@ Suggested structure:
 6b. **Motion pass**: ASCII art animations, results sequence, reduced-motion support (see design.md section 6).
 7. **Soft launch** to a few classmates, fix confusing spots, then share in UPC student groups.
 8. **Laude Roadmap share card** (the growth hook), right after launch feedback.
+9. **v2.0 Roadmap & Academic Figures**: standalone `#/gwa` calculator, UP Cebu calendar timing, security/app-state hardening, widened `lg:max-w-6xl` roadmap, removal of roadmap Braille clutter, client-side exports (`.json`, `.doc`, print-to-PDF), academic-paper Figures 1–4 (`Eq. 1–3`, projection envelope, takeaway boxes), `Table 1` (`3u/4u/5u` marginal course impact sensitivity), and vendor bundle code-splitting.
 
 ---
 
