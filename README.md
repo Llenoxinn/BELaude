@@ -27,21 +27,36 @@ Compute your UP GWA in seconds, or map the exact semester GWA you need to gradua
 |---|---|---|
 | Answers | "What is my GWA?" | "What do I need next to be a laude?" |
 | You enter | Courses, units and grades | Program, batch year and grades so far |
-| You get | Semester and cumulative GWA to 4 decimals, scholar standing | Target GWA for every remaining semester, scenarios, a shareable roadmap card |
+| You get | Semester and cumulative GWA to 4 decimals, scholar standing, a grade card to share | Target GWA for every remaining semester, scenarios, a roadmap card |
 | Setup | None | About a minute |
 
 ## Features
 
-- **Transcript check.** Graduates can check BELaude's 4-decimal GWA against their official Transcript of Records.
-- **Figures and exports.** A projection envelope, a `3u/4u/5u` course sensitivity matrix, a shareable 1200×630 roadmap card (no name or grades), and `.json`, `.doc` and print-to-PDF exports.
+### Grade calculator
 
-- **Grade cards.** Save a semester as a Story, Post, Square or 6 × 4 in postcard, in four colors, as PNG, JPG or PDF. Drawn on the device; name and course grades are off by default.
-- **UP rules built in.** NSTP, PE, HK, PATHFit and Residency are left out of the GWA automatically, and so are DRP and qualitative grades. INC can take an expected grade, and thesis S grades resolve at the final grade.
-- **15 UP Cebu study plans preloaded**, plus custom units for any UP campus.
-- **Real student paths.** Regular, T2 transferee (75% residency check), shiftee or T1 transferee (CWA guidance), and irregular or delayed students, including failed (5.00) and retaken courses, 4.00 removal, and underload exceptions.
-- **Honest results.** It never rounds in your favour, labels assumptions, and stays kind when a tier is out of reach.
-- **Private by design.** No account, no server, no uploads. Your grades stay in your browser (`localStorage`), with JSON backup and restore.
-- **Accessible.** Keyboard and screen-reader friendly, 44 px touch targets, WCAG AA contrast, and a Reduce motion switch.
+- Enter each course, or type a semester GWA you already know. Add as many semesters and midyear terms as you need.
+- NSTP, PE, HK, PATHFit and Residency are left out of the GWA, and so are DRP and qualitative grades. An INC can take an expected grade, and a thesis S resolves at the final grade.
+- Impossible entries, such as 300 units or a GWA of 9, show an error and are not counted.
+- **Make a card** turns a semester, or all of them, into an image. Choose Story, Post, Square or a 6 × 4 in postcard, one of four colors, and PNG, JPG or PDF. Name, message and course grades are off until you add them.
+
+<p align="center">
+  <img src="docs/images/grade-cards.jpg" alt="Four sample grade cards in paper, green, maroon and sunflower yellow, each showing a semester GWA of 1.3000 and an engraved sunflower" width="760" />
+</p>
+
+### Check my standing
+
+- 15 UP Cebu study plans with their courses already listed, or your own unit totals for any UP campus.
+- Regular students, T2 transferees (75% residency check), shiftees and T1 transferees (CWA guidance), and irregular or delayed students. Failed and retaken courses, 4.00 removal and excused underloads are handled.
+- Try a GWA for a future semester and see where you would graduate.
+- Warnings when a semester is an underload, or when the plan needs more units than UP normally allows (21 in a semester, 9 in midyear, or the program's own load if higher).
+- Charts, a course sensitivity table, a roadmap card without your name or grades, and `.json`, `.doc` and print-to-PDF exports.
+- Graduates can check BELaude's GWA against their Transcript of Records.
+
+### Everywhere
+
+- Your grades stay in your browser (`localStorage`). There is no account and no grade upload. Roadmap data can be backed up to a JSON file and restored.
+- GWAs are never rounded in your favor, and assumptions are labeled.
+- Built for phones first, with 44 px touch targets, keyboard and screen-reader support, WCAG AA contrast and a Reduce motion switch.
 
 > [!IMPORTANT]
 > BELaude is an unofficial student project. Final honors are determined by the University Registrar.
@@ -80,7 +95,15 @@ Reports never include grades.
 <details>
 <summary><b>Deploy</b></summary>
 
-Import the repository on [Vercel](https://vercel.com). It detects Vite, builds with `npm run build`, and serves `dist/`. Add `VITE_WEB3FORMS_KEY` under **Settings → Environment Variables**. BELaude uses hash routing (`#/gwa`, `#/calculator`), so any static host works.
+Import the repository on [Vercel](https://vercel.com). It detects Vite, builds with `npm run build`, and serves `dist/`. Add `VITE_WEB3FORMS_KEY` under **Settings → Environment Variables**. BELaude uses hash routing (`#/gwa`, `#/calculator`), so any static host works. The security headers in `vercel.json` only apply on Vercel; set the same ones on another host.
+
+The key is read at build time, so redeploy after changing it.
+</details>
+
+<details>
+<summary><b>Announce a new release</b></summary>
+
+The What's new dialog appears once per device. For the next release, edit the text in `src/components/WhatsNew.tsx` and change `RELEASE` so it shows again.
 </details>
 
 ## How it works
@@ -99,7 +122,7 @@ Targets are rounded down toward the better grade (1.4167 shows as 1.41), so hitt
 | Magna cum laude | 1.4500 or better |
 | Cum laude | 1.7500 or better |
 
-Each rule is traced to the UP Cebu Student Handbook, the UP Cebu Registrar's notes, or the Revised UP Code in [`docs/up-rules-verification.md`](docs/up-rules-verification.md), which also flags what is still unconfirmed.
+Each rule is traced to the UP Cebu Student Handbook, the UP Cebu Registrar's notes, or the Revised UP Code in [`docs/up-rules-verification.md`](docs/up-rules-verification.md), which also flags what is still unconfirmed. The maximum load rule (Art. 340–341) is in [`docs/up-rules-research.md`](docs/up-rules-research.md).
 
 ## Project structure
 
@@ -107,10 +130,13 @@ Each rule is traced to the UP Cebu Student Handbook, the UP Cebu Registrar's not
 src/
   lib/gwa.ts              GWA and CWA math, targets, scenarios, semester standing
   lib/rules.ts            grade classification and course exclusions
-  lib/results.ts          roadmap builder, residency and underload checks
-  data/rules.json         cutoffs and exclusion rules (edit rules here, not in the UI)
+  lib/results.ts          roadmap builder, residency, underload and maximum load checks
+  lib/quickGwa.ts         grade calculator data and saving
+  lib/gradeCard.ts        grade card drawing and PNG, JPG, PDF export
+  data/rules.json         cutoffs, load limits and exclusions (edit rules here, not in the UI)
   data/programs/          UP Cebu study plans (JSON)
   pages/                  Landing, GradeCalculator (#/gwa), Calculator (#/calculator)
+  components/             shared UI, intro, grade card and What's new dialogs
   components/calculator/  the 4-step roadmap
 tests/                    Vitest suites
 prospectus/               official study plan PDFs the data is checked against
