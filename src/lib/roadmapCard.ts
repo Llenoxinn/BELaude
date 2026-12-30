@@ -177,8 +177,8 @@ export async function drawRoadmap(
 
   const leafSize = side && !wide ? 56 : Math.min(80, Math.max(56, rowH))
   const right = stemX - leafSize * 1.25 - 20
-  const leadLeaves = Math.min(data.ahead.length, Math.floor(lead / 34))
-  for (let i = 0; i < leadLeaves; i++) leaf(top + bloom + ((i + 0.5) * lead) / leadLeaves, 60, false)
+  const leadGap = lead / data.ahead.length
+  if (lead) data.ahead.forEach((_, i) => leaf(top + bloom + (i + 0.5) * leadGap, Math.min(60, leadGap * 1.6), false))
 
   let px = Math.round(Math.min(34, Math.max(24, rowH * 0.46)))
   // On the square card the column is narrow: smaller type beats a cut-off school year

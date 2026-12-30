@@ -52,7 +52,7 @@ interface Props {
 export function CardDialog({ open, onClose, kind, summary, messageHint, draw, before, after }: Props) {
   const uid = useId()
   const canvas = useRef<HTMLCanvasElement>(null)
-  const drawing = useRef<Promise<void>>(Promise.resolve())
+  const drawing = useRef<Promise<boolean>>(Promise.resolve(false)) // true once the card is drawn
   const [opt, setOpt] = useState<CardOptions>({ size: 'story', style: 'paper', name: '', message: '' })
   const [format, setFormat] = useState<CardFormat>('png')
   const [failed, setFailed] = useState(false)
@@ -68,13 +68,15 @@ export function CardDialog({ open, onClose, kind, summary, messageHint, draw, be
       .then(() => draw(next, opt))
       .then(() => {
         const shown = canvas.current
-        if (!alive || !shown) return
+        if (!alive || !shown) return false
         shown.width = next.width
         shown.height = next.height
         shown.getContext('2d')?.drawImage(next, 0, 0)
+        return true
       })
       .catch(() => {
         if (alive) setFailed(true)
+        return false
       })
     return () => {
       alive = false
@@ -93,7 +95,8 @@ export function CardDialog({ open, onClose, kind, summary, messageHint, draw, be
     setFailed(false)
     setSaved(false)
     try {
-      await drawing.current // a quick Save still gets the card as it is set now
+      // A quick Save waits for the card as it is set now, and never saves a blank one
+      if (!(await drawing.current)) return setFailed(true)
       const file = canvas.current && (await cardFile(canvas.current, kind, opt.size, format))
       if (!file) return setFailed(true)
       if (share && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] })
