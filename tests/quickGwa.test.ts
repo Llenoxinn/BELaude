@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cumulative, semestralStanding, semesterTotals } from '@/lib/gwa'
-import { parseQuickTerms } from '@/lib/quickGwa'
+import { addQuickTerm, blankQuickCourse, initialQuickTerms, makeQuickTerm, parseQuickTerms, quickTermHasData } from '@/lib/quickGwa'
 import { parseNumber } from '@/lib/state'
 
 describe('parseQuickTerms (standalone Grade Calculator storage)', () => {
@@ -90,5 +90,22 @@ describe('parseQuickTerms (standalone Grade Calculator storage)', () => {
     const cum = cumulative([s1, s2])
     expect(cum.units).toBe(26)
     expect(cum.unresolvedThesisUnits).toBe(0)
+  })
+})
+
+describe('adding and removing semesters', () => {
+  it('never reuses a name that is still on the page', () => {
+    const [first, second] = addQuickTerm(initialQuickTerms(), 'regular')
+    expect([first.name, second.name]).toEqual(['Semester 1', 'Semester 2'])
+    expect(addQuickTerm([second], 'regular').map((t) => t.name)).toEqual(['Semester 2', 'Semester 3'])
+    const midyears = addQuickTerm(addQuickTerm([first], 'midyear'), 'midyear')
+    expect(midyears.map((t) => t.name)).toEqual(['Semester 1', 'Midyear term', 'Midyear term 2'])
+  })
+
+  it('knows when a semester holds something worth asking about', () => {
+    const term = makeQuickTerm(1)
+    expect(quickTermHasData(term)).toBe(false)
+    expect(quickTermHasData({ ...term, gwa: '1.5' })).toBe(true)
+    expect(quickTermHasData({ ...term, courses: [{ ...blankQuickCourse(), grade: '1.25' }] })).toBe(true)
   })
 })

@@ -37,6 +37,23 @@ export function makeQuickTerm(index: number, kind: 'regular' | 'midyear' = 'regu
   }
 }
 
+/** Adds a term whose name is not on the page yet, even after an earlier one was removed. */
+export function addQuickTerm(list: QuickTerm[], kind: QuickTerm['kind']): QuickTerm[] {
+  const names = new Set(list.map((t) => t.name))
+  let n = kind === 'midyear' ? 1 : list.filter((t) => t.kind === 'regular').length + 1
+  const term = makeQuickTerm(n, kind)
+  while (names.has(term.name)) {
+    n += 1
+    term.name = kind === 'midyear' ? `Midyear term ${n}` : `Semester ${n}`
+  }
+  return [...list, term]
+}
+
+/** Something the student typed that would be lost with the term. */
+export function quickTermHasData(t: QuickTerm): boolean {
+  return t.gwa.trim() !== '' || t.units.trim() !== '' || t.courses.some((c) => c.code.trim() !== '' || c.grade !== '')
+}
+
 /** A row as the GWA math reads it. Units over 40 are a typo (300 for 3.00), so the row is left out. */
 export function quickCourseInput(c: QuickCourse): CourseInput {
   const units = parseNumber(c.units)
