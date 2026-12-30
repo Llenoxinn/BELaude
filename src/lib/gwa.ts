@@ -355,7 +355,7 @@ export function scenarios(input: ScenarioInput, r: Rules = defaultRules): Scenar
   if (cliff) {
     list.push(make('cliff', `Just enough for ${cliff.tier.short}`, `You average exactly ${floorTarget(cliff.required).toFixed(2)}`, cliff.required))
   }
-  list.push(make('worst', 'Worst case', `Every remaining grade is ${worstGrade.toFixed(2)}`, worstGrade))
+  list.push(make('worst', 'Worst passing case', `Every remaining grade is ${worstGrade.toFixed(2)}`, worstGrade))
   return list
 }
 

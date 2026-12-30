@@ -188,7 +188,7 @@ function SectionHead({ id, title }: { id: string; title: string }) {
 
 function scaleMarkers(res: Results): ScaleMarker[] {
   const markers: ScaleMarker[] = []
-  if (res.cumulativeGwa !== null) markers.push({ value: res.cumulativeGwa, label: res.R > 0 ? 'Your GWA now' : 'Your final GWA', tone: 'black' })
+  if (res.cumulativeGwa !== null) markers.push({ value: res.cumulativeGwa, label: res.R > 0 || res.upcoming.length > 0 ? 'Your GWA now' : 'Your final GWA', tone: 'black' })
   const likely = res.scenarios.find((s) => s.id === 'likely')
   if (likely?.final != null && res.done.length > 0) markers.push({ value: likely.final, label: 'At your recent pace', tone: 'gray' })
   return markers
@@ -371,7 +371,7 @@ function BestOutcome({ res }: { res: Results }) {
 function FinalOutcome({ res, onEdit }: { res: Results; onEdit: () => void }) {
   return (
     <div className="rounded-xl border border-border p-6 sm:p-8">
-      <p className="meta-label">Your final GWA</p>
+      <p className="meta-label">{res.upcoming.length > 0 ? 'Your GWA so far' : 'Your final GWA'}</p>
       <p className="mt-2 font-display text-[4.5rem] leading-none text-up-maroon tabular">
         {res.cumulativeGwa !== null ? fmt.gwa(res.cumulativeGwa) : 'n/a'}
       </p>

@@ -58,6 +58,16 @@ export function statusCopy(res: Results): StatusCopy {
         badge: { label: 'Still growing', tone: 'neutral' },
       }
     case 'done':
+      // Every unit is passed but a semester is still listed, so the GWA can still move.
+      if (res.upcoming.length > 0 && res.cumulativeGwa !== null) {
+        return {
+          headline: main
+            ? `You’ve passed all your units, within ${main.tier.name} range so far.`
+            : `You’ve passed all your units, with a GWA of ${fmt.gwa(res.cumulativeGwa)} so far.`,
+          body: `Your GWA is ${fmt.gwa(res.cumulativeGwa)}. Any graded units you still take before graduating can change it.`,
+          badge: { label: 'Units complete', tone: main ? 'green' : 'neutral' },
+        }
+      }
       return main
         ? {
             headline: `You finished within ${main.tier.name} range.`,

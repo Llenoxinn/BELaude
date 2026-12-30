@@ -99,3 +99,22 @@ it('says "your last semester" when only one is left', () => {
   ]))
   expect(statusCopy(r).body).toMatch(/in your last semester/)
 })
+
+describe('all units passed, but another semester is still listed', () => {
+  const past = blankSemester(2026, 1, now, { gwa: '1.50', units: '18' })
+  const ahead = blankSemester(2026, 2, now, { plannedUnits: '0' })
+
+  it('does not call the GWA final', () => {
+    const c = statusCopy(computeResults(app(18, [past, ahead])))
+    expect(c.headline).toBe('You’ve passed all your units, within Cum laude range so far.')
+    expect(c.body).not.toMatch(/final GWA/)
+  })
+  it('still calls it final when nothing is left', () => {
+    expect(statusCopy(computeResults(app(18, [past]))).body).toMatch(/Your final GWA is 1\.5000/)
+  })
+})
+
+it('labels the all-3.00 finish as the worst passing case, since a pace of 4.00 ends worse than that', () => {
+  const r = computeResults(app(36, [blankSemester(2026, 1, now, { gwa: '4', units: '18' }), blankSemester(2026, 2, now, { plannedUnits: '18' })]))
+  expect(r.scenarios.find((s) => s.id === 'worst')?.label).toBe('Worst passing case')
+})
