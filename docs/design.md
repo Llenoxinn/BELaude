@@ -314,7 +314,7 @@ The roadmap widens to `lg:max-w-6xl` on laptops and omits the `GrowthSunflower` 
 Calm and gentle: neutral gray badge, serif sentence with warm wording, then the best realistic outcome as a normal-looking card. No red, no warning icon, no exclamation marks.
 
 ### 5.5 Roadmap card (`RoadmapCardDialog.tsx`, `src/lib/roadmapCard.ts`, `src/lib/plant.ts`)
-The path to the honor as a sunflower: the bloom is the goal and each semester is a leaf on the stem, coloured in once it is finished and bare line work while it is ahead. It reads upward, so the next semester is the lowest target, in bold. The stem and leaves are drawn inside the logo's own print filter (ink line, hatching, colour slightly off its lines, worn specks), so the plant is one print; keep new parts inside it. Sizes, colors, name, message, file types and sharing come from the same dialog as the grade card (`CardDialog.tsx`, `src/lib/card.ts`). Past semester GWAs are off by default, and the footer always says it is unofficial.
+The path to the honor as a sunflower: the bloom is the goal and each semester is a leaf on the stem, coloured in once it is finished and bare line work while it is ahead. It reads upward, so the next semester is the lowest target, in bold. The stem and leaves are drawn inside the logo's own print filter (ink line, hatching, colour slightly off its lines, worn specks), so the plant is one print; keep new parts inside it. Sizes, colors, name, message, file types and sharing come from the same dialog as the grade card (`CardDialog.tsx`, `src/lib/card.ts`). Past semester GWAs are off by default. Both cards carry the site address and no disclaimer (owner's choice, 2026-12-30); the site footer states that BELaude is not affiliated with UP.
 
 ---
 

@@ -168,5 +168,5 @@ export function drawCard(canvas: HTMLCanvasElement, data: CardData, opt: CardOpt
   else if (flowerImg && d > 170) ctx.drawImage(flowerImg, W - d * 0.74, H - d * 0.74, d, d)
 
   text('BELaude', M, H - M - 40, `40px ${SERIF}`, S.ink)
-  text('Unofficial. belaude.vercel.app', M, H - M, `28px ${SANS}`, S.soft)
+  text('belaude.vercel.app', M, H - M, `28px ${SANS}`, S.soft)
 }

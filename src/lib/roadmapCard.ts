@@ -217,6 +217,5 @@ export async function drawRoadmap(
   }
 
   text('BELaude', M, H - M - 40, `40px ${SERIF}`, S.ink)
-  const note = side && !wide ? 'Unofficial. belaude.vercel.app' : 'Unofficial. UP decides final honors.'
-  text(note, M, H - M, `28px ${SANS}`, S.soft)
+  text('belaude.vercel.app', M, H - M, `28px ${SANS}`, S.soft)
 }
