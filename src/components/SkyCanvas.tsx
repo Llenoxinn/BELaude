@@ -25,8 +25,8 @@ float field(vec2 p,vec2 uv){
   float shape=fbm4(q*.8+vec2(3.1,7.7));
   float n=.7*shape+.3*fbm4(q*3.2+shape*1.3);
   float bank=smoothstep(.5,0.,uv.y);
-  float side=smoothstep(.3,0.,uv.x)+smoothstep(.7,1.,uv.x);
-  float cov=.14+.62*bank+.18*side+.2*smoothstep(.7,1.,uv.y);
+  float side=(smoothstep(.3,0.,uv.x)+smoothstep(.7,1.,uv.x))*mix(.3,1.,uClear);
+  float cov=.14+.62*bank+.18*side+.2*uClear*smoothstep(.7,1.,uv.y);
   cov-=uClear*.55*exp(-pow(uv.x-.5,2.)/.07-pow(uv.y-.56,2.)/.05);
   return n-(1.-cov)*.62-.2;
 }

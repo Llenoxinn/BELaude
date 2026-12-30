@@ -23,6 +23,7 @@ import { href } from '@/lib/router'
 import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGrade, rules } from '@/lib/rules'
 import { parseNumber } from '@/lib/state'
 import { cn } from '@/lib/utils'
+import { PageSky } from '@/components/PageSky'
 
 const TIER_TONE: Record<string, 'gold' | 'green' | 'maroon'> = {
   summa: 'gold',
@@ -104,24 +105,27 @@ export function GradeCalculator() {
   }
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 sm:pt-12">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+    <main id="main" tabIndex={-1} className="pb-8">
+      <PageSky>
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[2rem] leading-[1.1] sm:text-[2.75rem]">Grade calculator</h1>
-          <p className="mt-2 max-w-[56ch] text-body-sm text-muted-foreground">
+          <h1 className="sky-title text-[2rem] leading-[1.1] text-white sm:text-[2.75rem]">Grade calculator</h1>
+          <p className="sky-title mt-2 max-w-[56ch] text-body-sm text-white">
             Compute your UP <Term tip={GLOSSARY.GWA}>GWA</Term> for one semester or across several terms.{' '}
             <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, <Term tip={GLOSSARY.DRP}>DRP</Term>, and
             qualitative grades are left out automatically.
           </p>
         </div>
         {hasAnyData && (
-          <Button variant="outline" size="sm" onClick={() => setConfirmClear(true)}>
+          <Button variant="outline" size="sm" className="border-white/70 bg-white/90 hover:bg-white" onClick={() => setConfirmClear(true)}>
             <ArrowCounterClockwise aria-hidden className="size-4" />
             Clear grades
           </Button>
         )}
       </div>
+      </PageSky>
 
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
         {/* Left: semester course inputs */}
         <div className="space-y-6">
@@ -155,7 +159,7 @@ export function GradeCalculator() {
           <Card className="p-6">
             <p className="meta-label">{terms.length === 1 ? 'Semester GWA' : 'Cumulative GWA'}</p>
             <output className="mt-2 block font-display text-[3.5rem] leading-none text-up-maroon tabular">
-              {overall.gwa !== null ? fmt.gwa(overall.gwa) : '0.0000'}
+              {overall.gwa !== null ? fmt.gwa(overall.gwa) : <span aria-label="No GWA yet" className="text-faint">—</span>}
             </output>
 
             {overall.gwa !== null ? (
@@ -238,6 +242,7 @@ export function GradeCalculator() {
             Saved automatically on this device, separate from your standings roadmap.
           </p>
         </aside>
+      </div>
       </div>
 
       <ConfirmDialog
