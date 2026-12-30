@@ -18,10 +18,15 @@ export function Stepper({ current, max, onSelect }: { current: number; max: numb
                 onClick={() => onSelect(i)}
                 className="group flex min-h-11 w-full flex-col items-start gap-2 text-left disabled:cursor-not-allowed"
               >
-                <span
-                  aria-hidden
-                  className={cn('h-1 w-full rounded-full transition-colors duration-300', state === 'todo' ? 'bg-border' : 'bg-up-black')}
-                />
+                {/* The fill sweeps in from the left (transform only, so it can reverse mid-way) */}
+                <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-border">
+                  <span
+                    className={cn(
+                      'block h-full origin-left bg-up-black transition-transform duration-300 ease-(--ease-out)',
+                      state === 'todo' ? 'scale-x-0' : 'scale-x-100',
+                    )}
+                  />
+                </span>
                 <span className={cn('text-caption', state === 'current' ? 'font-semibold text-foreground' : 'text-muted-foreground group-disabled:text-faint')}>
                   <span className="tabular">{i + 1}</span> <span className="ml-0.5">{name}</span>
                 </span>

@@ -526,16 +526,24 @@ function SemesterSummary({ semester: s, showWorking = false }: { semester: Semes
   const underload = s.term !== 3 && totals.units < rules.regularLoadUnits
   return (
     <>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm">
+      {/* Per-course entry: read the label, GWA and award out together when they change. A typed GWA is not echoed back. */}
+      <div
+        aria-live={s.mode === 'courses' ? 'polite' : undefined}
+        aria-atomic
+        className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm"
+      >
       <span className="meta-label">Semester GWA</span>
-      <span className="tabular text-base">{fmt.gwa(totals.gwa)}</span>
+      {/* Re-keyed so the number gives a small tick each time it changes */}
+      <span key={fmt.gwa(totals.gwa)} className="tick tabular inline-block text-base">
+        {fmt.gwa(totals.gwa)}
+      </span>
       {showWorking && (
         <span className="tabular text-caption text-muted-foreground">
           {totals.points.toFixed(2)} grade points ÷ {fmt.units(totals.units)} units
         </span>
       )}
       {standing && (
-        <Badge tone="green" title="Unofficial guide. Your college confirms semester awards.">
+        <Badge key={standing} tone="green" className="seq-pop" title="Unofficial guide. Your college confirms semester awards.">
           {standing}
         </Badge>
       )}

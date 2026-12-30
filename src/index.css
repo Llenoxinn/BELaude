@@ -448,6 +448,16 @@ html[data-hidden='true'] .ambient,
 .flash {
   animation: flash 1.5s var(--ease-in-out) both;
 }
+/* A live number confirming a change: a 4% lift that settles in 220ms */
+@keyframes tick {
+  from {
+    opacity: 0.4;
+    transform: translateY(2px) scale(1.04);
+  }
+}
+.tick {
+  animation: tick 220ms var(--ease-out) both;
+}
 
 /* Links: underline draws left to right on hover-capable pointers and on keyboard focus */
 .link-draw {
