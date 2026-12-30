@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { computeResults, unitsTally } from '@/lib/results'
+import { rules } from '@/lib/rules'
 import { applyGraduated, blankSemester, buildSemesters, initialState, parseImport, type AppState, type Term } from '@/lib/state'
 
 const now = new Date(2026, 9, 31)
@@ -353,5 +354,12 @@ describe('maximum load (Revised UP Code Art. 340-341)', () => {
     s.semesters[1] = { ...s.semesters[1], term: 3 }
     expect(computeResults(s).overload).toHaveLength(0)
     expect(computeResults({ ...s, custom: { ...s.custom, totalUnits: '70' } }).overload).toHaveLength(1)
+  })
+  it("allows the curriculum's own load when it is above the limit", () => {
+    const strict = { ...rules, maxLoadUnits: { ...rules.maxLoadUnits, regular: 18 } }
+    const base = { ...initialState, programId: 'bs-accountancy', batchYear: '2027' }
+    const s = { ...base, semesters: buildSemesters(base, now) }
+    expect(computeResults(s, strict).upcoming.some((u) => u.units === 21)).toBe(true)
+    expect(computeResults(s, strict).overload).toHaveLength(0)
   })
 })
