@@ -34,7 +34,7 @@ export function DataBar() {
   }
 
   return (
-    <div className="mt-10 rounded-lg bg-surface-alt p-5 text-sm">
+    <div className="mt-10 rounded-lg bg-surface-alt p-5 text-sm print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground">
           {storageOk ? 'Your data stays on this device. Back it up!' : "Couldn’t save on this device (private browsing?). Export a backup to keep your data."}
