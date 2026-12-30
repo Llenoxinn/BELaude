@@ -25,14 +25,14 @@ export function statusCopy(res: Results): StatusCopy {
     case 'top':
       return {
         headline: `${main!.tier.short} is still in your hands.`,
-        body: `Get a semester GWA of ${fmt.target(main!.required)} or better in each semester you have left.${pace(res, main!)}`,
+        body: `Get a semester GWA of ${fmt.target(main!.required)} or better in ${left(res)}.${pace(res, main!)}`,
         badge: { label: 'On track', tone: 'green' },
       }
     case 'lower': {
       const above = res.tiers[res.tiers.indexOf(main!) - 1]
       return {
         headline: `${above.tier.short} is out of reach from here, and that’s okay.`,
-        body: `${main!.tier.name} is still very much possible: get a semester GWA of ${fmt.target(main!.required)} or better in each semester you have left.${pace(res, main!)}`,
+        body: `${main!.tier.name} is still very much possible: get a semester GWA of ${fmt.target(main!.required)} or better in ${left(res)}.${pace(res, main!)}`,
         badge: { label: 'Within reach', tone: 'green' },
       }
     }
@@ -70,6 +70,10 @@ export function statusCopy(res: Results): StatusCopy {
             badge: { label: 'Complete', tone: 'neutral' },
           }
   }
+}
+
+function left(res: Results): string {
+  return res.upcoming.length === 1 ? 'your last semester' : 'each semester you have left'
 }
 
 /** A factual comparison with the student’s own record, instead of calling a target "realistic". */

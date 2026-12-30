@@ -1,4 +1,5 @@
 import {
+  carriedUnits,
   cumulative,
   distributeUnits,
   finalGwa,
@@ -212,7 +213,12 @@ export function computeResults(app: AppState, r: Rules = defaultRules): Results 
     }
   })
   if (R > 0 && upcoming.length === 0 && residentRequired > 0) {
-    errors.push(`You have ${round2(R)} units left but no semesters ahead. Add a semester in the Grades step.`)
+    const pending = done.reduce((a, d) => a + d.totals.pendingIncUnits, 0) + cum.unresolvedThesisUnits
+    errors.push(
+      R <= pending + 1e-9
+        ? `Your last ${round2(R)} units are still waiting for a grade (INC or thesis S). In the Grades step, enter the grade you expect for them.`
+        : `You have ${round2(R)} units left but no semesters ahead. Add a semester in the Grades step.`,
+    )
   }
 
   const plan = upcoming.map((u) => ({ id: u.semester.id, units: u.units, planned: u.planned }))
@@ -306,7 +312,8 @@ export function computeResults(app: AppState, r: Rules = defaultRules): Results 
         if (d.semester.term === 3 || d.semester.underloadExcused) return false
         if (d.semester.id === terminalId && upcoming.length === 0) return false
         const minLoad = minRegularLoadFor(d.semester, app, r)
-        return d.totals.units > 0 && d.totals.units < minLoad - 1e-9
+        const carried = carriedUnits(d.totals)
+        return carried > 0 && carried < minLoad - 1e-9
       }),
       upcoming: upcoming.filter((u) => {
         if (u.semester.term === 3 || u.semester.underloadExcused) return false
@@ -347,8 +354,12 @@ export function unitsTally(app: AppState): {
   matches: boolean
 } {
   const res = computeResults(app)
-  const done = res.U + res.pendingUnits
-  const passedDone = Math.max(0, res.U - res.failedUnits) + res.pendingUnits
+  // A finished semester still waiting for its GWA to be typed already has its units.
+  const waiting = app.semesters
+    .filter((s) => s.status === 'done' && s.mode === 'gwa' && parseNumber(s.gwa) === null)
+    .reduce((a, s) => a + Math.max(0, parseNumber(s.units) ?? 0), 0)
+  const done = res.U + res.pendingUnits + waiting
+  const passedDone = Math.max(0, res.U - res.failedUnits) + res.pendingUnits + waiting
   const planned = app.semesters.filter((s) => s.status === 'upcoming').reduce((a, s) => a + (parseNumber(s.plannedUnits) ?? 0), 0)
   const curriculumTotal = totalUnits(app)
   const total = curriculumTotal !== null ? Math.max(0, curriculumTotal - res.creditedUnits) : null

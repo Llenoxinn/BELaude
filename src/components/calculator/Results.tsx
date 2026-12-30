@@ -222,7 +222,7 @@ function Notices({ res, studentType }: { res: Results; studentType: string }) {
   }
   if (res.underload.done.length) {
     items.push(
-      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than the normal load counted in your GWA. Unless excused with an approved underload permit, an underload can disqualify you from Latin honors even with the right GWA.`,
+      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than the normal load counted in your GWA. Unless excused with an approved underload permit, an underload can disqualify you from Latin honors even with the right GWA.${studentType === 'shiftee' ? ' If you left out courses that were not credited to your new program, check your full load that semester instead.' : ''}`,
     )
   }
   if (res.underload.upcoming.length) {

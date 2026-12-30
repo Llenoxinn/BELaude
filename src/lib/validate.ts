@@ -28,6 +28,7 @@ export function batchError(state: AppState, now = new Date()): string | null {
 export interface SemesterIssues {
   gwa?: string
   units?: string
+  failed?: string
   general?: string
   courses?: Record<string, string>
 }
@@ -44,6 +45,14 @@ export function semesterIssues(s: Semester): SemesterIssues | null {
     else if (g < 1 || g > 5) issues.gwa = 'A GWA is between 1.00 and 5.00.'
     if (u === null) issues.units = 'Enter the units counted in your GWA.'
     else if (u <= 0 || u > 40) issues.units = 'Units must be more than 0 (and at most 40).'
+    if (s.failedUnits?.trim() && g !== null && u !== null && u > 0) {
+      const f = parseNumber(s.failedUnits)
+      if (f === null || f < 0 || f > u) issues.failed = `Failed units must be between 0 and ${u}.`
+      // Best possible: every other unit at 1.00. The 0.01 allows for a GWA typed with two decimals.
+      else if (g < (5 * f + (u - f)) / u - 0.01) {
+        issues.failed = `With ${f} failed units, this GWA can’t be better than ${((5 * f + (u - f)) / u).toFixed(2)}. Check both numbers.`
+      }
+    }
   } else {
     const courses: Record<string, string> = {}
     let graded = 0
