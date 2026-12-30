@@ -83,9 +83,7 @@ export function Landing() {
               Two tools built on the same UP rules
             </h2>
             <p className="mx-auto mt-3 max-w-[62ch] text-body-sm text-muted-foreground">
-              Everything runs locally in your browser. No sign-up, no uploads, and your grades never leave your device. Built
-              for UP Cebu study plans first, open to every UP constituent unit. An unofficial student project, not affiliated
-              with the University of the Philippines.
+              Plan the semesters you have left, or just compute the GWA you have now. You can use either one on its own.
             </p>
           </Reveal>
 
@@ -194,15 +192,15 @@ export function Landing() {
             </h2>
             <div className="mx-auto mt-5 max-w-[58ch] space-y-4 text-lead text-muted-foreground">
               <p>
-                BELaude is a small side project. It does the arithmetic behind Latin honors, but it doesn’t claim that a GWA
-                measures your education, or that honors are the point of being in UP.
+                BELaude only does the math. It can’t tell you how much you’ve learned, or how hard a semester was to get
+                through.
               </p>
               <p>
-                Learn because you want to understand, not just for the number. Don’t trade your health, your sleep or the people
-                you care about for a cutoff. No laude is worth that.
+                So check your numbers, then go eat, sleep and see your friends. If you miss the cutoff, you still keep
+                everything you learned.
               </p>
               <p className="text-foreground">
-                And if you do graduate with one, it doesn’t put you above anyone. It’s one more reason to serve the people.
+                And if you make it, congratulations. The people paid for your education, so use it for them too.
               </p>
             </div>
           </Reveal>

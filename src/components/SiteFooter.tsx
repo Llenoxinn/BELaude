@@ -119,8 +119,8 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 md:flex-row md:items-center md:justify-between md:gap-12">
           <div className="max-w-[72ch] text-caption text-muted-foreground">
             <p>
-              <span className="text-foreground">Unofficial.</span> Made by a UP student, not by UP. Your grades stay on your
-              device, and the University Registrar decides final honors.
+              BELaude is a student project and is not affiliated with the University of the Philippines. Your grades are saved
+              only in this browser. The University Registrar has the final say on honors.
             </p>
           </div>
           <button
