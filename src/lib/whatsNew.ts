@@ -1,6 +1,6 @@
 const SEEN_KEY = 'belaude:whats-new'
 /** Change this with the text in WhatsNew.tsx to show the dialog again after a later release. */
-export const RELEASE = '2'
+const RELEASE = '2'
 
 export function newsUnseen(): boolean {
   try {
