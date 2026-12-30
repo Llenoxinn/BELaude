@@ -39,7 +39,7 @@ export function SiteHeader({ route }: { route: Route }) {
             <a
               href={REPO_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               <GithubLogo aria-hidden className="size-5" />
