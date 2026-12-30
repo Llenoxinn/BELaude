@@ -454,16 +454,6 @@ html[data-hidden='true'] .ambient,
 .flash {
   animation: flash 1.5s var(--ease-in-out) both;
 }
-/* A live number confirming a change: a 4% lift that settles in 220ms */
-@keyframes tick {
-  from {
-    opacity: 0.4;
-    transform: translateY(2px) scale(1.04);
-  }
-}
-.tick {
-  animation: tick 220ms var(--ease-out) both;
-}
 
 /* Links: underline draws left to right on hover-capable pointers and on keyboard focus */
 .link-draw {
@@ -823,4 +813,39 @@ body::after {
   .intro {
     display: none;
   }
+}
+
+/* Rolling digits: each column is one line tall and its 0-9 strip slides to the new digit */
+.roll-col {
+  display: inline-block;
+  height: 1em;
+  line-height: 1em;
+  overflow: hidden;
+}
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 600ms var(--ease-out);
+}
+.roll-col:nth-last-child(2) .roll-strip { transition-delay: 30ms; }
+.roll-col:nth-last-child(1) .roll-strip { transition-delay: 60ms; }
+
+/* Press feedback: a ring shows on press and spreads out as it fades on release */
+:is(.press, .stepper-btn) {
+  position: relative;
+}
+:is(.press, .stepper-btn)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 8px var(--ring);
+  transition: opacity 450ms var(--ease-out), box-shadow 450ms var(--ease-out);
+}
+:is(.press, .stepper-btn):active:not(:disabled)::before {
+  opacity: 0.35;
+  box-shadow: 0 0 0 0 var(--ring);
+  transition-duration: 0s;
 }

@@ -1,3 +1,4 @@
+import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle, Plus, Trash, WarningCircle } from '@phosphor-icons/react'
 import { Field, StepNav, useFocusFirstInvalid } from './Field'
@@ -646,9 +647,8 @@ function SemesterSummary({
         className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm"
       >
         <span className="meta-label">Semester GWA</span>
-        {/* Re-keyed so the number gives a small tick each time it changes */}
-        <span key={fmt.gwa(totals.gwa)} className="tick tabular inline-block text-base font-medium">
-          {fmt.gwa(totals.gwa)}
+        <span className="tabular text-base font-medium">
+          <RollingNumber value={fmt.gwa(totals.gwa)} />
         </span>
         {showWorking && (
           <span className="tabular text-caption text-muted-foreground">

@@ -1,3 +1,4 @@
+import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowRight, Minus, Plus } from '@phosphor-icons/react'
 import { HeroSunflower } from '@/components/ascii'
@@ -395,7 +396,7 @@ function TargetStage() {
       </h2>
 
       <output htmlFor={id} className="mt-6 block text-[5rem] leading-none font-semibold tracking-[-0.05em] tabular sm:text-[7.5rem]">
-        {target.toFixed(2)}
+        <RollingNumber value={target.toFixed(2)} />
       </output>
       <p className="mt-3 text-body-sm text-muted-foreground">
         or better per semester,{' '}

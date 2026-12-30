@@ -1,3 +1,4 @@
+import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowCounterClockwise, ArrowRight, CheckCircle, Copy, Info, Plus, Trash } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
@@ -159,7 +160,7 @@ export function GradeCalculator() {
           <Card className="p-6">
             <p className="meta-label">{terms.length === 1 ? 'Semester GWA' : 'Cumulative GWA'}</p>
             <output className="mt-2 block font-display text-[3.5rem] leading-none text-up-maroon tabular">
-              {overall.gwa !== null ? fmt.gwa(overall.gwa) : <span aria-label="No GWA yet" className="text-faint">—</span>}
+              {overall.gwa !== null ? <RollingNumber value={fmt.gwa(overall.gwa)} /> : <span aria-label="No GWA yet" className="text-faint">—</span>}
             </output>
 
             {overall.gwa !== null ? (
