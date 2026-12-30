@@ -537,6 +537,10 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
 }
 
 /* Sky behind SkyCanvas: the same blues as the shader, shown if WebGL is unavailable */
+/* Hero and closing band: a deep, even blue so large white type keeps its contrast to the bottom */
+.hero-sky {
+  background: linear-gradient(to bottom, #164fa6, #2a69bf);
+}
 .sky {
   background: linear-gradient(to bottom, #1a5cbd, #6fa6dc 55%, #a8d2f0);
 }
@@ -826,9 +830,12 @@ body::after {
   display: flex;
   flex-direction: column;
   transition: transform 600ms var(--ease-out);
+  transition-delay: var(--roll-delay, 0ms);
 }
-.roll-col:nth-last-child(2) .roll-strip { transition-delay: 30ms; }
-.roll-col:nth-last-child(1) .roll-strip { transition-delay: 60ms; }
+.roll-col:nth-last-child(2) .roll-strip { transition-delay: calc(var(--roll-delay, 0ms) + 30ms); }
+.roll-col:nth-last-child(1) .roll-strip { transition-delay: calc(var(--roll-delay, 0ms) + 60ms); }
+/* The hero's one-time count-up runs slower than a live update */
+.roll-slow .roll-strip { transition-duration: 1400ms; }
 
 /* Press feedback: a ring shows on press and spreads out as it fades on release */
 :is(.press, .stepper-btn) {

@@ -2,7 +2,6 @@ import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowRight, Minus, Plus } from '@phosphor-icons/react'
 import { HeroSunflower } from '@/components/ascii'
-import { SkyCanvas } from '@/components/SkyCanvas'
 import { Term, GLOSSARY } from '@/components/Term'
 import { Button } from '@/components/ui/button'
 import { mixHint } from '@/lib/copy'
@@ -46,17 +45,16 @@ export function Landing() {
 
   return (
     <main id="main" tabIndex={-1}>
-      {/* Hero: a full cover of live cumulus sky, clear in the middle for the headline, like a 90s textbook cover */}
-      <section className="sky relative isolate min-h-[calc(100svh-4rem)] overflow-hidden">
-        <SkyCanvas />
-        <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-40 text-center sm:px-6 sm:pt-20">
-          <h1 className="sky-title mx-auto max-w-[22ch] text-[2.5rem] leading-[1.08] text-white sm:text-[3.5rem] lg:text-[4.25rem]">
+      {/* Hero: the subject is the picture. The three honor ceilings, set as large as a textbook cover's title */}
+      <section className="hero-sky relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden text-white">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20">
+          <h1 className="max-w-[21ch] text-[2.5rem] leading-[1.06] sm:text-[3.5rem] lg:text-[4.25rem]">
             Find out the grades you need for Latin honors.
           </h1>
-          <p className="sky-title mx-auto mt-5 max-w-[42ch] text-lead text-white">
+          <p className="mt-5 max-w-[40ch] text-lead text-white/85">
             Compute your UP GWA, then see the semester average each honor needs.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button variant="accent" size="lg" className="cta-pulse group" asChild>
               <a href={href('/calculator')}>
                 Check my standing
@@ -68,6 +66,7 @@ export function Landing() {
             </Button>
           </div>
         </div>
+        <HeroCeilings />
       </section>
 
       {/* The target instrument: one wide engraved scale, no card */}
@@ -200,11 +199,10 @@ export function Landing() {
         </div>
       </section>
 
-      {/* Closing band: the sky returns once */}
-      <section aria-labelledby="cta" className="sky relative isolate overflow-hidden">
-        <SkyCanvas />
+      {/* Closing band: the hero's blue returns once */}
+      <section aria-labelledby="cta" className="hero-sky relative isolate overflow-hidden">
         <Reveal className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 md:py-28">
-          <h2 id="cta" className="sky-title mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] text-white sm:text-[3.25rem]">
+          <h2 id="cta" className="mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] text-white sm:text-[3.25rem]">
             See what your next semester needs.
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -506,6 +504,36 @@ function TargetStage() {
           {mixHint(target)}
         </p>
       </div>
+    </div>
+  )
+}
+
+/** The three final-GWA ceilings from rules.json, rolling up from 0.00 once on load. */
+function HeroCeilings() {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setShown(true), 250)
+    return () => clearTimeout(t)
+  }, [])
+  return (
+    <div className="mx-auto mt-auto w-full max-w-6xl px-4 pt-16 pb-10 sm:px-6 sm:pb-14">
+      <dl className="roll-slow grid grid-cols-3 border-t border-white/40">
+        {rules.latinHonors.map((t, i) => (
+          <div key={t.id} className="border-white/40 pt-3 not-first:border-l not-first:pl-3 sm:pt-4 sm:not-first:pl-5">
+            <dt className="text-caption text-white/85 sm:text-body-sm">
+              <span className="sm:hidden">{t.short}</span>
+              <span className="max-sm:hidden">{t.name}</span>
+            </dt>
+            <dd
+              className="mt-1 text-[clamp(2.5rem,11.5vw,11rem)] leading-none font-semibold tracking-[-0.05em] tabular"
+              style={{ '--roll-delay': `${i * 140}ms` } as CSSProperties}
+            >
+              <RollingNumber value={shown ? t.maxGwa.toFixed(2) : '0.00'} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-caption text-white/85">Final GWA ceilings. In UP, a lower GWA is better.</p>
     </div>
   )
 }

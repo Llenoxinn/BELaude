@@ -1,11 +1,11 @@
 # BELaude: Design Plan
 
 > **Current direction (2026-12-30): Utopian Scholastic, after 90s textbook and encyclopedia covers** (MindExplorer, Eyewitness, Encarta, Science Interactions). This overrides the colour, type and logo notes below where they disagree.
-> - **Sky:** a live WebGL cumulus sky (`src/components/SkyCanvas.tsx`): clouds ray-marched through 3D noise with a short light march, so they shade themselves and fray at the edges. Full-height landing hero, a short `PageSky` band on the roadmap and grade calculator, and one closing CTA band. It renders at reduced resolution and about 15 fps, pauses offscreen and in hidden tabs, and draws one still frame under reduced motion; without WebGL the `.sky` CSS gradient shows.
-> - **Type:** Geist for UI text and every number; Young Serif 400 for the wordmark and h1/h2 only, never italic or synthesized bold. White type with a soft blue shadow (`.sky-title`) on the sky.
+> - **Hero:** no clouds or pattern. A deep even blue (`.hero-sky`) with white type, and the three final-GWA honor ceilings from `rules.json` (1.20, 1.45, 1.75) set huge along the bottom. They roll up from 0.00 once on load (`RollingNumber`, `.roll-slow`). The roadmap and grade calculator open with a plain `.sky` gradient band (`PageSky`); the closing CTA band reuses `.hero-sky`.
+> - **Type:** Geist for UI text and every number; Young Serif 400 for the wordmark and h1/h2 only, never italic or synthesized bold. White type on the blue bands.
 > - **Palette:** near-white page `#fcfcfa`, green-black ink `#1f2a24`, UP green for primary actions, maroon and gold for honors. Gold is never text on light.
 > - **Logo:** the original sunflower, redrawn as an engraved print: hatched petals, stippled golden-angle seeds, a rough printed edge (`LogoMark.tsx`, `public/favicon.svg`). No laurels.
-> - **Landing:** sky cover (headline + 2 CTAs), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, the developer note set like a letter, a closing sky band. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
+> - **Landing:** blue cover (headline, 2 CTAs, the honor ceilings), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, the developer note set like a letter, a closing blue band. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
 > - **Not used:** drawn objects or mascots, icon tiles, campus photos, the sablay line, laurels, and anything resembling the UP Seal, UP logo or Oblation (registered marks, OVPAA Memo 2025-99). The site says it is not affiliated with UP.
 > - **Still open:** photo cut-out objects collaged around the title, like the reference covers.
 
