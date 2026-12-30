@@ -46,9 +46,9 @@ export function Landing() {
   return (
     <main id="main" tabIndex={-1}>
       {/* Hero: a full cover of live cumulus sky, clear in the middle for the headline, like a 90s textbook cover */}
-      <section className="sky relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
+      <section className="sky relative isolate min-h-[calc(100svh-4rem)] overflow-hidden">
         <SkyCanvas />
-        <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-32 text-center sm:px-6">
+        <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-40 text-center sm:px-6 sm:pt-20">
           <h1 className="sky-title mx-auto max-w-[22ch] text-[2.5rem] leading-[1.08] text-white sm:text-[3.5rem] lg:text-[4.25rem]">
             Find out the grades you need for Latin honors.
           </h1>
