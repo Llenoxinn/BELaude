@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cardData, cardTerms, jpegToPdf } from '@/lib/gradeCard'
+import { jpegToPdf } from '@/lib/card'
+import { cardData, cardTerms } from '@/lib/gradeCard'
 import { blankQuickCourse, makeQuickTerm, type QuickCourse, type QuickTerm } from '@/lib/quickGwa'
 
 const course = (code: string, grade: string, extra: Partial<QuickCourse> = {}): QuickCourse => ({ ...blankQuickCourse(), code, grade, ...extra })
