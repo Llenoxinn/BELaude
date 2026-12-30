@@ -1,3 +1,5 @@
+import { semesterTotals } from './gwa'
+import { computeResults } from './results'
 import { classifyCourse } from './rules'
 import { parseNumber, totalUnits, type AppState, type Semester } from './state'
 
@@ -24,6 +26,8 @@ export function batchError(state: AppState, now = new Date()): string | null {
   }
   return null
 }
+
+const MAX_SEMESTER_UNITS = 40
 
 /** Courses that would count in the GWA but have no grade yet. */
 export function ungradedCourses(s: Semester): number {
@@ -67,6 +71,10 @@ export function semesterIssues(s: Semester): SemesterIssues | null {
       // A blank row would drop out of the GWA unnoticed, most of all for graduates, whose units aren't tallied.
       const blank = ungradedCourses(s)
       if (blank) issues.general = `${blank === 1 ? '1 course has' : `${blank} courses have`} no grade yet. Pick a grade, or remove any you didn’t take.`
+      else {
+        const { units } = semesterTotals({ mode: 'courses', courses: s.courses.map((c) => ({ ...c, units: parseNumber(c.units) })) })
+        if (units > MAX_SEMESTER_UNITS) issues.general = `These courses add up to ${units} units, but a semester can have at most ${MAX_SEMESTER_UNITS}. Check the units for a typo.`
+      }
     }
   }
   return Object.keys(issues).length ? issues : null
@@ -81,10 +89,18 @@ export function gradesIssues(state: AppState): Record<string, SemesterIssues> {
   return out
 }
 
+/** A graduate's final GWA needs at least one numeric grade: all DRP, INC or P would show "n/a". */
+export function finalGwaError(state: AppState): string | null {
+  if (state.graduated !== true || state.semesters.some((s) => s.status === 'upcoming')) return null
+  return computeResults(state).cumulativeGwa === null
+    ? 'None of these grades count toward a GWA. Enter at least one numeric grade (1.00 to 5.00) to see your result.'
+    : null
+}
+
 /** The furthest step the student can open from the stepper. */
 export function maxStep(state: AppState): number {
   if (Object.keys(programErrors(state)).length) return 0
   if (batchError(state) || state.semesters.length === 0) return 1
-  if (Object.keys(gradesIssues(state)).length) return 2
+  if (Object.keys(gradesIssues(state)).length || finalGwaError(state)) return 2
   return 3
 }

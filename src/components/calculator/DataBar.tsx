@@ -3,7 +3,7 @@ import { ArrowCounterClockwise, CheckCircle, DownloadSimple, UploadSimple, Warni
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/dialog'
 import { MAX_BACKUP_BYTES, safeParseImport } from '@/lib/security'
-import { exportFileName } from '@/lib/state'
+import { exportFileName, refreshSemesters } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn, downloadBlob } from '@/lib/utils'
 
@@ -24,7 +24,7 @@ export function DataBar() {
       if (f.size > MAX_BACKUP_BYTES) {
         throw new Error('This file is too large to be a BELaude backup (max 512 KB).')
       }
-      replace(safeParseImport(await f.text()))
+      replace(refreshSemesters(safeParseImport(await f.text())))
       setStatus({ kind: 'ok', text: 'Backup loaded' })
     } catch (e) {
       const msg = e instanceof Error && (e.message.startsWith('This file') || e.message.startsWith('A semester')) ? e.message : 'That file could not be read.'

@@ -16,7 +16,7 @@ import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGr
 import { blankSemester, endedNotDone, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
-import { gradesIssues, ungradedCourses, type SemesterIssues } from '@/lib/validate'
+import { finalGwaError, gradesIssues, ungradedCourses, type SemesterIssues } from '@/lib/validate'
 
 export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const { state, update } = useStore()
@@ -76,6 +76,8 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
   const unitsOff = !finished && !tally.matches
   const unitsError = tried && unitsOff && tally.total !== null ? unitsMessage(tally.sum, tally.total) : null
 
+  const gwaError = tried ? finalGwaError(state) : null
+
   const next = () => {
     setTried((n) => n + 1)
     const found = gradesIssues(state)
@@ -87,6 +89,7 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
       document.getElementById('units-tally')?.scrollIntoView({ block: 'center' })
       return
     }
+    if (finalGwaError(state)) return
     onNext()
   }
 
@@ -207,7 +210,7 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
         onNext={next}
         nextLabel="See my roadmap"
         error={
-          issueCount ? `Check the highlighted ${issueCount === 1 ? 'semester' : `${issueCount} semesters`} before continuing.` : unitsError
+          issueCount ? `Check the highlighted ${issueCount === 1 ? 'semester' : `${issueCount} semesters`} before continuing.` : (unitsError ?? gwaError)
         }
       />
 
@@ -477,12 +480,21 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
   const setCourses = (courses: Course[]) => onChange({ courses, ...(prefilled ? { coursesAuto: false } : {}) })
   const setCourse = (id: string, p: Partial<Course>) => setCourses(s.courses.map((c) => (c.id === id ? { ...c, ...p } : c)))
   const addCourse = () => setCourses([...s.courses, { id: newId('c'), code: '', title: '', units: '3', grade: '', expectedGrade: '' }])
-  const removeCourse = (id: string) => setCourses(s.courses.filter((c) => c.id !== id))
+  const list = useRef<HTMLDivElement>(null)
+  const removeCourse = (id: string) => {
+    const at = s.courses.findIndex((c) => c.id === id)
+    setCourses(s.courses.filter((c) => c.id !== id))
+    // The button goes with its row, so focus moves to the next row's, or to "Add a course" when none is left.
+    requestAnimationFrame(() => {
+      const left = list.current?.querySelectorAll<HTMLElement>('[data-remove-course]')
+      ;(left?.[Math.min(at, left.length - 1)] ?? list.current?.querySelector<HTMLElement>('[data-add-course]'))?.focus()
+    })
+  }
   const graded = s.courses.filter((c) => c.grade).length
   const ungraded = ungradedCourses(s)
 
   return (
-    <div>
+    <div ref={list}>
       {prefilled && s.courses.length > 0 && (
         <p className="mb-4 max-w-[60ch] text-caption text-muted-foreground">
           These courses come from your study plan. Fix any that differ from what you took, then pick your grades. PE and
@@ -505,6 +517,7 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
               <div className={cn('grid grid-cols-[5.5rem_1fr_2.75rem] gap-2 sm:grid-cols-[1fr_5.5rem_7rem_2.75rem]', excluded && 'opacity-60')}>
                 <Input
                   aria-label="Course code"
+                  maxLength={40}
                   aria-describedby={c.title ? `title-${c.id}` : undefined}
                   placeholder="e.g. CMSC 11"
                   className="col-span-3 sm:col-span-1"
@@ -540,7 +553,7 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
                     </option>
                   ))}
                 </NativeSelect>
-                <Button variant="ghost" size="icon" aria-label={`Remove ${name}`} onClick={() => removeCourse(c.id)}>
+                <Button variant="ghost" size="icon" data-remove-course aria-label={`Remove ${name}`} onClick={() => removeCourse(c.id)}>
                   <Trash aria-hidden className="size-4" />
                 </Button>
               </div>
@@ -549,7 +562,7 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
           )
         })}
       </ul>
-      <Button variant="outline" size="sm" className="mt-4" onClick={addCourse}>
+      <Button variant="outline" size="sm" className="mt-4" data-add-course onClick={addCourse}>
         <Plus aria-hidden /> Add a course
       </Button>
       {graded > 0 && ungraded > 0 && !issues?.general && (
