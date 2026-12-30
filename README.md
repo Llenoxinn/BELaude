@@ -1,100 +1,130 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="BELaude logo: a laurel wreath around a rising sun" width="96" height="96" />
+
 # BELaude
 
 **Be loud. Be a laude.**
 
-Compute your University of the Philippines GWA right away, or map the exact semester GWAs you need to graduate Summa, Magna, or Cum laude.
+Compute your UP GWA in seconds, or map the exact semester GWA you need to graduate Summa, Magna, or Cum laude.
 
-**Live site: [belaude.vercel.app](https://belaude.vercel.app/)**
+[**Open BELaude**](https://belaude.vercel.app) · [Report a problem](https://github.com/Llenoxinn/BELaude/issues/new/choose) · [How the rules were checked](docs/up-rules-verification.md)
 
-- **Two tools, one UP rule engine.** Use the **Grade calculator** (`#/gwa`) for instant single-semester or cumulative GWA, or **Check my standing** (`#/calculator`) for a semester-by-semester Latin honors roadmap.
-- **Built for UP standards.** 15 UP Cebu study plans are preloaded (with custom units for any UP campus), plus support for T2 transferees (75% residency rule), shiftees and T1 transferees (CWA), irregular/delayed students, failed (`5.00`) and retaken courses, conditional (`4.00`) removal, and underload exceptions (Revised UP Code Art. 410–414).
-- **Private.** No sign-up, no server, no uploads. Everything runs locally in your browser.
-- **Unofficial.** Made by a UP student. Final honors are determined by the University Registrar.
+[![Live site](https://img.shields.io/badge/live-belaude.vercel.app-00573f)](https://belaude.vercel.app)
+[![CI](https://github.com/Llenoxinn/BELaude/actions/workflows/ci.yml/badge.svg)](https://github.com/Llenoxinn/BELaude/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-8b1335)](LICENSE)
+![React 19](https://img.shields.io/badge/React-19-informational)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-informational)
+![Vite 8](https://img.shields.io/badge/Vite-8-informational)
 
-## Tech stack
+</div>
 
-<p>
-  <a href="https://react.dev"><img src="https://skillicons.dev/icons?i=react" alt="React" height="48" /></a>
-  <a href="https://www.typescriptlang.org"><img src="https://skillicons.dev/icons?i=ts" alt="TypeScript" height="48" /></a>
-  <a href="https://vite.dev"><img src="https://skillicons.dev/icons?i=vite" alt="Vite" height="48" /></a>
-  <a href="https://tailwindcss.com"><img src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind CSS" height="48" /></a>
-  <a href="https://vercel.com"><img src="https://skillicons.dev/icons?i=vercel" alt="Vercel" height="48" /></a>
-  <a href="https://www.python.org"><img src="https://skillicons.dev/icons?i=py" alt="Python" height="48" /></a>
-</p>
+---
 
-| What | Used for |
-| --- | --- |
-| React 19 + TypeScript 5.9 | Application UI |
-| Vite 8 | Dev server and static build |
-| Tailwind CSS 4 | Styling and UP editorial design tokens |
-| Radix UI, Phosphor Icons | Tabs, popovers, dialogs, icons |
-| Vitest | Unit tests for GWA/CWA math, UP policy edge cases, and program data |
-| Web3Forms | In-app reports and feedback (never includes grades) |
-| Vercel | Static site hosting |
-| Python + Pillow | Scripts that build the Braille dot art |
+## Two tools, one UP rule engine
 
-## What it does
+| | **Grade calculator** (`#/gwa`) | **Check my standing** (`#/calculator`) |
+|---|---|---|
+| Answers | "What is my GWA?" | "What do I need next to be a laude?" |
+| You enter | Courses, units and grades | Program, batch year and grades so far |
+| You get | Semester and cumulative GWA to 4 decimals, scholar standing | Target GWA for every remaining semester, scenarios, a shareable roadmap card |
+| Setup | None | About a minute |
 
-- **Standalone Grade Calculator (`#/gwa`):** Enter courses for one or more semesters (or combine a known semester GWA with new courses). Automatically excludes PE, HK, PATHFit, NSTP (CWTS/ROTC/LTS), Residency, DRP, and qualitative grades; handles INC expected grades, 4.00 removal, thesis S grades, and UP Cebu University/College Scholar standing.
-- **Latin Honors Roadmap (`#/calculator`):** Pick your UP Cebu program (or custom units), enrollment path (Regular, T2 Transferee, Shiftee/T1, Irregular/Retaker), batch year, and grades to see per-semester targets, what-if plans, scenarios, and a shareable 1200×630 roadmap card (no name or grades).
-- **Transcript Check:** Graduates can verify BELaude's computed 4-decimal GWA against their official Transcript of Records.
+## Features
 
-## Run it locally
+- **UP rules built in.** NSTP, PE, HK, PATHFit and Residency are left out of the GWA automatically, and so are DRP and qualitative grades. INC can take an expected grade, and thesis S grades resolve at the final grade.
+- **15 UP Cebu study plans preloaded**, plus custom units for any UP campus.
+- **Real student paths.** Regular, T2 transferee (75% residency check), shiftee or T1 transferee (CWA guidance), and irregular or delayed students, including failed (5.00) and retaken courses, 4.00 removal, and underload exceptions.
+- **Honest results.** It never rounds in your favour, labels assumptions, and stays kind when a tier is out of reach.
+- **Private by design.** No account, no server, no uploads. Your grades stay in your browser (`localStorage`), with JSON backup and restore.
+- **Accessible.** Keyboard and screen-reader friendly, 44 px touch targets, WCAG AA contrast, and a Reduce motion switch.
 
-Requires [Node.js](https://nodejs.org) 22 or newer and Git.
+> [!IMPORTANT]
+> BELaude is an unofficial student project. Final honors are determined by the University Registrar.
+
+## Quick start
+
+Requires [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 git clone https://github.com/Llenoxinn/BELaude.git
 cd BELaude
 npm install
-npm run dev
+npm run dev        # serves on http://localhost:5173
 ```
 
-Open the local URL printed by Vite (usually `http://localhost:5173`).
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local dev server |
+| `npm test` | GWA math, UP rules, results and program data tests (Vitest) |
+| `npm run typecheck` | TypeScript check |
+| `npm run build` | Typecheck and static production build in `dist/` |
+| `npm run preview` | Serve `dist/` locally |
 
-### Optional: enable in-app reports
+<details>
+<summary><b>Optional: enable in-app reports</b></summary>
 
-The "Report an error" and "Send feedback" dialogs send through [Web3Forms](https://web3forms.com). Without a key the app works normally, and those dialogs state that reports are disabled.
+The "Report an error" and "Send feedback" dialogs send through [Web3Forms](https://web3forms.com). Without a key the app still works, and those dialogs say that reports are off.
 
-1. Get a free access key at `web3forms.com`.
-2. Copy `.env.example` to `.env.local` and set:
-   ```
-   VITE_WEB3FORMS_KEY=your-access-key
-   ```
+1. Get a free access key at web3forms.com.
+2. Copy `.env.example` to `.env.local` and set `VITE_WEB3FORMS_KEY=your-access-key`.
 3. Restart `npm run dev`.
 
-`.env.local` is gitignored so keys stay out of the repo.
+Reports never include grades.
+</details>
 
-## Scripts
+<details>
+<summary><b>Deploy</b></summary>
 
-```bash
-npm run dev        # local dev server
-npm test           # GWA math, UP rules, results, and program data tests
-npm run typecheck  # TypeScript check
-npm run build      # typecheck + static production build in dist/
-npm run preview    # serve dist/ locally
+Import the repository on [Vercel](https://vercel.com). It detects Vite, builds with `npm run build`, and serves `dist/`. Add `VITE_WEB3FORMS_KEY` under **Settings → Environment Variables**. BELaude uses hash routing (`#/gwa`, `#/calculator`), so any static host works.
+</details>
+
+## How it works
+
+The heart of the roadmap is one formula. With `T` total GWA units, `P` grade points so far and `R` units left:
+
+```
+required average = (cutoff × T − P) ÷ R
 ```
 
-## Deploy
+Targets are rounded down toward the better grade (1.4167 shows as 1.41), so hitting the number shown always keeps the tier. Honors are compared at 4 decimals, so 1.4501 is Cum laude, not Magna.
 
-Import the repository on Vercel. It detects Vite, builds with `npm run build`, and serves `dist/`. Add `VITE_WEB3FORMS_KEY` under **Settings → Environment Variables** and redeploy. Because BELaude uses hash routing (`#/gwa`, `#/calculator`), any static host works.
+| Honor | GWA |
+|---|---|
+| Summa cum laude | 1.2000 or better |
+| Magna cum laude | 1.4500 or better |
+| Cum laude | 1.7500 or better |
 
-## Where things live
+Each rule is traced to the UP Cebu Student Handbook, the UP Cebu Registrar's notes, or the Revised UP Code in [`docs/up-rules-verification.md`](docs/up-rules-verification.md), which also flags what is still unconfirmed.
 
-- `src/lib/gwa.ts`: core GWA/CWA math (required average, per-semester targets, failed/retaken units, scenarios, semestral standing).
-- `src/lib/rules.ts` & `src/data/rules.json`: UP cutoffs, excluded patterns (PE/HK/PATHFit/NSTP), residency thresholds, and grade classification.
-- `src/lib/results.ts`: roadmap builder, T2 75% residency check, Art. 414 underload exemptions, and curriculum/GWA unit tallies.
-- `src/pages/GradeCalculator.tsx`: standalone UP GWA / Grade Calculator (`#/gwa`).
-- `src/pages/Calculator.tsx` & `src/components/calculator/`: 4-step Latin honors roadmap (`#/calculator`).
-- `src/data/programs/ucebu.json`: 15 UP Cebu study plans extracted from `prospectus/`.
-- `docs/up-rules-research.md`: primary-source UP System & UP Cebu policy notes behind the rules engine.
-- `docs/specs/`: feature specifications and task checklists.
-- `docs/plan.md`, `docs/design.md`, `docs/ai-declaration.md`: product plan, visual tokens, and AI disclosure.
+## Project structure
 
-## Add a program or campus
+```
+src/
+  lib/gwa.ts              GWA and CWA math, targets, scenarios, semester standing
+  lib/rules.ts            grade classification and course exclusions
+  lib/results.ts          roadmap builder, residency and underload checks
+  data/rules.json         cutoffs and exclusion rules (edit rules here, not in the UI)
+  data/programs/          UP Cebu study plans (JSON)
+  pages/                  Landing, GradeCalculator (#/gwa), Calculator (#/calculator)
+  components/calculator/  the 4-step roadmap
+tests/                    Vitest suites
+prospectus/               official study plan PDFs the data is checked against
+docs/                     plan, design, UP rules research and verification
+```
+
+## Contributing
+
+Corrections to study plans and rules are the most valuable help.
 
 1. Put the official study plan PDF in `prospectus/`.
-2. Add the program to `src/data/programs/ucebu.json`, or copy `_template.json` for a new campus (list each semester's academic units excluding PE/PATHFit and NSTP).
+2. Add the program to `src/data/programs/ucebu.json`, or copy `_template.json` for another campus. List each semester's academic units without PE and NSTP.
 3. Add its total to `tests/programs.test.ts` and run `npm test`.
 
-See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for branch, commit, and pull request workflow guidelines.
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for branches, commits and pull requests.
+
+## Credits and license
+
+Code is [MIT](LICENSE). Fonts (Geist, Cormorant Garamond, Noto Sans Symbols 2) are SIL OFL 1.1. Study plans belong to the University of the Philippines. Full attributions are in [CREDITS.md](CREDITS.md).
+
+Made by [Llenoxinn](https://github.com/Llenoxinn), a UP student. Not affiliated with or endorsed by the University of the Philippines.
