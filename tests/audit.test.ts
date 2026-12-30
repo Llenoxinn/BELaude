@@ -59,6 +59,14 @@ describe('units tally', () => {
   })
 })
 
+it('units tally counts courses waiting for a grade, but not PE', () => {
+  const t = unitsTally(app(36, [
+    blankSemester(2026, 1, now, { mode: 'courses', courses: [course('A 1', '15', '1.50'), course('B 1', '3', ''), course('PE 1', '2', '')] }),
+    blankSemester(2026, 2, now, { plannedUnits: '18' }),
+  ]))
+  expect(t).toMatchObject({ passedDone: 18, matches: true })
+})
+
 describe('INC and thesis S', () => {
   const rest = blankSemester(2026, 2, now, { plannedUnits: '18' })
 

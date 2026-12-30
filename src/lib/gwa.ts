@@ -302,6 +302,71 @@ export function exampleGrades(target: number, courses = 6): number[] | null {
   return [...Array(better).fill(mix.better), ...Array(courses - better).fill(mix.worse)]
 }
 
+export interface MarginalImpactRow {
+  grade: number
+  points: number
+  deltaFinal: number
+  effect: 'buffer' | 'neutral' | 'offset'
+}
+
+/** How one course of `courseUnits` shifts final GWA relative to staying on `target`. */
+export function marginalCourseImpact(
+  target: number,
+  totalUnits: number,
+  courseUnits = 3,
+  grades: number[] = GRADE_STEPS,
+): MarginalImpactRow[] {
+  if (totalUnits <= 0 || courseUnits <= 0 || !Number.isFinite(target)) return []
+  return grades.map((grade) => {
+    const deltaFinal = ((grade - target) * courseUnits) / totalUnits
+    const effect: MarginalImpactRow['effect'] = Math.abs(deltaFinal) < 0.0005 ? 'neutral' : deltaFinal < 0 ? 'buffer' : 'offset'
+    return { grade, points: grade * courseUnits, deltaFinal, effect }
+  })
+}
+
+export interface GradeMixExample {
+  label: 'Steady' | 'Balanced' | 'Buffer'
+  grades: number[]
+  average: number
+}
+
+/** Up to 3 distinct equal-unit course mixes whose average stays at or below `target`. */
+export function exampleGradeMixes(target: number, courses = 6): GradeMixExample[] {
+  const steady = exampleGrades(target, courses)
+  if (!steady) return []
+  const avg = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length
+  const out: GradeMixExample[] = [{ label: 'Steady', grades: steady, average: avg(steady) }]
+  const seen = new Set([steady.join(',')])
+
+  const pushUnique = (label: GradeMixExample['label'], candidate: number[]) => {
+    const sorted = [...candidate].sort((a, b) => a - b)
+    const key = sorted.join(',')
+    if (seen.has(key) || avg(sorted) > target + 1e-6) return
+    seen.add(key)
+    out.push({ label, grades: sorted, average: avg(sorted) })
+  }
+
+  // Balanced: nudge one strong course up a step and one course down a step (neutral spread)
+  if (steady.length >= 4 && steady[0] > 1 && steady[steady.length - 1] < 3) {
+    const bal = [...steady]
+    bal[0] = Math.max(1, bal[0] - 0.25)
+    bal[bal.length - 1] = Math.min(3, bal[bal.length - 1] + 0.25)
+    pushUnique('Balanced', bal)
+  }
+
+  // Buffer: anchor with a 1.00 to absorb one tougher course (still at or below target)
+  if (steady.length >= 3 && steady[0] > 1) {
+    const buf = [...steady]
+    buf[0] = 1
+    if (buf[buf.length - 1] < 3 && avg([...buf.slice(0, -1), buf[buf.length - 1] + 0.25]) <= target + 1e-6) {
+      buf[buf.length - 1] = Math.min(3, buf[buf.length - 1] + 0.25)
+    }
+    pushUnique('Buffer', buf)
+  }
+
+  return out
+}
+
 // ---------- scenarios ----------
 
 export type ScenarioId = 'best' | 'optimistic' | 'likely' | 'pessimistic' | 'cliff' | 'worst'

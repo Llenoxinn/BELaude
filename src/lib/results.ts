@@ -16,7 +16,7 @@ import {
   type TierStatus,
 } from './gwa'
 import { semesterGwaUnits } from './programs'
-import { isFailingGrade, rules as defaultRules, type HonorTier, type Rules, type TierId } from './rules'
+import { classifyCourse, isFailingGrade, rules as defaultRules, type HonorTier, type Rules, type TierId } from './rules'
 import { activeProgram, parseNumber, semesterLabel, sortSemesters, totalUnits, type AppState, type Semester } from './state'
 
 export interface TierResult {
@@ -354,10 +354,14 @@ export function unitsTally(app: AppState): {
   matches: boolean
 } {
   const res = computeResults(app)
-  // A finished semester still waiting for its GWA to be typed already has its units.
+  // A finished semester still waiting for its GWA or course grades to be typed already has its units.
   const waiting = app.semesters
-    .filter((s) => s.status === 'done' && s.mode === 'gwa' && parseNumber(s.gwa) === null)
-    .reduce((a, s) => a + Math.max(0, parseNumber(s.units) ?? 0), 0)
+    .filter((s) => s.status === 'done')
+    .flatMap((s) => {
+      if (s.mode === 'gwa') return parseNumber(s.gwa) === null ? [parseNumber(s.units) ?? 0] : []
+      return courseInputs(s).filter((c) => !c.grade && classifyCourse(c).kind === 'pending').map((c) => c.units ?? 0)
+    })
+    .reduce((a, u) => a + Math.max(0, u), 0)
   const done = res.U + res.pendingUnits + waiting
   const passedDone = Math.max(0, res.U - res.failedUnits) + res.pendingUnits + waiting
   const planned = app.semesters.filter((s) => s.status === 'upcoming').reduce((a, s) => a + (parseNumber(s.plannedUnits) ?? 0), 0)

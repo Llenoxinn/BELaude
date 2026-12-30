@@ -115,7 +115,7 @@ export function GradeCalculator() {
   }
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 sm:pt-12">
+    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 sm:pt-12', overall.gwa !== null && 'max-lg:pb-24')}>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div>
           <h1 className="text-[2rem] leading-[1.1] sm:text-[2.75rem]">Grade calculator</h1>
@@ -262,6 +262,24 @@ export function GradeCalculator() {
           setTerms(initialQuickTerms())
         }}
       />
+
+      {overall.gwa !== null && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pt-3 backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-label text-muted-foreground">{terms.length === 1 ? 'Semester GWA' : 'Cumulative GWA'}</p>
+              <p className="font-display text-2xl leading-none text-up-maroon tabular">{fmt.gwa(overall.gwa)}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {tier && <Badge tone={TIER_TONE[tier.id]}>{tier.short}</Badge>}
+              <Button variant="outline" size="sm" onClick={copySummary}>
+                <Copy aria-hidden className="size-4" />
+                {copied ? 'Copied' : 'Copy'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
@@ -291,14 +309,14 @@ function TermCard({
     onChange({ courses: term.courses.length > 1 ? term.courses.filter((c) => c.id !== id) : [blankQuickCourse()] })
 
   return (
-    <Card className="p-5 sm:p-6">
+    <Card className="p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
           <Input
             aria-label={`Name for semester ${index + 1}`}
             value={term.name}
             onChange={(e) => onChange({ name: e.target.value })}
-            className="h-9 w-44 border-transparent px-2 text-lg font-semibold hover:border-border focus-visible:border-up-maroon"
+            className="h-11 w-40 border-transparent px-2 text-lg font-semibold hover:border-border focus-visible:border-up-maroon sm:h-10 sm:w-44"
           />
           <div role="group" aria-label={`Term type for ${term.name}`} className="inline-flex rounded-[7px] border border-input p-0.5">
             {(['regular', 'midyear'] as const).map((kind) => (
@@ -308,7 +326,7 @@ function TermCard({
                 aria-pressed={term.kind === kind}
                 onClick={() => onChange({ kind })}
                 className={cn(
-                  'min-h-8 pointer-coarse:min-h-11 rounded-[4px] px-2.5 text-caption transition-colors duration-150',
+                  'min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150 sm:min-h-9 pointer-coarse:min-h-11 sm:px-2.5',
                   term.kind === kind ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -410,7 +428,7 @@ function TermCard({
                       <NativeSelect
                         id={`q-rem-${c.id}`}
                         value={c.expectedGrade}
-                        className="w-56 tabular"
+                        className="w-full tabular sm:w-56"
                         onChange={(e) => setCourse(c.id, { expectedGrade: e.target.value })}
                       >
                         <option value="">Pending (4.00)</option>

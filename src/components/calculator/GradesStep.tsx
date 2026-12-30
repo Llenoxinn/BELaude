@@ -17,7 +17,7 @@ import { MAX_COURSES_PER_SEMESTER, MAX_SEMESTERS } from '@/lib/security'
 import { blankSemester, endedNotDone, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
-import { gradesIssues, type SemesterIssues } from '@/lib/validate'
+import { gradesIssues, ungradedCourses, type SemesterIssues } from '@/lib/validate'
 
 export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const { state, update } = useStore()
@@ -49,7 +49,7 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
     patch(sem.id, {
       status: value ? 'done' : 'upcoming',
       units: sem.units || sem.plannedUnits,
-      mode: value && sem.courses.length && !sem.gwa ? 'courses' : sem.mode,
+      mode: value && sem.courses.some((c) => c.grade) && !sem.gwa ? 'courses' : sem.mode,
     })
     setMoved(sem.id)
   }
@@ -100,8 +100,8 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
           Your grades so far
         </CardTitle>
         <CardDescription>
-          For each finished semester, enter its <Term tip={GLOSSARY.GWA}>GWA</Term>. Not sure of it? Enter each course
-          instead and BELaude works it out.
+          For each finished semester, enter its <Term tip={GLOSSARY.GWA}>GWA</Term>. Not sure of it? Switch to
+          Enter each course, pick your grades, and BELaude works it out.
         </CardDescription>
       </CardHeader>
 
@@ -265,7 +265,7 @@ function SemesterControls({ label, isDone, onDone, onRemove }: { label: string; 
             aria-pressed={isDone === v}
             onClick={() => onDone(v)}
             className={cn(
-              'min-h-9 pointer-coarse:min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150',
+              'min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150 sm:min-h-9 pointer-coarse:min-h-11',
               isDone === v ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -305,56 +305,58 @@ function UpcomingRow({
   return (
     <li
       id={`sem-${s.id}`}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[1fr_9rem_auto]"
+      className="grid grid-cols-1 items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[1fr_9rem_auto]"
     >
-      <div>
+      <div className="min-w-0">
         <h3 className="text-lg leading-tight">{label}</h3>
         {s.yearLabel && <p className="text-caption text-muted-foreground">{s.yearLabel}</p>}
         {endedNotDone(s, new Date()) && <p className="text-caption text-up-maroon">Ended. Mark it Done once your grades are out.</p>}
       </div>
-      <div className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-        <label htmlFor={id} className="sr-only">
-          Expected units for {label}
-        </label>
-        <div className="relative">
-          <Input
-            id={id}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="18"
-            className="pr-14 tabular"
-            value={s.plannedUnits}
-            aria-invalid={!!error}
-            aria-describedby={error ? `${id}-error` : PLANNED_HINT}
-            onChange={(e) => onChange({ plannedUnits: e.target.value, plannedAuto: false })}
-          />
-          <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-caption text-muted-foreground">
-            units
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:contents">
+        <div className="w-32 shrink-0 sm:col-start-2 sm:row-start-1 sm:w-auto">
+          <label htmlFor={id} className="sr-only">
+            Expected units for {label}
+          </label>
+          <div className="relative">
+            <Input
+              id={id}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="18"
+              className="pr-14 tabular"
+              value={s.plannedUnits}
+              aria-invalid={!!error}
+              aria-describedby={error ? `${id}-error` : PLANNED_HINT}
+              onChange={(e) => onChange({ plannedUnits: e.target.value, plannedAuto: false })}
+            />
+            <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-caption text-muted-foreground">
+              units
+            </span>
+          </div>
+          {error && (
+            <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-caption text-up-maroon">
+              <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {error}
+            </p>
+          )}
         </div>
-        {error && (
-          <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-caption text-up-maroon">
-            <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {error}
-          </p>
-        )}
-      </div>
-      <div className="col-start-2 row-start-1 sm:col-start-3">
-        <SemesterControls label={label} isDone={false} onDone={onDone} onRemove={onRemove} />
+        <div className="sm:col-start-3 sm:row-start-1">
+          <SemesterControls label={label} isDone={false} onDone={onDone} onRemove={onRemove} />
+        </div>
       </div>
       {isLight && (
-        <div className="col-span-2 sm:col-span-3">
+        <div className="sm:col-span-3">
           {isTerminal ? (
             <p className="text-caption text-muted-foreground">
               Final graduating semester: underloads are exempt under UP Code Art. 414.
             </p>
           ) : (
-            <label className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 text-caption text-muted-foreground">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-caption text-muted-foreground">
               <input
                 type="checkbox"
                 checked={Boolean(s.underloadExcused)}
                 onChange={(e) => onChange({ underloadExcused: e.target.checked })}
-                className="size-4 accent-up-maroon"
+                className="size-4 shrink-0 accent-up-maroon"
               />
               Approved underload permit (below {minLoad} units)
             </label>
@@ -456,7 +458,7 @@ function SemesterBlock({
             <button
               type="button"
               onClick={() => setRevealFailed(true)}
-              className="mt-3 inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-caption text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+              className="mt-3 inline-flex min-h-11 items-center text-caption text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
             >
               Had a failed (5.00) subject this semester?
             </button>
@@ -477,19 +479,29 @@ function courseInput(c: Course) {
 }
 
 function CourseTable({ semester: s, issues, onChange }: { semester: Semester; issues?: SemesterIssues; onChange: (p: Partial<Semester>) => void }) {
-  const setCourse = (id: string, p: Partial<Course>) => onChange({ courses: s.courses.map((c) => (c.id === id ? { ...c, ...p } : c)) })
-  const addCourse = () =>
-    onChange({ courses: [...s.courses, { id: newId('c'), code: '', title: '', units: '3', grade: '', expectedGrade: '' }] })
-  const removeCourse = (id: string) => onChange({ courses: s.courses.filter((c) => c.id !== id) })
+  const prefilled = s.coursesAuto !== undefined
+  // Once touched, the list is the student's: a rebuild must not put the study plan's version back.
+  const setCourses = (courses: Course[]) => onChange({ courses, ...(prefilled ? { coursesAuto: false } : {}) })
+  const setCourse = (id: string, p: Partial<Course>) => setCourses(s.courses.map((c) => (c.id === id ? { ...c, ...p } : c)))
+  const addCourse = () => setCourses([...s.courses, { id: newId('c'), code: '', title: '', units: '3', grade: '', expectedGrade: '' }])
+  const removeCourse = (id: string) => setCourses(s.courses.filter((c) => c.id !== id))
+  const graded = s.courses.filter((c) => c.grade).length
+  const ungraded = ungradedCourses(s)
 
   return (
     <div>
+      {prefilled && s.courses.length > 0 && (
+        <p className="mb-4 max-w-[60ch] text-caption text-muted-foreground">
+          These courses come from your study plan. Fix any that differ from what you took, then pick your grades. PE and
+          NSTP are left out because they don’t count in your GWA.
+        </p>
+      )}
       <div className="hidden grid-cols-[1fr_5.5rem_7rem_2.75rem] gap-2 pb-2 sm:grid" aria-hidden>
         <span className="meta-label">Course</span>
         <span className="meta-label">Units</span>
         <span className="meta-label">Grade</span>
       </div>
-      <ul className="space-y-3 sm:space-y-2">
+      <ul className={cn('space-y-3', prefilled ? 'space-y-5 sm:space-y-4' : 'sm:space-y-2')}>
         {s.courses.map((c) => {
           const t = classifyCourse(courseInput(c))
           const excluded = t.kind === 'excluded' && !['Dropped'].includes(t.label) && !t.label.startsWith('Grade')
@@ -500,11 +512,18 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
               <div className={cn('grid grid-cols-[5.5rem_1fr_2.75rem] gap-2 sm:grid-cols-[1fr_5.5rem_7rem_2.75rem]', excluded && 'opacity-60')}>
                 <Input
                   aria-label="Course code"
+                  aria-describedby={c.title ? `title-${c.id}` : undefined}
                   placeholder="e.g. CMSC 11"
                   className="col-span-3 sm:col-span-1"
                   value={c.code}
-                  onChange={(e) => setCourse(c.id, { code: e.target.value })}
+                  // The title belongs to the study plan's course, so it goes once the code changes.
+                  onChange={(e) => setCourse(c.id, { code: e.target.value, title: '' })}
                 />
+                {c.title && (
+                  <p id={`title-${c.id}`} className="col-span-3 -mt-1 text-caption text-muted-foreground sm:order-last sm:col-span-4">
+                    {c.title}
+                  </p>
+                )}
                 <div className="relative">
                   <Input
                     aria-label={`Units for ${name}`}
@@ -542,6 +561,11 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
       </Button>
       {s.courses.length >= MAX_COURSES_PER_SEMESTER && (
         <p className="mt-2 text-caption text-muted-foreground">A semester can hold up to {MAX_COURSES_PER_SEMESTER} courses.</p>
+      )}
+      {graded > 0 && ungraded > 0 && !issues?.general && (
+        <p className="mt-3 text-caption text-muted-foreground">
+          {ungraded === 1 ? '1 course has' : `${ungraded} courses have`} no grade yet, so {ungraded === 1 ? 'it isn’t' : 'they aren’t'} in this GWA. Remove any you didn’t take.
+        </p>
       )}
       {issues?.general && (
         <p role="alert" className="mt-3 text-caption text-up-maroon">
@@ -589,7 +613,7 @@ function CourseNote({
     return (
       <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
         <label htmlFor={`rem-${c.id}`}>Removal status:</label>
-        <NativeSelect id={`rem-${c.id}`} value={c.expectedGrade} className="w-56 tabular" onChange={(e) => onExpected(e.target.value)}>
+        <NativeSelect id={`rem-${c.id}`} value={c.expectedGrade} className="w-full tabular sm:w-56" onChange={(e) => onExpected(e.target.value)}>
           <option value="">Pending (4.00)</option>
           {REMOVAL_GRADES.map((g) => (
             <option key={g} value={g}>
@@ -639,16 +663,18 @@ function SemesterSummary({
     s.mode === 'gwa'
       ? semesterTotals({ mode: 'gwa', gwa: parseNumber(s.gwa), units: parseNumber(s.units), failedUnits: parseNumber(s.failedUnits ?? '') })
       : semesterTotals({ mode: 'courses', courses: s.courses.map(courseInput) })
+  // Halfway through a prefilled list, the load looks light and the GWA isn't final: hold the verdicts.
+  const partial = s.mode === 'courses' && ungradedCourses(s) > 0
   const failing =
     s.mode === 'courses' ? s.courses.some((c) => isFailingGrade(c.grade, rules, c.expectedGrade)) : totals.failedUnits > 0
   const standing = semestralStanding(totals.gwa, totals.units, s.term === 3 ? 'midyear' : 'regular', failing, rules, {
-    hasPendingInc: totals.pendingInc > 0,
+    hasPendingInc: totals.pendingInc > 0 || partial,
     minUnits: minLoad,
   })
 
   if (totals.gwa === null) return null
   const carried = carriedUnits(totals)
-  const underload = s.term !== 3 && carried < minLoad - 1e-9
+  const underload = !partial && s.term !== 3 && carried < minLoad - 1e-9
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm">
@@ -674,12 +700,12 @@ function SemesterSummary({
               <p>
                 {fmt.units(carried)} units is below the {minLoad}-unit normal load for this term (excluding PE, HK, PATHFit, and NSTP). An unexcused underload can cost Latin honors.
               </p>
-              <label className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 text-foreground">
+              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-foreground">
                 <input
                   type="checkbox"
                   checked={Boolean(s.underloadExcused)}
                   onChange={(e) => onExcuse(e.target.checked)}
-                  className="size-4 accent-up-maroon"
+                  className="size-4 shrink-0 accent-up-maroon"
                 />
                 I had an approved underload permit for this semester
               </label>

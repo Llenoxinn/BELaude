@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { CheckCircle, Flag, DownloadSimple, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
 import { SemesterChart } from './SemesterChart'
+import { SensitivitySection } from './Sensitivity'
 import { ExampleSemester, GwaScale, MiniScale, PointsBudget, type ScaleMarker } from './Visuals'
-import { GrowthSunflower, Laurel, stageName, useRolling } from '@/components/ascii'
+import { useRolling } from '@/components/ascii'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { fmt, mixHint, statusCopy, type Tone } from '@/lib/copy'
 import { useMotion } from '@/lib/motion'
 import { computeResults, type Results, type TierResult } from '@/lib/results'
+import { buildRoadmapStats, exportFileStem, renderRoadmapDoc } from '@/lib/roadmapExport'
 import { rules } from '@/lib/rules'
 import { canShare, renderShareCard } from '@/lib/shareCard'
 import { ReportButton } from '@/components/ReportDialog'
@@ -152,6 +155,14 @@ export function ResultsView({ onEdit }: { onEdit: (step: number) => void }) {
           <div className="mt-6">
             <PointsBudget tierName={focus!.tier.name} cutoff={focus!.tier.maxGwa} T={res.T} P={res.P} U={res.U} R={res.R} seq={6} />
           </div>
+          <div className="mt-6">
+            <SensitivitySection
+              target={focus!.plan.required!}
+              totalUnits={res.T}
+              tierName={focus!.tier.short}
+              tierCutoff={focus!.tier.maxGwa}
+            />
+          </div>
         </section>
       )}
 
@@ -168,8 +179,9 @@ export function ResultsView({ onEdit }: { onEdit: (step: number) => void }) {
       )}
 
       {/* Actions */}
-      <section aria-label="Actions" className="seq-item flex flex-wrap gap-3 border-t border-border pt-8" style={seq(8)}>
+      <section aria-label="Actions" className="seq-item flex flex-wrap gap-3 border-t border-border pt-8 print:hidden" style={seq(8)}>
         <ShareButton res={res} />
+        <ExportMenu res={res} programName={activeProgram(state)?.name ?? 'Own numbers'} />
         <Button variant="outline" onClick={() => onEdit(2)}>
           <PencilSimple aria-hidden /> Edit grades
         </Button>
@@ -291,10 +303,10 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
           ) : (
             <>
               <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-display text-[4.5rem] leading-none tracking-[-0.03em] text-up-maroon tabular sm:text-[5.5rem]">
+                <span className="font-display text-[3.25rem] leading-none tracking-[-0.03em] text-up-maroon tabular sm:text-[5.5rem]">
                   {fmt.target(shown)}
                 </span>
-                <span className="font-display text-2xl">or better</span>
+                <span className="font-display text-xl sm:text-2xl">or better</span>
               </div>
               <p className="mt-3 text-body-sm">
                 as your <strong className="font-medium">semester GWA</strong> in{' '}
@@ -312,20 +324,16 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
   )
 }
 
-function Progress({ res, skip }: { res: Results; skip: boolean }) {
+function Progress({ res }: { res: Results; skip: boolean }) {
   const progress = res.T ? res.U / res.T : 0
   const still = res.state === 'none'
-  const label = still
-    ? `Sunflower, still growing: ${fmt.units(res.U)} of ${fmt.units(res.T)} units completed`
-    : `Sunflower ${stageName(progress)}: ${fmt.units(res.U)} of ${fmt.units(res.T)} units completed`
   return (
     <div className="flex flex-col items-center gap-3 self-center justify-self-center">
-      <GrowthSunflower progress={progress} label={label} stillGrowing={still} delay={skip ? 0 : 800} skip={skip} />
-      <div className="w-40">
+      <div className="w-44">
         <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-neutral-tint">
           <div className="h-full origin-left bg-up-green" style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
         </div>
-        <p className="mt-1.5 text-center meta-label">{still ? 'Still growing · ' : ''}{fmt.units(res.U)} of {fmt.units(res.T)} units done</p>
+        <p className="mt-2 text-center meta-label">{still ? 'Still growing · ' : ''}{fmt.units(res.U)} of {fmt.units(res.T)} units done</p>
       </div>
     </div>
   )
@@ -372,7 +380,7 @@ function FinalOutcome({ res, onEdit }: { res: Results; onEdit: () => void }) {
   return (
     <div className="rounded-xl border border-border p-6 sm:p-8">
       <p className="meta-label">{res.upcoming.length > 0 ? 'Your GWA so far' : 'Your final GWA'}</p>
-      <p className="mt-2 font-display text-[4.5rem] leading-none text-up-maroon tabular">
+      <p className="mt-2 font-display text-[3.25rem] leading-none text-up-maroon tabular sm:text-[4.5rem]">
         {res.cumulativeGwa !== null ? fmt.gwa(res.cumulativeGwa) : 'n/a'}
       </p>
       {res.main && <p className="mt-3 font-display text-2xl">{res.main.tier.name} range</p>}
@@ -514,11 +522,9 @@ function TierCard({ tier, focused, onSelect }: { tier: TierResult; focused: bool
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <Laurel active={focused}>
-          <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-body-sm font-semibold', TIER_TAG[tier.tier.id])}>
-            {tier.tier.short}
-          </span>
-        </Laurel>
+        <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-body-sm font-semibold', TIER_TAG[tier.tier.id])}>
+          {tier.tier.short}
+        </span>
       </span>
       {/* Buttons only take phrasing content, so the pairs are spans, not a <dl> */}
       <span className="mt-3 grid grid-cols-2 gap-3 text-caption sm:block sm:space-y-2">
@@ -580,12 +586,16 @@ function Roadmap({ res, focus, onPlan }: { res: Results; focus: TierResult; onPl
                 <TargetCell target={t.target} planned={t.planned} />
               </div>
               <div className="justify-self-end sm:justify-self-stretch">
+                <label htmlFor={`whatif-input-${u.semester.id}`} className="mb-1 block text-right text-label text-muted-foreground sm:hidden">
+                  What if I get
+                </label>
                 <div className="flex items-center gap-1">
                   <Input
+                    id={`whatif-input-${u.semester.id}`}
                     aria-label={`What if I get this semester GWA in ${u.label}`}
                     inputMode="decimal"
                     placeholder="e.g. 1.25"
-                    className="h-10 w-24 tabular"
+                    className="h-11 w-24 tabular sm:h-10"
                     value={raw}
                     aria-invalid={invalid}
                     aria-describedby={invalid ? `whatif-${u.semester.id}` : undefined}
@@ -693,6 +703,72 @@ function ScenarioList({ res }: { res: Results }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+function ExportMenu({ res, programName }: { res: Results; programName: string }) {
+  const [open, setOpen] = useState(false)
+  const [status, setStatus] = useState('')
+  const stem = exportFileStem(res)
+
+  const saveJson = () => {
+    const data = buildRoadmapStats(res, programName)
+    downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `${stem}.json`)
+    setStatus('Roadmap JSON exported.')
+    setOpen(false)
+  }
+
+  const saveDoc = () => {
+    const html = renderRoadmapDoc(res, programName)
+    downloadBlob(new Blob([html], { type: 'application/msword;charset=utf-8' }), `${stem}.doc`)
+    setStatus('Roadmap document exported.')
+    setOpen(false)
+  }
+
+  const printPdf = () => {
+    setOpen(false)
+    setStatus('Opened print dialog for PDF export.')
+    requestAnimationFrame(() => window.print())
+  }
+
+  return (
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline">
+            <DownloadSimple aria-hidden /> Export roadmap
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-56 p-1.5">
+          <div className="flex flex-col">
+            <button
+              type="button"
+              onClick={saveJson}
+              className="flex min-h-11 items-center rounded-sm px-3 text-left text-body-sm hover:bg-surface-alt"
+            >
+              Export as JSON (.json)
+            </button>
+            <button
+              type="button"
+              onClick={saveDoc}
+              className="flex min-h-11 items-center rounded-sm px-3 text-left text-body-sm hover:bg-surface-alt"
+            >
+              Export as Doc (.doc)
+            </button>
+            <button
+              type="button"
+              onClick={printPdf}
+              className="flex min-h-11 items-center rounded-sm px-3 text-left text-body-sm hover:bg-surface-alt"
+            >
+              Save as PDF (print)
+            </button>
+          </div>
+        </PopoverContent>
+      </Popover>
+      <span role="status" className="sr-only">
+        {status}
+      </span>
+    </>
   )
 }
 

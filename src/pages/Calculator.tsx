@@ -36,9 +36,9 @@ export function Calculator() {
   const wideGrades = step === 2 && (doneCount >= 2 || upcomingCount >= 2)
 
   return (
-    // Widen on laptops only when there are at least 2 semesters in a group to sit side by side
-    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12', wideGrades && 'lg:max-w-6xl')}>
-      <div className="mx-auto max-w-3xl">
+    // Widen on laptops when there are 2+ semesters side by side, or on the roadmap step
+    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12', (wideGrades || step === 3) && 'lg:max-w-6xl')}>
+      <div className="mx-auto max-w-3xl print:hidden">
         {started && (
           <div className="mb-3 flex justify-end">
             <StartOver prominent />

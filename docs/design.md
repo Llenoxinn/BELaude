@@ -280,7 +280,7 @@ shadcn is used as the base but **overridden** so it doesn't look like the defaul
 Immediate zero-wizard UP GWA calculator with multi-semester support, regular/midyear toggle, automatic PE/HK/PATHFit/NSTP/DRP exclusions, INC & 4.00 removal pickers, sticky 4-decimal GWA + standing summary, copy-to-clipboard with icon cross-fade, and separate localStorage (`belaude:quick-gwa:v1`).
 
 ### 5.2 Calculator (stepper)
-Steps: Program, Batch, Grades, Results. Each step is one card with one decision. Autosave to the device with a quiet "Saved on this device" note and Export/Import buttons. Grade-by-grade entry is a compact table: Course, Units, Grade. NSTP and PE rows appear greyed with the note "Not counted in GWA".
+Steps: Program, Batch, Grades, Results. Each step is one card with one decision. Autosave to the device with a quiet "Saved on this device" note and Export/Import buttons. Grade-by-grade entry is a compact table: Course, Units, Grade. Courses, titles and units come prefilled from the study plan, so the student only fixes what differs and picks grades; NSTP and PE are left out of that list, and if a student types one in it appears greyed with the note "Not counted in GWA". The underload note and scholar badge wait until every listed course has a grade.
 
 ### 5.3 Results (the main screen)
 Order, top to bottom:

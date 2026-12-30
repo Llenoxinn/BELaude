@@ -25,6 +25,14 @@ export function batchError(state: AppState, now = new Date()): string | null {
   return null
 }
 
+/** Courses that would count in the GWA but have no grade yet. */
+export function ungradedCourses(s: Semester): number {
+  return s.courses.filter((c) => {
+    const t = classifyCourse({ code: c.code, units: parseNumber(c.units), grade: c.grade, countsInGWA: c.countsInGWA })
+    return t.kind === 'pending' && t.reason === 'blank'
+  }).length
+}
+
 export interface SemesterIssues {
   gwa?: string
   units?: string
@@ -64,6 +72,11 @@ export function semesterIssues(s: Semester): SemesterIssues | null {
     }
     if (Object.keys(courses).length) issues.courses = courses
     if (graded === 0) issues.general = 'Add a grade for at least one course, or switch to entering your GWA.'
+    else {
+      // A blank row would drop out of the GWA unnoticed, most of all for graduates, whose units aren't tallied.
+      const blank = ungradedCourses(s)
+      if (blank) issues.general = `${blank === 1 ? '1 course has' : `${blank} courses have`} no grade yet. Pick a grade, or remove any you didn’t take.`
+    }
   }
   return Object.keys(issues).length ? issues : null
 }

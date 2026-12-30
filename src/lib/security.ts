@@ -148,6 +148,7 @@ export function safeParseImport(text: string): AppState {
       ...(typeof item.underloadExcused === 'boolean' ? { underloadExcused: item.underloadExcused } : {}),
       ...(typeof item.unitsAuto === 'boolean' ? { unitsAuto: item.unitsAuto } : {}),
       ...(typeof item.plannedAuto === 'boolean' ? { plannedAuto: item.plannedAuto } : {}),
+      ...(typeof item.coursesAuto === 'boolean' ? { coursesAuto: item.coursesAuto } : {}),
       ...(typeof item.extra === 'boolean' ? { extra: item.extra } : {}),
     }
   })
