@@ -2,10 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { href } from '@/lib/router'
-
-const SEEN_KEY = 'belaude:whats-new'
-/** Change this with the text below to show the dialog again after a later release. */
-const RELEASE = '2'
+import { markNewsSeen, newsUnseen } from '@/lib/whatsNew'
 
 const NEWS: [string, string][] = [
   ['Compute your GWA on its own.', 'Add your courses and grades for one semester or all of them. PE and NSTP are left out for you.'],
@@ -19,20 +16,12 @@ const NEWS: [string, string][] = [
   ['Your grades are safer.', 'Refreshing no longer loses your last edit, and removing a semester asks you first.'],
 ]
 
-function unseen(): boolean {
-  try {
-    return localStorage.getItem(SEEN_KEY) !== RELEASE
-  } catch {
-    return false // can't be remembered, so it would come back on every visit
-  }
-}
-
 /** Release notes, shown once per device. `ready` holds them back until the intro is over. */
 export function WhatsNew({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (!ready || !unseen()) return
+    if (!ready || !newsUnseen()) return
     // A short pause, so the tap that skips the intro can't also close this
     const t = window.setTimeout(() => setOpen(true), 400)
     return () => window.clearTimeout(t)
@@ -40,11 +29,7 @@ export function WhatsNew({ ready }: { ready: boolean }) {
 
   const close = () => {
     setOpen(false)
-    try {
-      localStorage.setItem(SEEN_KEY, RELEASE)
-    } catch {
-      // storage full: it shows again next visit
-    }
+    markNewsSeen()
   }
 
   return (

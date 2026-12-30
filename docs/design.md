@@ -292,7 +292,7 @@ Immediate zero-wizard UP GWA calculator with multi-semester support, regular/mid
 **Grade card** (`GradeCardDialog.tsx`, `src/lib/gradeCard.ts`): a canvas poster with one huge GWA and the engraved sunflower bleeding off the right edge. Four sizes, four UP color styles, PNG/JPG/PDF, and the phone's share sheet where supported. Text with digits is set in Geist because Young Serif's old-style 1 reads as an I. It may show University/College Scholar, never a Latin honor, and says "Estimated GWA" when an expected INC grade is counted.
 
 ### 5.1c What's new (`WhatsNew.tsx`)
-Release notes in a dialog, once per device (`belaude:whats-new`), after the intro ends. For a later release, change the text and bump `RELEASE`.
+Release notes in a dialog, once per device (`belaude:whats-new`), after the intro ends. For a later release, change the text and bump `RELEASE` in `src/lib/whatsNew.ts`.
 
 ### 5.2 Calculator (stepper)
 Steps: Program, Batch, Grades, Results. Each step is one card with one decision. Autosave to the device with a quiet "Saved on this device" note and Export/Import buttons. Grade-by-grade entry is a compact table: Course, Units, Grade. Courses, titles and units come prefilled from the study plan, so the student only fixes what differs and picks grades; NSTP and PE are left out of that list, and if a student types one in it appears greyed with the note "Not counted in GWA". The underload note and scholar badge wait until every listed course has a grade.
