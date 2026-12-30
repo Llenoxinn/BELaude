@@ -14,9 +14,6 @@
   --up-green: #00573f;
   --up-gold: #f5b21a;
   --up-black: #111111;
-  /* From the UP sablay: the painted gold of its baybayin figure and the navy squares of its border */
-  --logo-gold: #f5c211;
-  --sablay-navy: #2f4f7f;
 
   /* Utopian Scholastic, after old printed encyclopedias: white pages, an engraved sky, green-black ink */
   --bg: #fcfcfa;
@@ -294,18 +291,6 @@
     transform: rotate(2deg);
   }
 }
-@keyframes slide-from-left {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-}
-@keyframes slide-from-right {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-}
 @keyframes nudge {
   0%,
   50%,
@@ -435,13 +420,6 @@ html[data-hidden='true'] .ambient,
   animation: none;
 }
 
-.laurel-left {
-  animation: slide-from-left 300ms var(--ease-out) both;
-}
-.laurel-right {
-  animation: slide-from-right 300ms var(--ease-out) both;
-}
-
 .step-in {
   animation: step-in var(--dur-base) var(--ease-out) both;
 }
@@ -536,7 +514,6 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
   }
 }
 
-/* Sky behind SkyCanvas: the same blues as the shader, shown if WebGL is unavailable */
 /* Paper grain over the whole page, like a printed prospectus. Fixed and click-through, so it is
    painted once and never repainted on scroll. */
 body::after {

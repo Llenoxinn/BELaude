@@ -476,14 +476,3 @@ export const TOWER: ArtFrame = {
   ]
 }
 
-export const LAUREL_LEFT: string[] = [
-  "⣲⣀⡀⠀⠀⠀",
-  "⠾⢿⣥⡄⠀⠀",
-  "⠀⠘⢻⣾⣆⡀"
-]
-
-export const LAUREL_RIGHT: string[] = [
-  "⠀⠀⠀⢀⣀⣖",
-  "⠀⠀⢠⣬⡿⠷",
-  "⢀⣰⣷⡟⠃⠀"
-]

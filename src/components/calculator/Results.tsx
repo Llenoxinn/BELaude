@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { CheckCircle, Flag, DownloadSimple, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
 import { SemesterChart } from './SemesterChart'
 import { ExampleSemester, GwaScale, MiniScale, PointsBudget, type ScaleMarker } from './Visuals'
-import { GrowthSunflower, Laurel, stageName, useRolling } from '@/components/ascii'
+import { GrowthSunflower, stageName, useRolling } from '@/components/ascii'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -515,11 +515,9 @@ function TierCard({ tier, focused, onSelect }: { tier: TierResult; focused: bool
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <Laurel active={focused}>
-          <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-body-sm font-semibold', TIER_TAG[tier.tier.id])}>
-            {tier.tier.short}
-          </span>
-        </Laurel>
+        <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-body-sm font-semibold', TIER_TAG[tier.tier.id])}>
+          {tier.tier.short}
+        </span>
       </span>
       {/* Buttons only take phrasing content, so the pairs are spans, not a <dl> */}
       <span className="mt-3 grid grid-cols-2 gap-3 text-caption sm:block sm:space-y-2">

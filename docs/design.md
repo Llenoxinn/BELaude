@@ -7,6 +7,7 @@
 > - **Logo:** the original sunflower, redrawn as an engraved print: hatched petals, stippled golden-angle seeds, a rough printed edge (`LogoMark.tsx`, `public/favicon.svg`). No laurels.
 > - **Landing:** centred cover (headline, 2 CTAs, the honor ceilings), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, the developer note set like a letter, a closing sage band. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
 > - **Not used:** drawn objects or mascots, icon tiles, campus photos, the sablay line, laurels, and anything resembling the UP Seal, UP logo or Oblation (registered marks, OVPAA Memo 2025-99). The site says it is not affiliated with UP.
+> - Older sections below that describe laurels, the Oblation figure, `SablayLine`, Departure Mono or the cloud sky are superseded by this block and kept only as history.
 > - **Still open:** photo cut-out objects collaged around the title, like the reference covers.
 
 Direction: **white-dominant, minimalist, editorial.** The UP brandbook palette appears as small, deliberate accents on a clean white page. It follows the "premium utilitarian minimalism" approach (document-like pages, thin borders, generous whitespace, almost no shadows). It is deliberately **not** a flashy, animation-heavy, trendy-landing-page style.
