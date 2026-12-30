@@ -35,6 +35,7 @@ Compute your UP GWA in seconds, or map the exact semester GWA you need to gradua
 - **Transcript check.** Graduates can check BELaude's 4-decimal GWA against their official Transcript of Records.
 - **Figures and exports.** A projection envelope, a `3u/4u/5u` course sensitivity matrix, a shareable 1200×630 roadmap card (no name or grades), and `.json`, `.doc` and print-to-PDF exports.
 
+- **Grade cards.** Save a semester as a Story, Post, Square or 6 × 4 in postcard, in four colors, as PNG, JPG or PDF. Drawn on the device; name and course grades are off by default.
 - **UP rules built in.** NSTP, PE, HK, PATHFit and Residency are left out of the GWA automatically, and so are DRP and qualitative grades. INC can take an expected grade, and thesis S grades resolve at the final grade.
 - **15 UP Cebu study plans preloaded**, plus custom units for any UP campus.
 - **Real student paths.** Regular, T2 transferee (75% residency check), shiftee or T1 transferee (CWA guidance), and irregular or delayed students, including failed (5.00) and retaken courses, 4.00 removal, and underload exceptions.

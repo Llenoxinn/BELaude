@@ -1,6 +1,7 @@
 import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowCounterClockwise, ArrowRight, CheckCircle, Copy, Info, Plus, Trash } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowRight, CheckCircle, Copy, ImageSquare, Info, Plus, Trash } from '@phosphor-icons/react'
+import { GradeCardDialog } from '@/components/GradeCardDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -45,6 +46,7 @@ export function GradeCalculator() {
   const [terms, setTerms] = useState<QuickTerm[]>(loadQuickTerms)
   const [copied, setCopied] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
+  const [cardOpen, setCardOpen] = useState(false)
   const [removing, setRemoving] = useState<QuickTerm | null>(null)
 
   useEffect(() => {
@@ -232,6 +234,10 @@ export function GradeCalculator() {
                     </span>
                     {copied ? 'Copied' : 'Copy GWA'}
                   </Button>
+                  <Button size="sm" variant="outline" onClick={() => setCardOpen(true)} className="flex-1">
+                    <ImageSquare aria-hidden className="size-4" />
+                    Make a card
+                  </Button>
                   <span role="status" className="sr-only">
                     {copied ? 'GWA copied to clipboard.' : ''}
                   </span>
@@ -276,6 +282,8 @@ export function GradeCalculator() {
         }}
       />
 
+      <GradeCardDialog open={cardOpen} onClose={() => setCardOpen(false)} terms={terms} />
+
       <ConfirmDialog
         open={removing !== null}
         title={`Remove ${removing?.name || 'this semester'}?`}
@@ -297,9 +305,9 @@ export function GradeCalculator() {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {tier && <Badge tone={TIER_TONE[tier.id]}>{tier.short}</Badge>}
-              <Button variant="outline" size="sm" onClick={copySummary}>
-                <Copy aria-hidden className="size-4" />
-                {copied ? 'Copied' : 'Copy'}
+              <Button variant="outline" size="sm" onClick={() => setCardOpen(true)}>
+                <ImageSquare aria-hidden className="size-4" />
+                Make a card
               </Button>
             </div>
           </div>
@@ -340,9 +348,9 @@ function TermCard({
           aria-label={`Name for semester ${index + 1}`}
           value={term.name}
           onChange={(e) => onChange({ name: e.target.value })}
-          className="h-11 w-auto min-w-40 flex-1 border-transparent px-2 text-lg font-semibold hover:border-border focus-visible:border-up-maroon sm:h-10 sm:w-44 sm:min-w-0 sm:flex-none"
+          className={cn('h-11 w-auto min-w-40 flex-1 border-transparent px-2 text-lg font-semibold hover:border-border focus-visible:border-up-maroon sm:h-10 sm:w-44 sm:min-w-0 sm:flex-none', canRemove && 'max-sm:basis-full')}
         />
-        <div role="group" aria-label={`Term type for ${term.name}`} className={cn('inline-flex rounded-[7px] border border-input p-0.5', canRemove && 'max-sm:order-last')}>
+        <div role="group" aria-label={`Term type for ${term.name}`} className="inline-flex rounded-[7px] border border-input p-0.5">
           {(['regular', 'midyear'] as const).map((kind) => (
             <button
               key={kind}
@@ -359,7 +367,7 @@ function TermCard({
           ))}
         </div>
         {canRemove && (
-          <Button variant="ghost" size="icon" className="sm:ml-auto" aria-label={`Remove ${term.name}`} onClick={onRemove}>
+          <Button variant="ghost" size="icon" className="ml-auto" aria-label={`Remove ${term.name}`} onClick={onRemove}>
             <Trash aria-hidden className="size-4" />
           </Button>
         )}
