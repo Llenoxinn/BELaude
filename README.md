@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="BELaude logo: a laurel wreath around a rising sun" width="96" height="96" />
+<img src="public/favicon.svg" alt="BELaude logo: an engraved sunflower" width="96" height="96" />
 
 # BELaude
 
