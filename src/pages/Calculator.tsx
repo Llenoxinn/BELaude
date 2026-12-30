@@ -31,9 +31,13 @@ export function Calculator() {
     window.scrollTo({ top: 0 })
   }
 
+  const doneCount = state.semesters.filter((s) => s.status === 'done').length
+  const upcomingCount = state.semesters.length - doneCount
+  const wideGrades = step === 2 && (doneCount >= 2 || upcomingCount >= 2)
+
   return (
-    // The grades step widens on laptops so two semesters fit side by side
-    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12', step === 2 && 'lg:max-w-6xl')}>
+    // Widen on laptops only when there are at least 2 semesters in a group to sit side by side
+    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12', wideGrades && 'lg:max-w-6xl')}>
       <div className="mx-auto max-w-3xl">
         {started && (
           <div className="mb-3 flex justify-end">

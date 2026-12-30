@@ -107,8 +107,8 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
           Finished
         </GroupTitle>
         {done.length ? (
-          // Laptops: a year's two semesters side by side. Phones keep one column.
-          <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
+          // Laptops: two semesters side by side only when 2+ semesters exist (no half-empty right column)
+          <div className={cn(done.length >= 2 && 'lg:grid lg:grid-cols-2 lg:gap-x-12')}>
             {done.map((sem) => (
               <SemesterBlock
                 key={sem.id}
@@ -140,7 +140,7 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
             Enter the units each semester will count in your GWA. Keep at least a regular load: an underload can cost
             Latin honors.
           </p>
-          <ul className="mt-2 lg:grid lg:grid-cols-2 lg:gap-x-12">
+          <ul className={cn('mt-2', upcoming.length >= 2 && 'lg:grid lg:grid-cols-2 lg:gap-x-12')}>
             {upcoming.map((sem) => (
               <UpcomingRow
                 key={sem.id}
@@ -301,10 +301,7 @@ function UpcomingRow({
   return (
     <li
       id={`sem-${s.id}`}
-      className={cn(
-        'grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[1fr_9rem_auto]',
-        s.term === 1 && 'lg:col-start-1',
-      )}
+      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[1fr_9rem_auto]"
     >
       <div>
         <h3 className="text-lg leading-tight">{label}</h3>
@@ -389,8 +386,7 @@ function SemesterBlock({
   const [revealFailed, setRevealFailed] = useState(showFailedField)
 
   return (
-    // A 1st sem always starts a row, so a midyear never pushes the next year out of its pair
-    <section id={`sem-${s.id}`} aria-labelledby={`sem-${s.id}-title`} className={cn('border-b border-border py-6', s.term === 1 && 'lg:col-start-1')}>
+    <section id={`sem-${s.id}`} aria-labelledby={`sem-${s.id}-title`} className="border-b border-border py-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 id={`sem-${s.id}-title`} className="text-xl">
@@ -582,7 +578,7 @@ function CourseNote({
     return (
       <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
         <label htmlFor={`rem-${c.id}`}>Removal status:</label>
-        <NativeSelect id={`rem-${c.id}`} value={c.expectedGrade} className="w-44 tabular" onChange={(e) => onExpected(e.target.value)}>
+        <NativeSelect id={`rem-${c.id}`} value={c.expectedGrade} className="w-56 tabular" onChange={(e) => onExpected(e.target.value)}>
           <option value="">Pending (4.00)</option>
           {REMOVAL_GRADES.map((g) => (
             <option key={g} value={g}>
