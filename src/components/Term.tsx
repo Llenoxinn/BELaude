@@ -2,12 +2,13 @@ import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 export const GLOSSARY = {
-  GWA: 'General Weighted Average: each grade times its units, added up, divided by the total units. Lower is better in UP.',
-  INC: 'Incomplete. It isn’t counted until you finish the course, unless you add the grade you expect.',
-  NSTP: 'National Service Training Program. NSTP doesn’t count toward your GWA.',
-  PE: 'Physical Education (PE or HK). PE doesn’t count toward your GWA.',
-  DRP: 'Dropped. Not counted in your GWA.',
-  units: 'Only units that count in your GWA. Leave out NSTP and PE.',
+  GWA: 'General Weighted Average: each grade times its units, added up, divided by the total counted units. Lower is better in UP.',
+  CWA: 'Curriculum Weighted Average: used for shiftees and transferees. Includes only UP courses credited to your current curriculum checklist.',
+  INC: 'Incomplete. Not counted until completed within 1 academic year (UP Form 26A), unless you add an expected grade.',
+  NSTP: 'National Service Training Program (CWTS, ROTC, or LTS). Excluded from your GWA.',
+  PE: 'Physical Education (PE, HK, or PATHFit). Excluded from your GWA.',
+  DRP: 'Dropped. Excluded from your GWA, though dropping below 15 units in a regular semester can trigger an underload.',
+  units: 'Only academic units that count in your GWA. Leave out PE, HK, PATHFit, and NSTP.',
 } as const
 
 /**

@@ -73,8 +73,13 @@ export function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a className="inline-flex min-h-11 items-center text-body-sm" href="#how">
-                  <span className="link-draw">How it works</span>
+                <a className="inline-flex min-h-11 items-center text-body-sm" href={href('/gwa')}>
+                  <span className="link-draw">Grade calculator</span>
+                </a>
+              </li>
+              <li>
+                <a className="inline-flex min-h-11 items-center text-body-sm" href="#rules">
+                  <span className="link-draw">UP rules</span>
                 </a>
               </li>
               <li>

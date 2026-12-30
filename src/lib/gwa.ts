@@ -44,11 +44,15 @@ export function gwaOf(t: Totals): number | null {
 }
 
 export type SemesterInput =
-  | { mode: 'gwa'; gwa: number | null; units: number | null }
+  | { mode: 'gwa'; gwa: number | null; units: number | null; failedUnits?: number | null }
   | { mode: 'courses'; courses: CourseInput[] }
 
 export interface SemesterTotals extends Totals {
   gwa: number | null
+  /** Units of failed (5.00 or lapsed 4.00) courses: counted in GWA, but do not advance curriculum completion. */
+  failedUnits: number
+  /** True if any course has an unremoved conditional 4.00. */
+  hasConditional: boolean
   /** Thesis/SP units with an S grade, waiting for the final grade of the same course. */
   thesisS: { key: string; units: number }[]
   /** Last numeric grade per thesis key, used to resolve S units from other terms. */
@@ -60,10 +64,22 @@ export interface SemesterTotals extends Totals {
 }
 
 export function semesterTotals(sem: SemesterInput, r: Rules = defaultRules): SemesterTotals {
-  const empty: SemesterTotals = { units: 0, points: 0, gwa: null, thesisS: [], thesisGrades: {}, pendingInc: 0, pendingIncUnits: 0, invalid: 0 }
+  const empty: SemesterTotals = {
+    units: 0,
+    points: 0,
+    gwa: null,
+    failedUnits: 0,
+    hasConditional: false,
+    thesisS: [],
+    thesisGrades: {},
+    pendingInc: 0,
+    pendingIncUnits: 0,
+    invalid: 0,
+  }
   if (sem.mode === 'gwa') {
     if (sem.gwa === null || sem.units === null || sem.units <= 0) return empty
-    return { ...empty, units: sem.units, points: sem.gwa * sem.units, gwa: sem.gwa }
+    const failed = sem.failedUnits && sem.failedUnits > 0 ? Math.min(sem.units, sem.failedUnits) : 0
+    return { ...empty, units: sem.units, points: sem.gwa * sem.units, gwa: sem.gwa, failedUnits: failed }
   }
   const out = { ...empty, thesisS: [] as SemesterTotals['thesisS'], thesisGrades: {} as Record<string, number> }
   for (const course of sem.courses) {
@@ -71,6 +87,8 @@ export function semesterTotals(sem: SemesterInput, r: Rules = defaultRules): Sem
     if (t.kind === 'counted') {
       out.units += t.units
       out.points += t.grade * t.units
+      if (t.failed) out.failedUnits += t.units
+      if (t.conditional) out.hasConditional = true
       if (isThesisCourse(course.code, r)) out.thesisGrades[thesisKey(course.code)] = t.grade
     } else if (t.kind === 'pending' && t.reason === 'thesis-s') {
       out.thesisS.push({ key: t.thesisKey!, units: t.units! })
@@ -87,6 +105,10 @@ export function semesterTotals(sem: SemesterInput, r: Rules = defaultRules): Sem
 
 export interface Cumulative extends Totals {
   gwa: number | null
+  /** Total failed (5.00) units counted in GWA across completed semesters. */
+  failedUnits: number
+  /** Counted units that actually satisfied curriculum progress (units - failedUnits). */
+  passedUnits: number
   /** S units still waiting for a final thesis grade. */
   unresolvedThesisUnits: number
 }
@@ -98,10 +120,12 @@ export interface Cumulative extends Totals {
 export function cumulative(semesters: SemesterTotals[]): Cumulative {
   let units = 0
   let points = 0
+  let failedUnits = 0
   const finalGrades: Record<string, number> = {}
   for (const s of semesters) {
     units += s.units
     points += s.points
+    failedUnits += s.failedUnits
     Object.assign(finalGrades, s.thesisGrades)
   }
   let unresolvedThesisUnits = 0
@@ -113,10 +137,18 @@ export function cumulative(semesters: SemesterTotals[]): Cumulative {
       } else {
         units += u
         points += g * u
+        if (g === WORST_GRADE) failedUnits += u
       }
     }
   }
-  return { units, points, gwa: gwaOf({ units, points }), unresolvedThesisUnits }
+  return {
+    units,
+    points,
+    gwa: gwaOf({ units, points }),
+    failedUnits,
+    passedUnits: Math.max(0, units - failedUnits),
+    unresolvedThesisUnits,
+  }
 }
 
 // ---------- honors math ----------
@@ -328,15 +360,29 @@ function sum(list: Totals[]): Totals {
 
 // ---------- semestral standing ----------
 
+export interface StandingOptions {
+  /** True when the semester has an unremoved INC (disqualifies semestral award until cleared). */
+  hasPendingInc?: boolean
+  /** Minimum regular load for this semester (defaults to rules.regularLoadUnits = 15, or lower if prescribed). */
+  minUnits?: number
+}
+
+/**
+ * UP Cebu / UP System honorific scholarship check (University Scholar <= 1.45, College Scholar <= 1.75).
+ * Regular semesters only (never midyear), regular load, no grade below 3.00, and no unremoved INC.
+ */
 export function semestralStanding(
   gwa: number | null,
   units: number,
   kind: 'regular' | 'midyear',
   hasFailing: boolean,
   r: Rules = defaultRules,
+  options: StandingOptions = {},
 ): string | null {
-  if (gwa === null || hasFailing) return null
-  if (kind === 'regular' && units < r.regularLoadUnits) return null
+  if (gwa === null || hasFailing || options.hasPendingInc) return null
+  if (kind !== 'regular') return null
+  const minLoad = options.minUnits ?? r.regularLoadUnits
+  if (units < minLoad - EPS) return null
   const g = officialGwa(gwa, r)
   return r.semestralStanding.tiers.find((t) => g <= t.maxGwa + EPS)?.name ?? null
 }

@@ -91,21 +91,27 @@ describe('floorTarget', () => {
 })
 
 describe('course classification', () => {
-  it('excludes NSTP, PE, HK, Residency and 199/299/399 by code', () => {
+  it('excludes NSTP, CWTS, ROTC, LTS, PE, HK, PATHFit, and Residency, while counting numeric 199 courses', () => {
     expect(excludedByCode('NSTP 1')).toBe('NSTP')
+    expect(excludedByCode('CWTS 1')).toBe('NSTP')
+    expect(excludedByCode('ROTC 2')).toBe('NSTP')
+    expect(excludedByCode('LTS 1')).toBe('NSTP')
     expect(excludedByCode('PE 2')).toBe('PE')
     expect(excludedByCode('P.E. 1')).toBe('PE')
     expect(excludedByCode('HK 11')).toBe('HK')
+    expect(excludedByCode('PATHFit 1')).toBe('PATHFit')
     expect(excludedByCode('Residency')).toBe('Residency')
-    expect(excludedByCode('CMSC 199')).toBe('199 course')
+    expect(excludedByCode('CMSC 199')).toBeNull()
+    expect(excludedByCode('BA 199.1')).toBeNull()
     expect(excludedByCode('PED 101')).toBeNull()
     expect(excludedByCode('PHILO 1')).toBeNull()
     expect(excludedByCode('CMSC 21')).toBeNull()
   })
 
-  it('handles special grades', () => {
+  it('handles special grades including 4.00 removal and 5.00 failure flags', () => {
     expect(classifyCourse({ code: 'MATH 21', units: 3, grade: 'DRP' }).kind).toBe('excluded')
     expect(classifyCourse({ code: 'MATH 21', units: 3, grade: 'P' }).kind).toBe('excluded')
+    expect(classifyCourse({ code: 'CMSC 199', units: 3, grade: 'P' }).kind).toBe('excluded')
     expect(classifyCourse({ code: 'MATH 21', units: 3, grade: 'INC' })).toEqual({ kind: 'pending', reason: 'inc', units: 3 })
     expect(classifyCourse({ code: 'MATH 21', units: 3, grade: 'INC', expectedGrade: '1.50' })).toEqual({
       kind: 'counted',
@@ -113,7 +119,30 @@ describe('course classification', () => {
       units: 3,
       viaExpected: true,
     })
-    expect(classifyCourse({ code: 'MATH 21', units: 3, grade: '5.00' })).toMatchObject({ kind: 'counted', grade: 5 })
+    expect(classifyCourse({ code: 'MATH 21', units: 3, grade: '4.00' })).toMatchObject({
+      kind: 'counted',
+      grade: 4,
+      units: 3,
+      conditional: true,
+    })
+    expect(classifyCourse({ code: 'MATH 21', units: 3, grade: '4.00', expectedGrade: '3.00' })).toMatchObject({
+      kind: 'counted',
+      grade: 3,
+      units: 3,
+      viaExpected: true,
+    })
+    expect(classifyCourse({ code: 'MATH 21', units: 3, grade: '4.00', expectedGrade: '5.00' })).toMatchObject({
+      kind: 'counted',
+      grade: 5,
+      units: 3,
+      viaExpected: true,
+      failed: true,
+    })
+    expect(classifyCourse({ code: 'MATH 21', units: 3, grade: '5.00' })).toMatchObject({
+      kind: 'counted',
+      grade: 5,
+      failed: true,
+    })
     expect(classifyCourse({ code: 'MATH 21', units: 0, grade: '1.00' }).kind).toBe('invalid')
     expect(classifyCourse({ code: 'MATH 21', units: null, grade: '1.00' }).kind).toBe('invalid')
   })
@@ -247,12 +276,39 @@ describe('scenarios', () => {
 })
 
 describe('semestralStanding', () => {
-  it('needs a regular load and no failing grade', () => {
+  it('needs a regular semester, regular load, no failing grade, and no pending INC', () => {
     expect(semestralStanding(1.4, 18, 'regular', false)).toBe('University Scholar')
     expect(semestralStanding(1.6, 18, 'regular', false)).toBe('College Scholar')
-    expect(semestralStanding(1.9, 18, 'regular', false)).toBe('Honor Roll')
+    expect(semestralStanding(1.9, 18, 'regular', false)).toBeNull()
     expect(semestralStanding(1.4, 12, 'regular', false)).toBeNull()
-    expect(semestralStanding(1.4, 6, 'midyear', false)).toBe('University Scholar')
+    // Midyear terms do not award University/College Scholar in UP
+    expect(semestralStanding(1.4, 6, 'midyear', false)).toBeNull()
     expect(semestralStanding(1.4, 18, 'regular', true)).toBeNull()
+    expect(semestralStanding(1.4, 18, 'regular', false, rules, { hasPendingInc: true })).toBeNull()
+    // Prescribed curriculum load < 15 (e.g. 12 units in final sem of B Sports Science)
+    expect(semestralStanding(1.4, 12, 'regular', false, rules, { minUnits: 12 })).toBe('University Scholar')
+  })
+})
+
+describe('failed and retaken courses tracking', () => {
+  it('tracks failedUnits separately while including both attempts in cumulative GWA', () => {
+    const sem1 = semesterTotals({
+      mode: 'courses',
+      courses: [
+        { code: 'MATH 21', units: 3, grade: '5.00' },
+        { code: 'CMSC 11', units: 3, grade: '1.00' },
+      ],
+    })
+    const sem2 = semesterTotals({
+      mode: 'courses',
+      courses: [{ code: 'MATH 21', units: 3, grade: '1.50' }],
+    })
+    expect(sem1.failedUnits).toBe(3)
+    const c = cumulative([sem1, sem2])
+    expect(c.units).toBe(9)
+    expect(c.failedUnits).toBe(3)
+    expect(c.passedUnits).toBe(6)
+    expect(c.points).toBeCloseTo(15 + 3 + 4.5, 10)
+    expect(c.gwa).toBeCloseTo(22.5 / 9, 10)
   })
 })

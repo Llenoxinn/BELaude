@@ -91,7 +91,7 @@ export function ResultsView({ onEdit }: { onEdit: (step: number) => void }) {
           {copy.headline}
         </h1>
         <p className="mt-4 max-w-[60ch] text-lead text-muted-foreground">{copy.body}</p>
-        <Notices res={res} />
+        <Notices res={res} studentType={state.studentType} />
       </section>
 
       {/* Goal picker: first, so the plan below follows the student's choice */}
@@ -200,17 +200,38 @@ function finalRange(res: Results): { best: number; worst: number } | undefined {
   return res.R > 0 && res.bestFinal !== null && worst != null ? { best: res.bestFinal, worst } : undefined
 }
 
-/** Things worth knowing that change the math or eligibility: underloads and pending INCs. */
-function Notices({ res }: { res: Results }) {
+/** Things worth knowing that change the math or eligibility: residency, underloads, conditional 4.00s, and pending INCs. */
+function Notices({ res, studentType }: { res: Results; studentType: string }) {
   const items: string[] = []
   const load = rules.regularLoadUnits
+  if (res.residency) {
+    if (!res.residency.ok) {
+      items.push(
+        `Your UP resident units (${fmt.units(res.residency.residentUnits)} of ${fmt.units(res.residency.curriculumUnits)}, ${Math.round(res.residency.ratio * 100)}%) are below UP’s 75% residency requirement (at least ${res.residency.minUnits} units in UP and ${rules.residency.minYears} years in residence, Revised UP Code Art. 412). Confirm Latin honors eligibility with the Registrar.`,
+      )
+    } else {
+      items.push(
+        `Transferee note: ${fmt.units(res.creditedUnits)} credited units from outside UP are excluded from your UP GWA. Ensure you also meet the ${rules.residency.minYears}-year UP residency requirement immediately prior to graduation.`,
+      )
+    }
+  }
+  if (studentType === 'shiftee') {
+    items.push(
+      'Shiftee / UP-to-UP transferee note: Latin honors use your Curriculum Weighted Average (CWA) of UP courses credited to your current curriculum. Confirm your credited checklist with your College Secretary.',
+    )
+  }
   if (res.underload.done.length) {
     items.push(
-      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than ${load} units counted in your GWA. If ${res.underload.done.length > 1 ? 'any of those was' : 'that was'} an underload, it can cost you Latin honors, even with the right GWA.`,
+      `${res.underload.done.map((d) => d.label).join(', ')} had fewer than the normal load counted in your GWA. Unless excused with an approved underload permit, an underload can disqualify you from Latin honors even with the right GWA.`,
     )
   }
   if (res.underload.upcoming.length) {
-    items.push(`Some semesters ahead have fewer than ${load} units. Keep at least a regular load each semester: an underload can cost you Latin honors.`)
+    items.push(`Some non-final semesters ahead have fewer than ${load} units. Keep at least a regular load each non-graduating semester, or file an underload permit if justified.`)
+  }
+  if (res.pendingConditional) {
+    items.push(
+      `${res.pendingConditional} conditional 4.00 grade${res.pendingConditional > 1 ? 's are' : ' is'} still pending removal (counted at 4.00 for now). Passing removal replaces 4.00 with 3.00; lapsing past 1 year turns it into 5.00.`,
+    )
   }
   if (res.pendingInc) {
     items.push(`${res.pendingInc} INC grade${res.pendingInc > 1 ? 's are' : ' is'} not counted yet. Add the grade you expect to include it.`)
@@ -250,7 +271,8 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
         </p>
         <p className="mt-2 text-body-sm text-muted-foreground">
           That means a <strong className="font-medium text-foreground">final GWA of {focus.tier.maxGwa.toFixed(4)} or better</strong>{' '}
-          when you graduate, counting all {fmt.units(res.T)} units.
+          when you graduate, counting all {fmt.units(res.T)} UP units
+          {res.failedUnits > 0 ? ` (including ${fmt.units(res.failedUnits)} failed/retake units)` : ''}.
         </p>
 
         <div className="mt-7 border-t border-border pt-6">
@@ -657,7 +679,7 @@ function ScenarioList({ res }: { res: Results }) {
           </div>
           <div className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto">{s.final !== null && <MiniScale value={s.final} />}</div>
           <p className="col-start-2 row-start-1 text-right tabular sm:col-start-auto sm:row-start-auto">
-            {s.final !== null ? fmt.gwa(s.final) : '—'}
+            {s.final !== null ? fmt.gwa(s.final) : 'n/a'}
           </p>
           <p className="col-span-2 text-right sm:col-span-1">
             {s.final === null ? (
