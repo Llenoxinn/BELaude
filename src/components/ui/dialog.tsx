@@ -27,8 +27,18 @@ export function Dialog({
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (open && !d.open) d.showModal()
-    else if (!open && d.open) d.close()
+    if (open && !d.open) {
+      d.showModal()
+      // The browser focuses the first control. When that is below the fold, start at the title instead.
+      // Safari scrolls a moment later, so its position is checked too, not only the scroll.
+      const focused = document.activeElement?.getBoundingClientRect().bottom ?? 0
+      if (d.scrollTop > 0 || focused > d.getBoundingClientRect().bottom) {
+        const title = d.querySelector('h2')
+        title?.setAttribute('tabindex', '-1')
+        title?.focus()
+        d.scrollTop = 0
+      }
+    } else if (!open && d.open) d.close()
   }, [open])
 
   return (
@@ -46,7 +56,7 @@ export function Dialog({
     >
       {/* The inner box takes the clicks, so only the backdrop counts as "outside" */}
       <div className="p-5 sm:p-6">
-        <h2 id={`${id}-title`} className="text-xl leading-tight">
+        <h2 id={`${id}-title`} className="text-xl leading-tight outline-none">
           {title}
         </h2>
         {description && (
