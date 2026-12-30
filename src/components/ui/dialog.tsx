@@ -39,13 +39,13 @@ export function Dialog({
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-lg border border-border bg-background p-0 text-foreground shadow-lg',
+        'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto overscroll-contain rounded-lg border border-border bg-background p-0 text-foreground shadow-lg sm:w-[calc(100%-2rem)]',
         'backdrop:bg-[rgb(17_17_17/0.4)] open:animate-[pop-in_200ms_var(--ease-out)]',
         className,
       )}
     >
       {/* The inner box takes the clicks, so only the backdrop counts as "outside" */}
-      <div className="p-6">
+      <div className="p-5 sm:p-6">
         <h2 id={`${id}-title`} className="text-xl leading-tight">
           {title}
         </h2>

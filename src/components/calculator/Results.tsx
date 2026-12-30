@@ -291,10 +291,10 @@ function GoalCard({ res, skip }: { res: Results; skip: boolean }) {
           ) : (
             <>
               <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-display text-[4.5rem] leading-none tracking-[-0.03em] text-up-maroon tabular sm:text-[5.5rem]">
+                <span className="font-display text-[3.25rem] leading-none tracking-[-0.03em] text-up-maroon tabular sm:text-[5.5rem]">
                   {fmt.target(shown)}
                 </span>
-                <span className="font-display text-2xl">or better</span>
+                <span className="font-display text-xl sm:text-2xl">or better</span>
               </div>
               <p className="mt-3 text-body-sm">
                 as your <strong className="font-medium">semester GWA</strong> in{' '}
@@ -372,7 +372,7 @@ function FinalOutcome({ res, onEdit }: { res: Results; onEdit: () => void }) {
   return (
     <div className="rounded-xl border border-border p-6 sm:p-8">
       <p className="meta-label">Your final GWA</p>
-      <p className="mt-2 font-display text-[4.5rem] leading-none text-up-maroon tabular">
+      <p className="mt-2 font-display text-[3.25rem] leading-none text-up-maroon tabular sm:text-[4.5rem]">
         {res.cumulativeGwa !== null ? fmt.gwa(res.cumulativeGwa) : 'n/a'}
       </p>
       {res.main && <p className="mt-3 font-display text-2xl">{res.main.tier.name} range</p>}
@@ -580,12 +580,16 @@ function Roadmap({ res, focus, onPlan }: { res: Results; focus: TierResult; onPl
                 <TargetCell target={t.target} planned={t.planned} />
               </div>
               <div className="justify-self-end sm:justify-self-stretch">
+                <label htmlFor={`whatif-input-${u.semester.id}`} className="mb-1 block text-right text-label text-muted-foreground sm:hidden">
+                  What if I get
+                </label>
                 <div className="flex items-center gap-1">
                   <Input
+                    id={`whatif-input-${u.semester.id}`}
                     aria-label={`What if I get this semester GWA in ${u.label}`}
                     inputMode="decimal"
                     placeholder="e.g. 1.25"
-                    className="h-10 w-24 tabular"
+                    className="h-11 w-24 tabular sm:h-10"
                     value={raw}
                     aria-invalid={invalid}
                     aria-describedby={invalid ? `whatif-${u.semester.id}` : undefined}

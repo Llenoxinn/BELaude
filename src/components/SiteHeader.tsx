@@ -15,23 +15,23 @@ export function SiteHeader({ route }: { route: Route }) {
       <div ref={sentinel} aria-hidden className="absolute top-0 h-px w-full" />
       <header
         className={cn(
-          'sticky top-0 z-40 border-b transition-[background-color,border-color] duration-200',
+          'sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200',
           atTop ? 'border-transparent bg-background' : 'border-border bg-background/90 backdrop-blur-md',
         )}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-5 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))] sm:gap-5 sm:px-6">
           <a
             href={href('/')}
             aria-label="BELaude home"
             aria-current={route === '/' ? 'page' : undefined}
-            className="group mr-auto inline-flex min-h-11 items-center gap-2.5 rounded-sm"
+            className="group mr-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm sm:gap-2.5"
           >
             {/* Eight petals: a 45° turn on hover lands back on the same shape */}
-            <LogoMark className="size-8 transition-transform duration-500 ease-[var(--ease-out)] group-hover:rotate-45 [html[data-motion=reduce]_&]:transition-none" />
+            <LogoMark className="size-7 transition-transform duration-500 ease-[var(--ease-out)] group-hover:rotate-45 sm:size-8 [html[data-motion=reduce]_&]:transition-none" />
             <span className="font-pixel text-[1.375rem] leading-none">BELaude</span>
           </a>
 
-          <nav aria-label="Main" className="flex items-center gap-1.5 sm:gap-5">
+          <nav aria-label="Main" className="flex shrink-0 items-center gap-1 sm:gap-5">
             {route === '/' && (
               <>
                 <a href="#rules" className="hidden min-h-11 items-center text-sm text-muted-foreground hover:text-foreground lg:inline-flex">

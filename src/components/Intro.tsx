@@ -81,10 +81,10 @@ export function Intro() {
 
   if (!show || reduced) return null
   return (
-    <div id="intro" aria-hidden className="intro fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-background px-6">
+    <div id="intro" aria-hidden className="intro fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-background px-4 sm:px-6">
       {/* The sentence: left-aligned, so "Be" never moves while the words around it change */}
       <p
-        className="intro-line col-start-1 row-start-1 text-[clamp(2.75rem,11vw,6rem)] leading-none font-semibold tracking-[-0.045em] whitespace-nowrap"
+        className="intro-line col-start-1 row-start-1 text-[clamp(2.125rem,11vw,6rem)] leading-none font-semibold tracking-[-0.045em] whitespace-nowrap"
         style={{ '--join': `${join}px` } as CSSProperties}
       >
         <span ref={be} className="inline-block">
@@ -108,7 +108,7 @@ export function Intro() {
 
       {/* The wordmark the sentence becomes */}
       <p
-        className="col-start-1 row-start-1 inline-flex items-center gap-[0.35em] text-[clamp(2.25rem,9vw,4.75rem)] leading-none"
+        className="col-start-1 row-start-1 inline-flex items-center gap-[0.35em] text-[clamp(1.75rem,9vw,4.75rem)] leading-none"
         style={{ '--swirl': `${swirl}px` } as CSSProperties}
       >
         <span ref={flower} className="intro-flower relative z-10 inline-flex">

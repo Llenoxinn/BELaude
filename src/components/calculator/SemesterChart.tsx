@@ -55,7 +55,7 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(320, entry.contentRect.width)))
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(240, entry.contentRect.width)))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -151,7 +151,8 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
         )}
       </ul>
 
-      <svg width={width} height={HEIGHT} role="img" aria-labelledby="fig1-desc" className="block overflow-visible">
+      <div className="w-full overflow-x-auto">
+      <svg width={width} height={HEIGHT} role="img" aria-labelledby="fig1-desc" className="block max-w-full overflow-visible">
         <desc id="fig1-desc">
           Semester and overall GWA for each semester. Lower is better. The data is also in the table below the figure.
         </desc>
@@ -295,11 +296,13 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
               height={innerH + 40}
               fill="transparent"
               onPointerEnter={() => setHover(i)}
+              onPointerDown={() => setHover((h) => (h === i ? null : i))}
               onPointerLeave={() => setHover((h) => (h === i ? null : h))}
             />
           </g>
         ))}
       </svg>
+      </div>
 
       {hover !== null && <Tooltip col={cols[hover]} left={cx(hover)} width={width} />}
 

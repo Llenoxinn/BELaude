@@ -58,13 +58,13 @@ export function Landing() {
             Compute your UP semester GWA right away, or map the exact grades you need each semester for Latin honors.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button variant="accent" size="lg" className="cta-pulse group" asChild>
+            <Button variant="accent" size="lg" className="cta-pulse group w-full sm:w-auto" asChild>
               <a href={href('/calculator')}>
                 Check my standing
                 <ArrowRight aria-hidden className="cta-arrow size-4" />
               </a>
             </Button>
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="outline" size="lg" className="w-full sm:w-auto" asChild>
               <a href={href('/gwa')}>Calculate my GWA</a>
             </Button>
           </div>
@@ -233,13 +233,13 @@ export function Landing() {
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-3 md:pb-1">
-            <Button variant="accent" size="lg" className="group" asChild>
+            <Button variant="accent" size="lg" className="group w-full sm:w-auto" asChild>
               <a href={href('/calculator')}>
                 Check my standing
                 <ArrowRight aria-hidden className="cta-arrow size-4" />
               </a>
             </Button>
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="outline" size="lg" className="w-full sm:w-auto" asChild>
               <a href={href('/gwa')}>Calculate my GWA</a>
             </Button>
           </div>
@@ -392,7 +392,7 @@ function HeroTargetStage() {
   const tier = tierForGwa(target)
 
   return (
-    <div className="rounded-xl border border-border bg-surface-alt p-6 sm:p-8">
+    <div className="rounded-xl border border-border bg-surface-alt p-4 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className="meta-label">
           Try a target semester GWA
@@ -404,8 +404,8 @@ function HeroTargetStage() {
         )}
       </div>
 
-      <div className="mt-2 flex items-baseline gap-2.5">
-        <output htmlFor={id} className="font-display text-[3.5rem] leading-none text-up-maroon tabular sm:text-[4rem]">
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <output htmlFor={id} className="font-display text-[3rem] leading-none text-up-maroon tabular sm:text-[4rem]">
           {target.toFixed(2)}
         </output>
         <span className="text-body-sm text-muted-foreground">or better per semester</span>
