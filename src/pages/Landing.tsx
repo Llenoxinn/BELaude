@@ -83,9 +83,7 @@ export function Landing() {
               Two tools built on the same UP rules
             </h2>
             <p className="mx-auto mt-3 max-w-[62ch] text-body-sm text-muted-foreground">
-              Everything runs locally in your browser. No sign-up, no uploads, and your grades never leave your device. Built
-              for UP Cebu study plans first, open to every UP constituent unit. An unofficial student project, not affiliated
-              with the University of the Philippines.
+              Plan the semesters you have left, or just compute the GWA you have now. You can use either one on its own.
             </p>
           </Reveal>
 
@@ -182,37 +180,13 @@ export function Landing() {
 
       <Faq />
 
-      {/* The developer's note, set like a letter: the dot-art sunflower over it */}
-      <section aria-labelledby="note-title" className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="border-t border-border py-16 text-center md:py-24">
-          <Ambient className="note-art mx-auto w-fit">
+      {/* Closing band: the dot-art sunflower on a pale sage panel, the page's one tint */}
+      <section aria-labelledby="cta" className="bg-surface-alt">
+        <Reveal className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 md:py-24">
+          <Ambient className="closing-art mx-auto w-fit">
             <HeroSunflower />
           </Ambient>
-          <Reveal>
-            <h2 id="note-title" className="mt-8 text-[2rem] leading-[1.1] sm:text-[2.25rem]">
-              A note from the developer
-            </h2>
-            <div className="mx-auto mt-5 max-w-[58ch] space-y-4 text-lead text-muted-foreground">
-              <p>
-                BELaude is a small side project. It does the arithmetic behind Latin honors, but it doesn’t claim that a GWA
-                measures your education, or that honors are the point of being in UP.
-              </p>
-              <p>
-                Learn because you want to understand, not just for the number. Don’t trade your health, your sleep or the people
-                you care about for a cutoff. No laude is worth that.
-              </p>
-              <p className="text-foreground">
-                And if you do graduate with one, it doesn’t put you above anyone. It’s one more reason to serve the people.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Closing band: a pale sage panel, the page's one tint */}
-      <section aria-labelledby="cta" className="bg-surface-alt">
-        <Reveal className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 md:py-28">
-          <h2 id="cta" className="mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">
+          <h2 id="cta" className="mx-auto mt-10 max-w-[18ch] text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">
             See what your next semester needs.
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

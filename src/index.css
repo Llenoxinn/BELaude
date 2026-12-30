@@ -633,23 +633,23 @@ body::after {
     border-color 150ms ease;
 }
 
-/* The note's sunflower: a set size, so the art never runs into the text beside it */
-.note-art .braille {
+/* The closing section's sunflower: a set size, so the art never runs into the text beside it */
+.closing-art .braille {
   font-size: 7px;
 }
 @media (min-width: 64rem) {
-  .note-art .braille {
+  .closing-art .braille {
     font-size: 9px;
   }
 }
 /* It keeps swaying gently in the breeze while it is on screen; the footer's Reduce motion switch stops it */
 @media (prefers-reduced-motion: no-preference) {
-  .note-art .sway {
+  .closing-art .sway {
     transform-origin: 50% 100%;
     animation: sway 6s var(--ease-in-out) infinite;
   }
-  .note-art[data-offscreen='true'] .sway,
-  html[data-hidden='true'] .note-art .sway {
+  .closing-art[data-offscreen='true'] .sway,
+  html[data-hidden='true'] .closing-art .sway {
     animation-play-state: paused;
   }
 }
