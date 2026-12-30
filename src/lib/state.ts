@@ -61,6 +61,8 @@ export interface AppState {
   /** A graduate's GWA from their transcript, to check BELaude's math against. */
   officialGwa: string
   semesters: Semester[]
+  /** Study plan terms the student removed (as `termKey`), and the plan they were removed from. */
+  removed: { plan: string; terms: number[] } | null
   focusTier: TierId | ''
 }
 
@@ -79,6 +81,7 @@ export const initialState: AppState = {
   graduated: null,
   officialGwa: '',
   semesters: [],
+  removed: null,
   focusTier: '',
 }
 
@@ -261,7 +264,11 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
   if (batch === null) return state.semesters
   const existing = new Map(state.semesters.map((s) => [termKey(s.ay, s.term), s]))
   const used = new Set<number>()
-  const built = programSlots(state, batch).map((slot) => {
+  const slots = programSlots(state, batch)
+  const removed = removedTerms(state)
+  const wanted = slots.filter((slot) => !removed.includes(termKey(slot.ay, slot.term)))
+  // With every term removed there would be no list to work with, so the plan starts over.
+  const built = (wanted.length || state.semesters.length ? wanted : slots).map((slot) => {
     const key = termKey(slot.ay, slot.term)
     const prev = existing.get(key)
     const units = slot.nominalUnits !== null ? String(slot.nominalUnits) : ''
@@ -300,6 +307,34 @@ export function buildSemesters(state: AppState, now = new Date()): Semester[] {
     .filter((s) => s.ay >= batch && !used.has(termKey(s.ay, s.term)) && (hasData(s) || s.extra))
     .map((s) => ({ ...s, yearLabel: yearLabelFor(s.ay, s.term, batch) }))
   return sortSemesters([...built, ...kept])
+}
+
+/** Removals only hold for the program and batch they were made in; in another plan those terms are different. */
+function planId(s: AppState): string {
+  return [s.campusId, s.programId, s.batchYear.trim(), s.programId ? '' : s.custom.semesters.trim()].join('|')
+}
+
+/** Terms the student removed from the current plan and has not added again. */
+export function removedTerms(state: AppState): number[] {
+  if (state.removed?.plan !== planId(state)) return []
+  const listed = new Set(state.semesters.map((s) => termKey(s.ay, s.term)))
+  return state.removed.terms.filter((key) => !listed.has(key))
+}
+
+/** Removes a semester for good: rebuilding the list does not bring it back, `restoreSemesters` does. */
+export function removeSemester(state: AppState, id: string, now = new Date()): AppState {
+  const gone = state.semesters.find((s) => s.id === id)
+  if (!gone) return state
+  const next = { ...state, semesters: state.semesters.filter((s) => s.id !== id) }
+  const key = termKey(gone.ay, gone.term)
+  // One the student added is not in the plan, so there is nothing to remember.
+  if (!buildSemesters(next, now).some((s) => termKey(s.ay, s.term) === key)) return next
+  return { ...next, removed: { plan: planId(state), terms: [...removedTerms(state), key] } }
+}
+
+export function restoreSemesters(state: AppState, now = new Date()): AppState {
+  const next = { ...state, removed: null }
+  return { ...next, semesters: buildSemesters(next, now) }
 }
 
 /**
