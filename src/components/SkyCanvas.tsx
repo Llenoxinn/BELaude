@@ -3,7 +3,8 @@ import { cn } from '@/lib/utils'
 
 /*
  * A live cumulus sky, drawn by a small WebGL shader: a rich blue sky fading paler toward the horizon,
- * clouds shaped by warped fractal noise and lit from above (white tops, soft blue-grey undersides).
+ * and clouds ray-marched through 3D noise with a short march toward the sun, so they shade themselves
+ * (white tops, blue-grey bases) and fray at the edges like real cumulus.
  * A bank of cloud sits low, a few puffs float high, and the middle stays clear for the headline.
  * It drifts slowly; it renders at reduced resolution, pauses offscreen and in hidden tabs, and draws a
  * single still frame under reduced motion. Without WebGL the section's CSS gradient shows instead.
@@ -11,47 +12,58 @@ import { cn } from '@/lib/utils'
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
 
-const FRAG = `precision mediump float;
+const FRAG = `precision highp float;
 uniform vec2 uRes;uniform float uTime;uniform float uClear;
-float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
-float fbm4(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);
-  for(int i=0;i<4;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
-float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);
-  for(int i=0;i<6;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
-float field(vec2 p,vec2 uv){
-  vec2 q=p*vec2(1.5,2.2)+vec2(uTime*.008,0.);
-  float shape=fbm4(q*.8+vec2(3.1,7.7));
-  float n=.7*shape+.3*fbm4(q*3.2+shape*1.3);
-  float bank=smoothstep(.5,0.,uv.y);
-  float side=(smoothstep(.3,0.,uv.x)+smoothstep(.7,1.,uv.x))*mix(.3,1.,uClear);
-  float cov=.14+.62*bank+.18*side+.2*uClear*smoothstep(.7,1.,uv.y);
-  cov-=uClear*.55*exp(-pow(uv.x-.5,2.)/.07-pow(uv.y-.56,2.)/.05);
-  return n-(1.-cov)*.62-.2;
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float shape(vec3 q){return .55*n3(q)+.28*n3(q*2.03+1.7)+.17*n3(q*4.01+3.1);}
+float detail(vec3 q){return .6*n3(q*9.+.5)+.4*n3(q*18.3+2.2);}
+// Where clouds may form: scattered fair-weather puffs over the whole sky, thicker toward the horizon,
+// thinned a little behind the headline
+float cover(vec2 uv){
+  float c=.2+.26*smoothstep(.45,0.,uv.y)+.04*smoothstep(.6,1.,uv.y);
+  return c-uClear*.22*exp(-pow(uv.x-.5,2.)/.05-pow(uv.y-.56,2.)/.03);
+}
+// Density in a slab: x,y on screen, z the depth through the cloud layer (0..1)
+float dens(vec3 p,float c){
+  // Wider than tall, like fair-weather cumulus seen from the ground
+  vec3 q=vec3(p.x*4.6+uTime*.012,p.y*7.4,p.z*1.6);
+  float zf=1.-pow(abs(p.z-.5)*2.,4.);
+  float d=shape(q)*zf-(1.-c)*.6-.06;
+  if(d<-.05)return 0.;
+  d-=.22*detail(q)*(1.-smoothstep(0.,.18,d));
+  return clamp(d*14.,0.,1.);
 }
 void main(){
   vec2 uv=gl_FragCoord.xy/uRes;
   float asp=uRes.x/uRes.y;
   vec2 p=vec2(uv.x*asp,uv.y);
   vec3 top=vec3(.07,.32,.71),bot=vec3(.5,.73,.93);
-  vec3 col=mix(bot,top,pow(uv.y,.7));
-  // Treat the cloud field as a height map: domed puffs lit from the upper left
-  float e=3./uRes.y;
-  float f=field(p,uv);
-  float fx=field(p+vec2(e,0.),uv+vec2(e/asp,0.));
-  float fy=field(p+vec2(0.,e),uv+vec2(0.,e));
-  float h=sqrt(max(f,0.)),hx=sqrt(max(fx,0.)),hy=sqrt(max(fy,0.));
-  vec3 nrm=normalize(vec3(-(hx-h)/e*.03,-(hy-h)/e*.03,1.));
-  vec3 L=normalize(vec3(-.4,.8,.45));
-  float dif=clamp(dot(nrm,L),0.,1.);
-  float d=smoothstep(0.,.035,f);
-  float rim=smoothstep(.035,0.,f)*d;
-  vec3 shadow=mix(vec3(.62,.69,.8),vec3(.74,.8,.9),uv.y);
-  vec3 cloud=mix(shadow,vec3(1.,.99,.97),smoothstep(.15,.95,dif));
-  cloud+=rim*.18;
-  cloud=mix(cloud,col,.18*uv.y);
-  col=mix(col,cloud,d);
+  vec3 sky=mix(bot,top,pow(uv.y,.7));
+  float c=cover(uv);
+  vec3 L=normalize(vec3(-.25,.9,.35));
+  vec3 acc=vec3(0.);float T=1.;
+  const int N=14;
+  float jit=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); // breaks up slice banding
+  for(int i=0;i<N;i++){
+    float z=(float(i)+jit)/float(N);
+    float d=dens(vec3(p,z),c);
+    if(d>.001){
+      // March toward the sun to see how much cloud shades this point
+      float sh=0.;
+      for(int j=1;j<=3;j++){vec3 lp=vec3(p,z)+L*.013*float(j);sh+=dens(lp,cover(vec2(lp.x/asp,lp.y)));}
+      float lit=exp(-sh*.6);
+      float powder=1.-exp(-d*3.);
+      vec3 amb=mix(vec3(.66,.72,.83),vec3(.78,.84,.93),uv.y);
+      vec3 col=mix(amb,vec3(1.,.985,.96),lit*mix(.6,1.,powder));
+      float a=d*.55;
+      acc+=T*a*col;T*=1.-a;
+      if(T<.02)break;
+    }
+  }
+  vec3 col=sky*T+acc;
   col=mix(col,vec3(.988,.988,.98),smoothstep(.14,0.,uv.y));
   gl_FragColor=vec4(col,1.);
 }`
@@ -84,10 +96,10 @@ export function SkyCanvas({ clearCenter = true, className }: { clearCenter?: boo
     const uTime = gl.getUniformLocation(prog, 'uTime')
     gl.uniform1f(gl.getUniformLocation(prog, 'uClear'), clearCenter ? 1 : 0)
 
-    // Half resolution is plenty for soft clouds and keeps the shader cheap
+    // About a third of full resolution: clouds are soft, and the volume march is the costly part
     const resize = () => {
       const { width, height } = canvas.getBoundingClientRect()
-      const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.5
+      const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.45
       canvas.width = Math.max(1, Math.round(width * scale))
       canvas.height = Math.max(1, Math.round(height * scale))
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -106,7 +118,7 @@ export function SkyCanvas({ clearCenter = true, className }: { clearCenter?: boo
     let last = 0
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
-      if (now - last < 40) return // about 24 fps: the drift is slow, more frames buy nothing
+      if (now - last < 66) return // about 15 fps: the drift is slow, more frames buy nothing
       last = now
       draw((now - start) / 1000)
     }
