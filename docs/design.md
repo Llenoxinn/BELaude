@@ -1,5 +1,15 @@
 # BELaude: Design Plan
 
+> **Current direction (2026-12-30): Utopian Scholastic, after 90s textbook and encyclopedia covers** (MindExplorer, Eyewitness, Encarta, Science Interactions). This overrides the colour, type and logo notes below where they disagree.
+> - **Hero:** no sky, clouds or pattern, and no blue. The page's off-white paper with a dark headline, and the three final-GWA honor ceilings from `rules.json` (1.20, 1.45, 1.75) set huge along the bottom in the tier inks (gold, green, maroon). They roll up from 0.00 once on load (`RollingNumber`, `.roll-slow`). Tool pages open on a pale sage band (`PageSky`); the closing CTA sits on `bg-surface-alt`.
+> - **Type:** Geist for UI text and every number; Young Serif 400 for the wordmark and h1/h2 only, never italic or synthesized bold.
+> - **Palette:** near-white page `#fcfcfa`, green-black ink `#1f2a24`, UP green for primary actions, maroon and gold for honors. Gold is never text on light.
+> - **Logo:** the original sunflower, redrawn as an engraved print: hatched petals, stippled golden-angle seeds, a rough printed edge (`LogoMark.tsx`, `public/favicon.svg`). No laurels.
+> - **Landing:** centred cover (headline, 2 CTAs, the honor ceilings), the target instrument (big reading, engraved scale, report-card strip, course stepper 2 to 10), the two tools as a facing-page spread, the rules table, a centred FAQ, the developer note set like a letter, a closing sage band. The footer opens with a sunflower fleuron (`Fleuron.tsx`).
+> - **Not used:** drawn objects or mascots, icon tiles, campus photos, the sablay line, laurels, and anything resembling the UP Seal, UP logo or Oblation (registered marks, OVPAA Memo 2025-99). The site says it is not affiliated with UP.
+> - Older sections below that describe laurels, the Oblation figure, `SablayLine`, Departure Mono or the cloud sky are superseded by this block and kept only as history.
+> - **Still open:** photo cut-out objects collaged around the title, like the reference covers.
+
 Direction: **white-dominant, minimalist, editorial.** The UP brandbook palette appears as small, deliberate accents on a clean white page. It follows the "premium utilitarian minimalism" approach (document-like pages, thin borders, generous whitespace, almost no shadows). It is deliberately **not** a flashy, animation-heavy, trendy-landing-page style.
 
 Principle: the page should feel like a calm, well-typeset UP document that happens to do math. Numbers and targets are the heroes; decoration is not.

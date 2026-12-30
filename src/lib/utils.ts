@@ -4,7 +4,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 // Teach tailwind-merge the type scale in index.css. Otherwise it reads `text-label` as a color
 // and drops it whenever a `text-white` or `text-muted-foreground` follows.
 const twMerge = extendTailwindMerge({
-  extend: { classGroups: { 'font-size': [{ text: ['pixel', 'label', 'caption', 'body-sm', 'lead'] }] } },
+  extend: { classGroups: { 'font-size': [{ text: ['label', 'caption', 'body-sm', 'lead'] }] } },
 })
 
 export function cn(...inputs: ClassValue[]) {

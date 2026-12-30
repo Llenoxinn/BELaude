@@ -1,3 +1,4 @@
+import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowCounterClockwise, CheckCircle, Plus, Trash, WarningCircle } from '@phosphor-icons/react'
 import { Field, StepNav, useFocusFirstInvalid } from './Field'
@@ -701,16 +702,23 @@ function SemesterSummary({
   const underload = !partial && s.term !== 3 && carried < minLoad - 1e-9
   return (
     <>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm">
+      {/* Per-course entry: read the label, GWA and award out together when they change. A typed GWA is not echoed back. */}
+      <div
+        aria-live={s.mode === 'courses' ? 'polite' : undefined}
+        aria-atomic
+        className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-alt px-4 py-3 text-sm"
+      >
         <span className="meta-label">Semester GWA</span>
-        <span className="tabular text-base font-medium">{fmt.gwa(totals.gwa)}</span>
+        <span className="tabular text-base font-medium">
+          <RollingNumber value={fmt.gwa(totals.gwa)} />
+        </span>
         {showWorking && (
           <span className="tabular text-caption text-muted-foreground">
             {totals.points.toFixed(2)} grade points ÷ {fmt.units(totals.units)} units
           </span>
         )}
         {standing && (
-          <Badge tone="green" title="Unofficial guide. Your college confirms semester awards.">
+          <Badge key={standing} tone="green" className="seq-pop" title="Unofficial guide. Your college confirms semester awards.">
             {standing}
           </Badge>
         )}

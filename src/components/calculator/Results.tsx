@@ -1,3 +1,4 @@
+import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { CheckCircle, Flag, DownloadSimple, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
 import { SemesterChart } from './SemesterChart'
@@ -349,13 +350,13 @@ function BestOutcome({ res }: { res: Results }) {
         <dl className="grid gap-6 sm:grid-cols-2">
           <div>
             <dt className="meta-label">Best final GWA you can still get</dt>
-            <dd className="mt-1 font-display text-5xl text-up-maroon tabular">{res.bestFinal !== null ? fmt.gwa(res.bestFinal) : 'n/a'}</dd>
+            <dd className="mt-1 font-display text-5xl text-up-maroon tabular">{res.bestFinal !== null ? <RollingNumber value={fmt.gwa(res.bestFinal)} /> : 'n/a'}</dd>
             <dd className="mt-1 text-caption text-muted-foreground">If every remaining grade is 1.00.</dd>
           </div>
           {likely?.final != null && (
             <div>
               <dt className="meta-label">Realistic final GWA</dt>
-              <dd className="mt-1 font-display text-5xl tabular">{fmt.gwa(likely.final)}</dd>
+              <dd className="mt-1 font-display text-5xl tabular"><RollingNumber value={fmt.gwa(likely.final)} /></dd>
               <dd className="mt-1 text-caption text-muted-foreground">{likely.assumption}.</dd>
             </div>
           )}
@@ -381,7 +382,7 @@ function FinalOutcome({ res, onEdit }: { res: Results; onEdit: () => void }) {
     <div className="rounded-xl border border-border p-6 sm:p-8">
       <p className="meta-label">{res.upcoming.length > 0 ? 'Your GWA so far' : 'Your final GWA'}</p>
       <p className="mt-2 font-display text-[3.25rem] leading-none text-up-maroon tabular sm:text-[4.5rem]">
-        {res.cumulativeGwa !== null ? fmt.gwa(res.cumulativeGwa) : 'n/a'}
+        {res.cumulativeGwa !== null ? <RollingNumber value={fmt.gwa(res.cumulativeGwa)} /> : 'n/a'}
       </p>
       {res.main && <p className="mt-3 font-display text-2xl">{res.main.tier.name} range</p>}
       {res.cumulativeGwa !== null && <RecordCheck ours={res.cumulativeGwa} semesters={res.done.length} onEdit={onEdit} />}

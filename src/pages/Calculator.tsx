@@ -7,6 +7,7 @@ import { Stepper } from '@/components/calculator/Stepper'
 import { buildSemesters } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
+import { PageSky } from '@/components/PageSky'
 import { maxStep } from '@/lib/validate'
 import { useEffect, useRef } from 'react'
 
@@ -37,8 +38,12 @@ export function Calculator() {
 
   return (
     // Widen on laptops when there are 2+ semesters side by side, or on the roadmap step
-    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12', (wideGrades || step === 3) && 'lg:max-w-6xl')}>
-      <div className="mx-auto max-w-3xl print:hidden">
+    <main id="main" tabIndex={-1}>
+      <PageSky>
+        <p className="text-center font-serif text-[1.75rem] leading-[1.1] sm:text-[2.25rem]">Latin honors roadmap</p>
+      </PageSky>
+      <div className={cn('relative z-10 mx-auto -mt-8 max-w-3xl px-4 sm:px-6', (wideGrades || step === 3) && 'lg:max-w-6xl')}>
+      <div className="mx-auto max-w-3xl rounded-xl border border-border bg-surface px-4 pt-4 pb-2 shadow-[0_1px_2px_rgb(31_42_36/0.06)] sm:px-6 print:hidden">
         {started && (
           <div className="mb-3 flex justify-end">
             <StartOver prominent />
@@ -53,6 +58,7 @@ export function Calculator() {
         {step === 3 && <ResultsView onEdit={go} />}
       </div>
       <DataBar />
+      </div>
     </main>
   )
 }
