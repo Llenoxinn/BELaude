@@ -754,3 +754,34 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
     display: none;
   }
 }
+
+@media print {
+  header,
+  footer,
+  .intro {
+    display: none !important;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .seq-item,
+  .seq-pop,
+  .seq-fade,
+  .seq-grow,
+  .step-in,
+  .row-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  section,
+  figure {
+    break-inside: avoid;
+  }
+}
