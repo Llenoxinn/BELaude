@@ -55,7 +55,7 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(320, entry.contentRect.width)))
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(240, entry.contentRect.width)))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
