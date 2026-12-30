@@ -18,6 +18,8 @@ export interface Rules {
   stretchMaxRequired: number
   /** Below this many units a regular semester is an underload, which can cost Latin honors. */
   regularLoadUnits: number
+  /** Revised UP Code Art. 340-341: most units in a term (21 with laboratory, 9 in midyear) unless the curriculum prescribes more. */
+  maxLoadUnits: { regular: number; midyear: number; source: string }
   /** Academic years where UP System remote-learning memos lowered the regular minimum load (AY 2020-21, 2021-22). */
   pandemicLowLoadYears: number[]
   pandemicLoadUnits: number

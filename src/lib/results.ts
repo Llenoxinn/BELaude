@@ -84,6 +84,8 @@ export interface Results {
   scenarios: Scenario[]
   /** Regular semesters below the applicable normal load (excluding terminal sem, excused underloads, and pandemic 12-unit terms). */
   underload: { done: DoneSemester[]; upcoming: UpcomingSemester[] }
+  /** Terms ahead that would need more units than UP normally allows, usually because semesters are missing. */
+  overload: UpcomingSemester[]
   /** Non-null when external credited units are entered (T2 transferee). */
   residency: ResidencyCheck | null
   pendingInc: number
@@ -120,6 +122,13 @@ export function minRegularLoadFor(semester: Semester, app: AppState, r: Rules = 
   if (!match) return base
   const prescribed = semesterGwaUnits(match)
   return prescribed > 0 ? Math.min(base, prescribed) : base
+}
+
+/** Most units a term can normally hold: UP's maximum, or the curriculum's own load when that is higher. */
+function maxLoadFor(semester: Semester, app: AppState, r: Rules): number {
+  const max = semester.term === 3 ? r.maxLoadUnits.midyear : r.maxLoadUnits.regular
+  const match = activeProgram(app)?.semesters.find((ps) => ps.label === semester.yearLabel)
+  return match ? Math.max(max, semesterGwaUnits(match)) : max
 }
 
 export function computeResults(app: AppState, r: Rules = defaultRules): Results {
@@ -299,6 +308,7 @@ export function computeResults(app: AppState, r: Rules = defaultRules): Results 
     done,
     upcoming,
     unitsAdjusted,
+    overload: upcoming.filter((u) => u.units > maxLoadFor(u.semester, app, r) + 1e-9),
     tiers,
     state,
     main,

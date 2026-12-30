@@ -242,6 +242,12 @@ function Notices({ res, studentType }: { res: Results; studentType: string }) {
   if (res.underload.upcoming.length) {
     items.push(`Some non-final semesters ahead have fewer than ${load} units. Keep at least a regular load each non-graduating semester, or file an underload permit if justified.`)
   }
+  if (res.overload.length) {
+    const { regular, midyear } = rules.maxLoadUnits
+    items.push(
+      `This plan needs ${res.overload.map((u) => `${fmt.units(u.units)} units in ${u.label}`).join(', ')}. UP normally allows up to ${regular} units in a semester and ${midyear} in midyear. If you have more semesters left, add them in the Grades step so the targets are realistic.`,
+    )
+  }
   if (res.pendingConditional) {
     items.push(
       `${res.pendingConditional} conditional 4.00 grade${res.pendingConditional > 1 ? 's are' : ' is'} still pending removal (counted at 4.00 for now). Passing removal replaces 4.00 with 3.00; lapsing past 1 year turns it into 5.00.`,

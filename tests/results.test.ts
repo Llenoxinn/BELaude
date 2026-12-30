@@ -336,3 +336,22 @@ describe('UP standards edge cases: failed/retaken subjects, transferees, and und
     expect(r.underload.upcoming).toHaveLength(0)
   })
 })
+
+describe('maximum load (Revised UP Code Art. 340-341)', () => {
+  it('flags a last semester that would have to hold every unit left', () => {
+    const r = computeResults(stateWith('1.50', '150', 1))
+    expect(r.overload.map((u) => u.units)).toEqual([90])
+  })
+
+  it('allows 21 units and flags anything above', () => {
+    expect(computeResults(stateWith('1.50', '81', 1)).overload).toHaveLength(0)
+    expect(computeResults(stateWith('1.50', '82', 1)).overload).toHaveLength(1)
+  })
+
+  it('caps midyear at 9', () => {
+    const s = stateWith('1.50', '69', 1)
+    s.semesters[1] = { ...s.semesters[1], term: 3 }
+    expect(computeResults(s).overload).toHaveLength(0)
+    expect(computeResults({ ...s, custom: { ...s.custom, totalUnits: '70' } }).overload).toHaveLength(1)
+  })
+})

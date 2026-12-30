@@ -88,6 +88,10 @@ Scope: University of the Philippines System (Revised UP Code) and University of 
   - If a student failed (`5.00`) a course in their old UP program that **is prescribed** in the new curriculum, both the failed attempt and the passing retake enter the CWA.
   - Confirm credited courses via a **Certification of Subjects Credited** from the College Secretary (OCS).
 
+### 4.2b Maximum Load (Revised UP Code, Art. 340–341)
+- At most **18 non-laboratory units, or 21 including laboratory**, unless the curriculum prescribes more for that semester. Midyear is 6 units, up to 9 with the Dean’s permission. Graduating students with very good records may carry more. Source: UP Diliman OUR, [Academic Load](https://our.upd.edu.ph/files/acadinfo/ACADEMIC%20LOAD%20.pdf) (read 2026-12-30).
+- BELaude warns when a term ahead needs more than 21 units (9 in midyear) or the study plan’s own load (`maxLoadUnits` in `src/data/rules.json`). It never blocks the plan.
+
 ### 4.3 Irregular / Delayed Students & Underloading (Revised UP Code, Art. 414)
 - **Delayed graduation / 5+ years:** Taking longer than 4 years does **not** disqualify a student from Latin honors, as long as they did not incur an unexcused underload in any regular semester.
 - **Normal load rule (Art. 414):** Candidates for Latin honors must have taken at least **15 academic units** (excluding PE/NSTP) during each regular semester, **or the normal load prescribed in the curriculum if it is less than 15 units** (e.g., UP Cebu's B Sports Science 4th year, 2nd sem prescribes **12 units**).
