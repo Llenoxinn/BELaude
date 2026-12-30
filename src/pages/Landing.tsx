@@ -1,11 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { ArrowRight, Calculator as CalcIcon, Compass } from '@phosphor-icons/react'
+import { ArrowRight } from '@phosphor-icons/react'
 import { HeroSunflower } from '@/components/ascii'
-import { ArchScene } from '@/components/ArchScene'
-import { LogoMark } from '@/components/LogoMark'
 import { SablayLine } from '@/components/SablayLine'
 import { Term, GLOSSARY } from '@/components/Term'
-import { Wordmark } from '@/components/Wordmark'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { mixHint } from '@/lib/copy'
@@ -49,14 +46,13 @@ export function Landing() {
 
   return (
     <main id="main" tabIndex={-1}>
-      {/* Hero: a classical arch, the sun rising behind the headline, and the live target stage set on its sill */}
-      <section className="relative mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:pb-24">
-        <div className="hero-arch mx-auto max-w-3xl rounded-t-full border border-b-0 border-border-strong px-6 pt-24 pb-16 text-center sm:pt-32 sm:pb-24">
-          <LogoMark className="mx-auto size-14 sm:size-16" />
-          <h1 className="mx-auto mt-6 max-w-[16ch] pb-1 text-[2.75rem] leading-[1.05] sm:text-[4rem] lg:text-[4.75rem]">
+      {/* Hero: a ruled, engraved sky with two antique prints pasted on it like a collage */}
+      <section className="sky relative overflow-hidden border-b-[3px] border-double border-ink">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-16 pb-36 text-center sm:px-6 sm:pt-20 lg:pb-44">
+          <h1 className="mx-auto max-w-[22ch] text-[2.5rem] leading-[1.08] text-ink sm:text-[3.5rem] lg:text-[4.25rem]">
             Find out the grades you need for Latin honors.
           </h1>
-          <p className="mx-auto mt-5 max-w-[44ch] text-lead text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-[42ch] text-lead text-ink-soft">
             Compute your UP GWA, then see the semester average each honor needs.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -71,17 +67,25 @@ export function Landing() {
             </Button>
           </div>
         </div>
-
-        <Reveal index={1} className="relative mx-auto max-w-2xl">
-          <HeroTargetStage />
+        <Reveal index={1} className="absolute bottom-10 left-[5%] hidden w-48 lg:block xl:w-56">
+          <img src="/plates/scholar.jpg" alt="" width={471} height={440} className="print -rotate-3" />
+        </Reveal>
+        <Reveal index={2} className="absolute right-[5%] bottom-8 hidden w-44 lg:block xl:w-52">
+          <img src="/plates/sunflower.jpg" alt="" width={500} height={643} className="print rotate-2" />
         </Reveal>
       </section>
 
+      <div className="relative mx-auto -mt-24 max-w-2xl px-4 pb-16 sm:px-6 lg:-mt-28 lg:pb-24">
+        <Reveal>
+          <HeroTargetStage />
+        </Reveal>
+      </div>
+
       {/* Two tools, beside the arch illustration */}
-      <section aria-labelledby="tools-title" className="border-y border-border bg-surface-alt">
+      <section aria-labelledby="tools-title" className="border-y border-border">
         <SablayLine />
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+          <div className="max-w-3xl">
             <div>
               <Reveal>
                 <h2 id="tools-title" className="max-w-[20ch] text-[2rem] leading-[1.1] sm:text-[2.5rem]">
@@ -89,16 +93,15 @@ export function Landing() {
                 </h2>
                 <p className="mt-3 max-w-[54ch] text-body-sm text-muted-foreground">
                   Everything runs locally in your browser. No sign-up, no uploads, and your grades never leave your device.
+                  Built for UP Cebu study plans first, open to every UP constituent unit. An unofficial student project, not
+                  affiliated with the University of the Philippines.
                 </p>
               </Reveal>
 
               <div className="mt-8 divide-y divide-border border-y border-border">
                 <Reveal index={0} className="grid gap-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center">
                   <div>
-                    <div className="flex items-center gap-2.5">
-                      <Compass aria-hidden className="size-5 text-up-maroon" />
-                      <h3 className="text-xl">Latin honors roadmap</h3>
-                    </div>
+                    <h3 className="text-xl">Latin honors roadmap</h3>
                     <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
                       Preloaded with 15 UP Cebu study plans (plus custom units for any UP campus). Shows the exact GWA you
                       need per remaining semester, what-if plans, scenarios, and a shareable card.
@@ -116,10 +119,7 @@ export function Landing() {
 
                 <Reveal index={1} className="grid gap-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center">
                   <div>
-                    <div className="flex items-center gap-2.5">
-                      <CalcIcon aria-hidden className="size-5 text-up-green" />
-                      <h3 className="text-xl">Standalone grade calculator</h3>
-                    </div>
+                    <h3 className="text-xl">Standalone grade calculator</h3>
                     <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
                       Just need your semester or cumulative <Term tip={GLOSSARY.GWA}>GWA</Term> fast? Enter courses with zero
                       setup. Auto-skips <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, and{' '}
@@ -135,14 +135,6 @@ export function Landing() {
               </div>
             </div>
 
-            <Reveal index={2}>
-              <figure className="mx-auto max-w-sm">
-                <ArchScene />
-                <figcaption className="px-2 pt-3 pb-1 text-caption text-muted-foreground">
-                  Built for UP Cebu study plans first, open to every UP constituent unit. Unofficial student project.
-                </figcaption>
-              </figure>
-            </Reveal>
           </div>
         </div>
       </section>
@@ -220,16 +212,13 @@ export function Landing() {
         </div>
       </section>
 
-      {/* Closing band */}
-      <section aria-labelledby="cta" className="mx-auto max-w-6xl px-4 sm:px-6">
-        <Reveal className="grid gap-8 border-t border-border py-16 md:grid-cols-[1fr_auto] md:items-end md:gap-16 md:py-24">
-          <div>
-            <Wordmark size="sm" animate={false} />
-            <h2 id="cta" className="mt-8 max-w-[18ch] text-[2.25rem] leading-[1.08] sm:text-[3.25rem]">
-              See what your next semester needs.
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 md:pb-1">
+      {/* Closing band: the sky returns once */}
+      <section aria-labelledby="cta" className="sky relative overflow-hidden border-y-[3px] border-double border-ink">
+        <Reveal className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 md:py-28">
+          <h2 id="cta" className="mx-auto max-w-[18ch] text-[2.25rem] leading-[1.08] text-ink sm:text-[3.25rem]">
+            See what your next semester needs.
+          </h2>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button variant="accent" size="lg" className="group" asChild>
               <a href={href('/calculator')}>
                 Check my standing

@@ -18,8 +18,11 @@
   --logo-gold: #f5c211;
   --sablay-navy: #2f4f7f;
 
-  /* Utopian Scholastic: ivory morning light, cards a step brighter than the page */
-  --bg: #fbfbf7;
+  /* Utopian Scholastic, after old printed encyclopedias: white pages, an engraved sky, green-black ink */
+  --bg: #fcfcfa;
+  --ink: #1f2a24;
+  --ink-soft: #3d4a43; /* 7:1 on the sky */
+  --sky: #d7e8f0;
   --surface: #ffffff;
   --surface-alt: #f1f5f0; /* pale sage: dawn sky over the campus */
   --hairline: #eaeaea;
@@ -87,6 +90,9 @@
   --color-up-black: var(--up-black);
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-sky: var(--sky);
   --color-faint: var(--text-faint);
   --color-maroon-tint: var(--maroon-tint);
   --color-green-tint: var(--green-tint);
@@ -127,11 +133,7 @@
     overflow-x: clip;
   }
   body {
-    /* Dawn: a pale sage sky fading into ivory, with the sun's warmth at the top right */
-    background:
-      radial-gradient(70rem 32rem at 85% -8rem, rgb(245 178 26 / 0.1), transparent 70%),
-      linear-gradient(#eef4ef, var(--bg) 36rem) no-repeat,
-      var(--bg);
+    background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.6;
@@ -544,48 +546,24 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
   }
 }
 
-/* V2.0: one soft warm light behind the hero, barely there */
-/* Hero arch: a sun rises once from the maroon horizon at the arch's sill */
-.hero-arch {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+/* Engraved sky: pale blue with ruled lines that thin out toward the horizon, like a printed plate */
+.sky {
+  background-color: var(--sky);
+  background-image:
+    linear-gradient(to bottom, transparent, var(--sky) 75%),
+    repeating-linear-gradient(to bottom, rgb(31 42 36 / 0.12) 0 1px, transparent 1px 5px);
 }
-.hero-arch::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 80%;
-  aspect-ratio: 2;
-  border-radius: 999px 999px 0 0;
-  background: radial-gradient(100% 100% at 50% 100%, rgb(245 178 26 / 0.24), rgb(245 178 26 / 0.07) 55%, transparent 75%);
-  transform: translateX(-50%);
-  animation: sun-rise 1400ms var(--ease-out) 200ms both;
-  pointer-events: none;
-  z-index: -1;
-}
-.hero-arch::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--up-maroon) 20% 80%, transparent);
-}
-/* The arch illustration's sun rises from behind the field once the section is on screen */
-.reveal.is-visible .arch-sun {
-  animation: arch-sun 1200ms var(--ease-out) 250ms both;
-}
-@keyframes arch-sun {
-  from {
-    transform: translateY(48px);
-  }
-}
-@keyframes sun-rise {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(35%);
-  }
+/* An antique print pasted onto the page: paper edge, a lifted shadow, a slight tilt set per use */
+.print {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgb(31 42 36 / 0.18);
+  /* One paper tone for every print, whatever the scan's color cast */
+  filter: grayscale(1) sepia(0.22) contrast(1.06);
+  box-shadow:
+    0 1px 2px rgb(31 42 36 / 0.18),
+    0 14px 28px -14px rgb(31 42 36 / 0.45);
 }
 
 /* Paper grain over the whole page, like a printed prospectus. Fixed and click-through, so it is
