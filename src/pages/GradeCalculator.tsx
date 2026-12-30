@@ -308,7 +308,7 @@ function TermCard({
                 aria-pressed={term.kind === kind}
                 onClick={() => onChange({ kind })}
                 className={cn(
-                  'min-h-8 rounded-[4px] px-2.5 text-caption transition-colors duration-150',
+                  'min-h-8 pointer-coarse:min-h-11 rounded-[4px] px-2.5 text-caption transition-colors duration-150',
                   term.kind === kind ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
                 )}
               >

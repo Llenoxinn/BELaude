@@ -265,7 +265,7 @@ function SemesterControls({ label, isDone, onDone, onRemove }: { label: string; 
             aria-pressed={isDone === v}
             onClick={() => onDone(v)}
             className={cn(
-              'min-h-9 rounded-[4px] px-3 text-caption transition-colors duration-150',
+              'min-h-9 pointer-coarse:min-h-11 rounded-[4px] px-3 text-caption transition-colors duration-150',
               isDone === v ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -349,7 +349,7 @@ function UpcomingRow({
               Final graduating semester: underloads are exempt under UP Code Art. 414.
             </p>
           ) : (
-            <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-caption text-muted-foreground">
+            <label className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 text-caption text-muted-foreground">
               <input
                 type="checkbox"
                 checked={Boolean(s.underloadExcused)}
@@ -456,7 +456,7 @@ function SemesterBlock({
             <button
               type="button"
               onClick={() => setRevealFailed(true)}
-              className="mt-3 inline-flex min-h-9 items-center text-caption text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+              className="mt-3 inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-caption text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
             >
               Had a failed (5.00) subject this semester?
             </button>
@@ -674,7 +674,7 @@ function SemesterSummary({
               <p>
                 {fmt.units(carried)} units is below the {minLoad}-unit normal load for this term (excluding PE, HK, PATHFit, and NSTP). An unexcused underload can cost Latin honors.
               </p>
-              <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-foreground">
+              <label className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 text-foreground">
                 <input
                   type="checkbox"
                   checked={Boolean(s.underloadExcused)}
