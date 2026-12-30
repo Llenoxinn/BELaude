@@ -1,4 +1,5 @@
-import { newId } from './state'
+import { classifyCourse, type CourseInput, type CourseTreatment } from './rules'
+import { newId, parseNumber } from './state'
 
 export interface QuickCourse {
   id: string
@@ -34,6 +35,28 @@ export function makeQuickTerm(index: number, kind: 'regular' | 'midyear' = 'regu
     units: '',
     courses: Array.from({ length: kind === 'midyear' ? 2 : 5 }, blankQuickCourse),
   }
+}
+
+/** A row as the GWA math reads it. Units over 40 are a typo (300 for 3.00), so the row is left out. */
+export function quickCourseInput(c: QuickCourse): CourseInput {
+  const units = parseNumber(c.units)
+  return { code: c.code, units: units !== null && units > 40 ? null : units, grade: c.grade, expectedGrade: c.expectedGrade }
+}
+
+export function quickCourseTreatment(c: QuickCourse): CourseTreatment {
+  const t = classifyCourse(quickCourseInput(c))
+  return t.kind === 'invalid' && (parseNumber(c.units) ?? 0) > 40 ? { kind: 'invalid', message: 'Units must be at most 40' } : t
+}
+
+/** Problems with a typed semester GWA or units. Empty fields are fine: the student is still typing. */
+export function quickTermErrors(term: QuickTerm): { gwa?: string; units?: string } {
+  const errors: { gwa?: string; units?: string } = {}
+  if (term.mode !== 'gwa') return errors
+  const gwa = parseNumber(term.gwa)
+  const units = parseNumber(term.units)
+  if (term.gwa.trim() !== '' && (gwa === null || gwa < 1 || gwa > 5)) errors.gwa = 'A GWA is between 1.00 and 5.00.'
+  if (term.units.trim() !== '' && (units === null || units <= 0 || units > 40)) errors.units = 'Units must be more than 0 (and at most 40).'
+  return errors
 }
 
 export function initialQuickTerms(): QuickTerm[] {
