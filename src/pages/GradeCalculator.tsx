@@ -121,8 +121,16 @@ export function GradeCalculator() {
           <h1 className="text-[2rem] leading-[1.1] sm:text-[2.75rem]">Grade calculator</h1>
           <p className="mt-2 max-w-[56ch] text-body-sm text-muted-foreground">
             Compute your UP <Term tip={GLOSSARY.GWA}>GWA</Term> for one semester or across several terms.{' '}
-            <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, <Term tip={GLOSSARY.DRP}>DRP</Term>, and
-            qualitative grades are left out automatically.
+            <span className="whitespace-nowrap">
+              <Term tip={GLOSSARY.PE}>PE</Term>,
+            </span>{' '}
+            <span className="whitespace-nowrap">
+              <Term tip={GLOSSARY.NSTP}>NSTP</Term>,
+            </span>{' '}
+            <span className="whitespace-nowrap">
+              <Term tip={GLOSSARY.DRP}>DRP</Term>,
+            </span>{' '}
+            and qualitative grades are left out automatically.
           </p>
         </div>
         {hasAnyData && (
@@ -374,7 +382,7 @@ function TermCard({
                         aria-label={`Units for ${label}`}
                         inputMode="decimal"
                         autoComplete="off"
-                        className="pr-11 tabular"
+                        className="pr-8 tabular"
                         aria-invalid={t.kind === 'invalid'}
                         aria-describedby={t.kind === 'invalid' ? `q-err-${c.id}` : undefined}
                         value={c.units}
