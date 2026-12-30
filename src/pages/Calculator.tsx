@@ -42,7 +42,7 @@ export function Calculator() {
       <PageSky>
         <p className="text-center font-serif text-[1.75rem] leading-[1.1] sm:text-[2.25rem]">Latin honors roadmap</p>
       </PageSky>
-      <div className={cn('relative z-10 mx-auto -mt-8 max-w-3xl px-4 sm:px-6', (wideGrades || step === 3) && 'lg:max-w-6xl')}>
+      <div className={cn('relative z-10 mx-auto max-w-3xl px-4 sm:px-6', (wideGrades || step === 3) && 'lg:max-w-6xl')}>
       <div className="mx-auto max-w-3xl rounded-xl border border-border bg-surface px-4 pt-4 pb-2 shadow-[0_1px_2px_rgb(31_42_36/0.06)] sm:px-6 print:hidden">
         {started && (
           <div className="mb-3 flex justify-end">
