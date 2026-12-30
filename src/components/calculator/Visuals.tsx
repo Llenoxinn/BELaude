@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Equation, Fraction } from './MathFormula'
 import { fmt } from '@/lib/copy'
 import { exampleGrades, tierForGwa } from '@/lib/gwa'
 import { rules, type TierId } from '@/lib/rules'
@@ -282,8 +283,11 @@ export function PointsBudget({
       {/* The bar on a grade-point axis: what is used, what is left, and the cap at its end */}
       <div className="mt-8">
         <div aria-hidden className="flex h-10 w-full gap-0.5">
-          <div className="seq-grow flex items-center rounded-l-md bg-up-black px-3" style={{ width: `${usedPct}%`, ...({ '--seq': seq } as CSSProperties) }}>
-            <span className="truncate text-label font-semibold text-white">Used {P.toFixed(2)}</span>
+          <div className="seq-grow flex items-center rounded-l-md bg-up-black px-2 sm:px-3" style={{ width: `${usedPct}%`, ...({ '--seq': seq } as CSSProperties) }}>
+            <span className="truncate text-label font-semibold text-white">
+              <span className={cn(usedPct < 30 && 'max-sm:hidden')}>Used </span>
+              {usedPct < 30 ? P.toFixed(1) : P.toFixed(2)}
+            </span>
           </div>
           <div className="flex flex-1 items-center rounded-r-md bg-maroon-tint px-3">
             <span className="truncate text-label font-semibold text-maroon-ink">Left {left.toFixed(2)}</span>
@@ -307,10 +311,21 @@ export function PointsBudget({
         <p aria-hidden className="text-center text-caption text-muted-foreground">Grade points (grade × units)</p>
       </div>
 
-      <p className="mt-5 border-t border-border pt-3 text-caption text-muted-foreground tabular">
-        <span className="font-semibold text-foreground">Eq. 2</span> Budget left = ({cutoff.toFixed(4)} × {fmt.units(T)}) − {P.toFixed(2)} = {left.toFixed(2)} pts
-        {' · '}{left.toFixed(2)} ÷ {fmt.units(R)} remaining units = <strong className="font-medium text-foreground">{perUnit.toFixed(4)}</strong> max average.
-      </p>
+      <Equation
+        label="Eq. 2"
+        note={
+          <>
+            <Fraction num={<>{left.toFixed(2)} pts</>} den={<>{fmt.units(R)} remaining units</>} />
+            {' = '}
+            <strong className="font-medium text-foreground">{perUnit.toFixed(4)}</strong> max average.
+          </>
+        }
+      >
+        <span>Budget left =</span>
+        <span>
+          ({cutoff.toFixed(4)} × {fmt.units(T)}) − {P.toFixed(2)} = <strong>{left.toFixed(2)} pts</strong>
+        </span>
+      </Equation>
     </figure>
   )
 }
