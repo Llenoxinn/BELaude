@@ -16,42 +16,92 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "CMSC 101", "title": "Introduction to Information Systems", "units": 3 },
+            { "code": "BA 99.1", "title": "Fundamental Accounting Theory and Practice I", "units": 3 },
+            { "code": "MGT 101", "title": "Introduction to Management", "units": 3 },
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "ECON 11", "title": "Introductory Economics", "units": 3 },
+            { "code": "BA 99.2", "title": "Fundamental Accounting Theory and Practice II", "units": 3 },
+            { "code": "MATH 100", "title": "Introduction to Calculus", "units": 4 },
+            { "code": "STAT 102", "title": "Statistical Methods in Research", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "ENGLISH 11", "title": "Technical Writing for Business", "units": 3 },
+            { "code": "BA 183", "title": "Basic Programming and Database Management", "units": 3 },
+            { "code": "BA 114.1", "title": "Accounting Theory and Practice I", "units": 6 },
+            { "code": "MGT 104", "title": "Organizational Behavior", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "ECON 101", "title": "Macroeconomic Theory and Policy", "units": 3 },
+            { "code": "ECON 102", "title": "Microeconomics", "units": 3 },
+            { "code": "BA 114.2", "title": "Accounting Theory and Practice II", "units": 6 },
+            { "code": "BA 181", "title": "Management Science", "units": 3 },
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "BA 116", "title": "Cost Accounting", "units": 6 },
+            { "code": "BA 161", "title": "Law on Business Transactions", "units": 3 },
+            { "code": "MGT 170", "title": "Introduction to Marketing Management", "units": 3 },
+            { "code": "MGT 187", "title": "Operations Management", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "BA 117", "title": "Managerial Cost Accounting and Control", "units": 3 },
+            { "code": "BA 118.1", "title": "Advanced Accounting I", "units": 6 },
+            { "code": "BA 141", "title": "Business Finance I", "units": 3 },
+            { "code": "BA 162", "title": "Law on Business Associations", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 21,
           "courses": [
-            {
-              "code": "BA 199.1",
-              "units": 3
-            }
+            { "code": "BA 118.2", "title": "Advanced Accounting II", "units": 6 },
+            { "code": "BA 127", "title": "Tax Accounting I", "units": 3 },
+            { "code": "BA 142", "title": "Business Finance II", "units": 3 },
+            { "code": "BA 145", "title": "Investment Management", "units": 3 },
+            { "code": "BA 164", "title": "Negotiable Instruments and Banking-Related Laws", "units": 3 },
+            { "code": "BA 199.1", "title": "Business Research I", "units": 3 }
           ]
         },
         {
@@ -59,21 +109,34 @@
           "kind": "regular",
           "units": 21,
           "courses": [
-            {
-              "code": "BA 199.2",
-              "units": 3
-            }
+            { "code": "BA 120.1", "title": "Audit Theory", "units": 3 },
+            { "code": "BA 122", "title": "Government Accounting and Auditing: Theory and Practice", "units": 3 },
+            { "code": "BA 128", "title": "Tax Accounting II", "units": 3 },
+            { "code": "BA 167", "title": "Sales and Bailments and Other Special Laws", "units": 3 },
+            { "code": "BA 184.1", "title": "Computer-based Accounting Systems", "units": 3 },
+            { "code": "BA 190", "title": "Strategic Management", "units": 3 },
+            { "code": "BA 199.2", "title": "Business Research II", "units": 3 }
           ]
         },
         {
           "label": "4th year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "BA 195.1", "title": "Public Accounting Practice I", "units": 3 }
+          ]
         },
         {
           "label": "5th year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "BA 120.2", "title": "Audit Practice", "units": 6 },
+            { "code": "BA 129", "title": "Management Services", "units": 3 },
+            { "code": "BA 184.2", "title": "Audit of Computer-Based Accounting Systems", "units": 3 },
+            { "code": "BA 195.2", "title": "Public Accounting Practice II", "units": 3 },
+            { "code": "BA 196", "title": "Seminar in Accounting I", "units": 3 }
+          ]
         }
       ]
     },
@@ -91,42 +154,108 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "BIO 11", "title": "Unifying Concepts of Biology", "units": 3 },
+            { "code": "CHEM 23", "title": "Inorganic Analytical Chemistry", "units": 3 },
+            { "code": "CHEM 23.1", "title": "Inorganic Analytical Chemistry Laboratory", "units": 2 },
+            { "code": "MATH 40", "title": "Calculus for the Life Sciences", "units": 5 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "BIO 12", "title": "Invertebrate Zoology", "units": 3 },
+            { "code": "BIO 13", "title": "Plant Morphoanatomy and Diversity", "units": 3 },
+            { "code": "CHEM 31", "title": "Elementary Organic Chemistry", "units": 3 },
+            { "code": "CHEM 31.1", "title": "Elementary Organic Chemistry Laboratory", "units": 2 },
+            { "code": "STAT 178", "title": "Introduction to Biostatistics", "units": 4 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "BIO 14", "title": "General Ecology", "units": 3 },
+            { "code": "CHEM 41", "title": "Physical Chemistry for the Biological Sciences", "units": 3 },
+            { "code": "PHYSICS 81", "title": "Intermediate Physics 1", "units": 3 },
+            { "code": "PHYSICS 81.1", "title": "Intermediate Physics 1 Laboratory", "units": 1 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "CHEM 50", "title": "Elementary Biochemistry", "units": 3 },
+            { "code": "CHEM 50.1", "title": "Elementary Biochemistry Laboratory", "units": 2 },
+            { "code": "PHYSICS 82", "title": "Intermediate Physics 2", "units": 3 },
+            { "code": "PHYSICS 82.1", "title": "Intermediate Physics 2 Laboratory", "units": 1 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "BIO 110", "title": "General Microbiology", "units": 3 },
+            { "code": "BIO 111", "title": "General Physiology", "units": 3 },
+            { "code": "BIO 112", "title": "Elementary Genetics", "units": 3 },
+            { "code": "BIO 189", "title": "Scientific Writing in Biology", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "BIO 113", "title": "Molecular Biology and Its Applications", "units": 3 },
+            { "code": "BIO 114", "title": "Cell Biology", "units": 3 },
+            { "code": "BIO 115", "title": "Field Biology", "units": 3 },
+            { "code": "Major Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "BIO 116", "title": "Introduction to Developmental Biology of Animals", "units": 3 },
+            { "code": "BIO 117", "title": "Application of Informatics in Biology", "units": 3 },
+            { "code": "BIO 118", "title": "Introduction to Biological Systems Analysis", "units": 3 },
+            { "code": "BIO 196", "title": "Seminar in Biology", "units": 1 },
+            { "code": "BIO 200a", "title": "Undergraduate Thesis I", "units": 2 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 15
+          "units": 15,
+          "courses": [
+            { "code": "BIO 119", "title": "Comparative Anatomy of Vertebrates", "units": 4 },
+            { "code": "BIO 200b", "title": "Undergraduate Thesis II", "units": 2 },
+            { "code": "Major Elective", "title": "3 or 4 units", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 }
+          ]
         }
       ]
     },
@@ -143,59 +272,113 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "COMM 2", "title": "Communication Skills", "units": 3 },
+            { "code": "COMM 100", "title": "Introduction to Communication", "units": 3 },
+            { "code": "ECON 11", "title": "Introductory Economics", "units": 3 },
+            { "code": "PS 11", "title": "Introduction to Political Science", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "COMM 101", "title": "Communication for Development", "units": 3 },
+            { "code": "COMM 102", "title": "Writing for Media", "units": 3 },
+            { "code": "COMM 103", "title": "Narrative Studies", "units": 3 },
+            { "code": "STAT 101", "title": "Elementary Statistics", "units": 3 },
+            { "code": "VC 128", "title": "Photography I", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "COMM 104", "title": "Communication Theory", "units": 3 },
+            { "code": "COMM 105", "title": "Multimedia Production", "units": 3 },
+            { "code": "COMM 106", "title": "Communication and Media Laws and Ethics", "units": 3 },
+            { "code": "VC 143", "title": "Graphic Design Workshop", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "COMM 110", "title": "Journalism Principles and Practice", "units": 3 },
+            { "code": "COMM 130", "title": "Broadcast Principles and Practice", "units": 3 },
+            { "code": "COMM 150", "title": "New Media Platforms and Literacies", "units": 3 },
+            { "code": "COMM 172", "title": "Studies in Popular Culture", "units": 3 },
+            { "code": "Foreign Language Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "COMM 107", "title": "Communication Research", "units": 3 },
+            { "code": "COMM 170", "title": "Integrated Marketing Communication", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "COMM 199.1",
-              "units": 3
-            }
+            { "code": "GE Elective", "units": 3 },
+            { "code": "COMM 199.1", "title": "Research Design in Communication", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 }
           ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "Internship Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 15,
           "courses": [
-            {
-              "code": "COMM 199.2",
-              "units": 3
-            }
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "COMM 199.2", "title": "Research in Communication", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 }
           ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 15
+          "units": 15,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Internship Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 }
+          ]
         }
       ]
     },
@@ -212,47 +395,119 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 20
+          "units": 20,
+          "courses": [
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "CMSC 11", "title": "Introduction to Computer Science", "units": 3 },
+            { "code": "CMSC 56", "title": "Discrete Mathematical Structures in Computer Science 1", "units": 3 },
+            { "code": "MATH 53", "title": "Elementary Analysis I", "units": 5 },
+            { "code": "STAT 123", "title": "Probability and Statistics", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "CMSC 21", "title": "Fundamentals of Programming", "units": 3 },
+            { "code": "CMSC 57", "title": "Discrete Mathematical Structures in Computer Science 2", "units": 3 },
+            { "code": "MATH 54", "title": "Elementary Analysis II", "units": 5 },
+            { "code": "PHYSICS 81", "title": "Intermediate Physics 1", "units": 3 },
+            { "code": "PHYSICS 81.1", "title": "Intermediate Physics 1 Laboratory", "units": 1 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 20
+          "units": 20,
+          "courses": [
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "CMSC 23", "title": "Programming Paradigms", "units": 3 },
+            { "code": "CMSC 123", "title": "Data Structures", "units": 4 },
+            { "code": "CMSC 130", "title": "Logic Design and Digital Computer Circuits", "units": 3 },
+            { "code": "MATH 55", "title": "Elementary Analysis III", "units": 3 },
+            { "code": "PHYSICS 82", "title": "Intermediate Physics 2", "units": 3 },
+            { "code": "PHYSICS 82.1", "title": "Intermediate Physics 2 Laboratory", "units": 1 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "CMSC 106", "title": "Research Methods for Computer Science", "units": 3 },
+            { "code": "CMSC 127", "title": "File Processing and Database Systems", "units": 3 },
+            { "code": "CMSC 133", "title": "Introduction to Computer Organization, Architecture, and Machine-level Programming", "units": 3 },
+            { "code": "CMSC 141", "title": "Introduction to the Theory of Computation", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 20
+          "units": 20,
+          "courses": [
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "CMSC 110", "title": "Technical Writing for Computer Science", "units": 3 },
+            { "code": "CMSC 124", "title": "Design and Implementation of Programming Languages", "units": 3 },
+            { "code": "CMSC 128", "title": "Software Engineering 1", "units": 3 },
+            { "code": "CMSC 142", "title": "Design and Analysis of Algorithms", "units": 3 },
+            { "code": "CMSC 192", "title": "Ethical and Professional Issues in Computing", "units": 1 },
+            { "code": "CMSC 194.1", "title": "Research Internship 1", "units": 1 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "CMSC 125", "title": "Operating Systems", "units": 3 },
+            { "code": "CMSC 129", "title": "Software Engineering 2", "units": 3 },
+            { "code": "CMSC 170", "title": "Introduction to Artificial Intelligence", "units": 3 },
+            { "code": "CMSC 194.2", "title": "Research Internship 2", "units": 1 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "CMSC 195", "title": "Practicum", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "CMSC 137", "title": "Data Communication and Networking", "units": 3 },
+            { "code": "CMSC 173", "title": "Machine Learning", "units": 3 },
+            { "code": "CMSC 198.1", "title": "Special Problem 1", "units": 2 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "CMSC 134", "title": "Introduction to Computer Security", "units": 3 },
+            { "code": "CMSC 196", "title": "Technopreneurship", "units": 3 },
+            { "code": "CMSC 198.2", "title": "Special Problem 2", "units": 2 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 }
+          ]
         }
       ]
     },
@@ -269,47 +524,100 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "FA 10", "title": "Visual Perception", "units": 3 },
+            { "code": "FA 12", "title": "Techniques I", "units": 3 },
+            { "code": "TFA 20", "title": "Art History I", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "FA 11", "title": "Visual Communication", "units": 3 },
+            { "code": "FA 13", "title": "Techniques II", "units": 3 },
+            { "code": "TFA 21", "title": "Art History II", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "D 110", "title": "Product Design Techniques I", "units": 3 },
+            { "code": "D 120", "title": "Introduction to Product Design I", "units": 3 },
+            { "code": "D 124", "title": "Materials I", "units": 3 },
+            { "code": "VC 143", "title": "Graphic Design Workshop", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "D 111", "title": "Product Design Techniques II", "units": 3 },
+            { "code": "D 121", "title": "Introduction to Product Design II", "units": 3 },
+            { "code": "D 125", "title": "Materials II", "units": 3 },
+            { "code": "D 129", "title": "Ergonomics", "units": 3 },
+            { "code": "VC 128", "title": "Photography I", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "D 126", "title": "Materials III", "units": 3 },
+            { "code": "D 130", "title": "Visual Interface Design", "units": 3 },
+            { "code": "D 140", "title": "Package Design I", "units": 3 },
+            { "code": "D 150", "title": "Intermediate Product Design I", "units": 3 },
+            { "code": "TFA 180", "title": "Design Theory", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "D 127", "title": "Materials IV", "units": 3 },
+            { "code": "D 151", "title": "Intermediate Product Design II", "units": 3 },
+            { "code": "D 153", "title": "Product Design Workshop I", "units": 3 },
+            { "code": "D 180", "title": "Design Management", "units": 3 },
+            { "code": "Major Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "D 193", "title": "Professional Industry Workshop", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "D 199.1",
-              "units": 3
-            }
+            { "code": "D 194.1", "title": "Systems Design I", "units": 3 },
+            { "code": "D 195", "title": "Advanced Product Design", "units": 3 },
+            { "code": "D 199.1", "title": "Research Methods", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
           ]
         },
         {
@@ -317,10 +625,12 @@
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "D 199.2",
-              "units": 3
-            }
+            { "code": "GE Elective", "units": 3 },
+            { "code": "D 197", "title": "Special Topics in Product Design", "units": 3 },
+            { "code": "D 199.2", "title": "Research and Product Development", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
           ]
         }
       ]
@@ -338,47 +648,100 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "FA 10", "title": "Visual Perception", "units": 3 },
+            { "code": "FA 12", "title": "Techniques I", "units": 3 },
+            { "code": "TFA 20", "title": "Art History I", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "FA 11", "title": "Visual Communication", "units": 3 },
+            { "code": "FA 13", "title": "Techniques II", "units": 3 },
+            { "code": "TFA 21", "title": "Art History II", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "SFA 110", "title": "Studio Arts Techniques I", "units": 3 },
+            { "code": "SFA 124", "title": "Materials I", "units": 3 },
+            { "code": "VC 128", "title": "Photography I", "units": 3 },
+            { "code": "VC 143", "title": "Graphic Design Workshop", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "SFA 111", "title": "Studio Arts Techniques II", "units": 3 },
+            { "code": "SFA 125", "title": "Materials II", "units": 3 },
+            { "code": "VC 151", "title": "Digital Studio Arts", "units": 3 },
+            { "code": "Major Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "SFA 126", "title": "Materials III", "units": 3 },
+            { "code": "SFA 130", "title": "Painting I", "units": 3 },
+            { "code": "SFA 170", "title": "Art Workshop I", "units": 3 },
+            { "code": "TFA 186", "title": "Art Theory I", "units": 3 },
+            { "code": "Major Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "SFA 127", "title": "Materials IV", "units": 3 },
+            { "code": "SFA 131", "title": "Painting II", "units": 3 },
+            { "code": "SFA 171", "title": "Art Workshop II", "units": 3 },
+            { "code": "SFA 188", "title": "Art Management", "units": 3 },
+            { "code": "TFA 187", "title": "Art Theory II", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "SFA 194", "title": "Apprenticeship", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "SFA 199.1",
-              "units": 3
-            }
+            { "code": "SFA 195.1", "title": "Advanced Visual Studies I", "units": 3 },
+            { "code": "SFA 196.1", "title": "Art Seminar I", "units": 3 },
+            { "code": "SFA 199.1", "title": "Research Methods", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
           ]
         },
         {
@@ -386,10 +749,12 @@
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "SFA 199.2",
-              "units": 3
-            }
+            { "code": "SFA 199.2", "title": "Research and Art Production", "units": 3 },
+            { "code": "TFA 197", "title": "Special Topics", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
           ]
         }
       ]
@@ -409,53 +774,114 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "BA 99.1", "title": "Fundamental Accounting Theory and Practice I", "units": 3 },
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "MGT 101", "title": "Introduction to Management", "units": 3 },
+            { "code": "STAT 101", "title": "Elementary Statistics", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "BA 99.2", "title": "Fundamental Accounting Theory and Practice II", "units": 3 },
+            { "code": "ECON 11", "title": "Introductory Economics", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "MATH 100", "title": "Introduction to Calculus", "units": 4 },
+            { "code": "STAT 110", "title": "Predictive Modeling (formerly STAT 135, Predictive Statistics)", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "CMSC 101", "title": "Introduction to Information Systems", "units": 3 },
+            { "code": "ENGLISH 11", "title": "Technical Writing for Business", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "MGT 104", "title": "Organizational Behavior", "units": 3 },
+            { "code": "MGT 115", "title": "Management Accounting", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ECON 102", "title": "Microeconomics", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "MGT 121", "title": "Human Resource Management", "units": 3 },
+            { "code": "MGT 141", "title": "Financial Management I", "units": 3 },
+            { "code": "MGT 181", "title": "Management Science", "units": 3 },
+            { "code": "MGT 186", "title": "Management of Information Systems and Technology", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ECON 101", "title": "Macroeconomic Theory and Policy", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "MGT 142", "title": "Financial Management II", "units": 3 },
+            { "code": "MGT 170", "title": "Introduction to Marketing Management", "units": 3 },
+            { "code": "MGT 187", "title": "Operations Management", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "MGT 173", "title": "Marketing Management", "units": 3 },
+            { "code": "MGT 188", "title": "Fundamentals of Business Analytics", "units": 3 },
+            { "code": "MGT 189", "title": "Management of Innovation", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "MGT 196", "title": "Practicum", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "MGT 199",
-              "units": 3
-            }
+            { "code": "MGT 145", "title": "Investment", "units": 3 },
+            { "code": "MGT 146", "title": "Special Topics in Finance (major finance elective)", "units": 3 },
+            { "code": "MGT 161", "title": "Law on Business Transactions and Transportation", "units": 3 },
+            { "code": "MGT 191", "title": "Enterprise Planning and Development", "units": 3 },
+            { "code": "MGT 199", "title": "Management Research", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 }
           ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "Free Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 },
+            { "code": "MGT ECON 143", "title": "Managerial Economics", "units": 3 },
+            { "code": "Major Finance Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "MGT 190", "title": "Strategic Management", "units": 3 }
+          ]
         }
       ]
     },
@@ -474,53 +900,114 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "BA 99.1", "title": "Fundamental Accounting Theory and Practice I", "units": 3 },
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "MGT 101", "title": "Introduction to Management", "units": 3 },
+            { "code": "STAT 101", "title": "Elementary Statistics", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "BA 99.2", "title": "Fundamental Accounting Theory and Practice II", "units": 3 },
+            { "code": "ECON 11", "title": "Introductory Economics", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "MATH 100", "title": "Introduction to Calculus", "units": 4 },
+            { "code": "STAT 110", "title": "Predictive Modeling (formerly STAT 135, Predictive Statistics)", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "CMSC 101", "title": "Introduction to Information Systems", "units": 3 },
+            { "code": "ENGLISH 11", "title": "Technical Writing for Business", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "MGT 104", "title": "Organizational Behavior", "units": 3 },
+            { "code": "MGT 115", "title": "Management Accounting", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ECON 102", "title": "Microeconomics", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "MGT 121", "title": "Human Resource Management", "units": 3 },
+            { "code": "MGT 141", "title": "Financial Management I", "units": 3 },
+            { "code": "MGT 181", "title": "Management Science", "units": 3 },
+            { "code": "MGT 186", "title": "Management of Information Systems and Technology", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ECON 101", "title": "Macroeconomic Theory and Policy", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "MGT 142", "title": "Financial Management II", "units": 3 },
+            { "code": "MGT 170", "title": "Introduction to Marketing Management", "units": 3 },
+            { "code": "MGT 187", "title": "Operations Management", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "MGT 173", "title": "Marketing Management", "units": 3 },
+            { "code": "MGT 188", "title": "Fundamentals of Business Analytics", "units": 3 },
+            { "code": "MGT 189", "title": "Management of Innovation", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "MGT 196", "title": "Practicum", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "MGT 199",
-              "units": 3
-            }
+            { "code": "MGT 172", "title": "Advertising", "units": 3 },
+            { "code": "Major Marketing Elective", "units": 3 },
+            { "code": "MGT 161", "title": "Law on Business Transactions and Transportation", "units": 3 },
+            { "code": "MGT 191", "title": "Enterprise Planning and Development", "units": 3 },
+            { "code": "MGT 199", "title": "Management Research", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 }
           ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "Free Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 },
+            { "code": "MGT 174", "title": "Marketing Research", "units": 3 },
+            { "code": "Major Marketing Elective", "units": 3 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "MGT 190", "title": "Strategic Management", "units": 3 }
+          ]
         }
       ]
     },
@@ -537,42 +1024,108 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 20
+          "units": 20,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "MATH 53", "title": "Elementary Analysis I", "units": 5 },
+            { "code": "MATH 102", "title": "Logic and Set Theory", "units": 3 },
+            { "code": "STAT 104", "title": "Descriptive Statistics", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 20
+          "units": 20,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "MATH 54", "title": "Elementary Analysis II", "units": 5 },
+            { "code": "MATH 111", "title": "Abstract Algebra I", "units": 3 },
+            { "code": "STAT 121", "title": "Probability Theory I", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "CMSC 11", "title": "Introduction to Computer Science", "units": 3 },
+            { "code": "MATH 55", "title": "Elementary Analysis III", "units": 3 },
+            { "code": "MATH 114", "title": "Linear Algebra", "units": 3 },
+            { "code": "STAT 122", "title": "Probability Theory II", "units": 3 },
+            { "code": "PHYSICS 81", "title": "Intermediate Physics 1", "units": 3 },
+            { "code": "PHYSICS 81.1", "title": "Intermediate Physics 1 Laboratory", "units": 1 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "CMSC 21", "title": "Fundamentals of Programming", "units": 3 },
+            { "code": "MATH 112", "title": "Abstract Algebra II", "units": 3 },
+            { "code": "PHYSICS 82", "title": "Intermediate Physics 2", "units": 3 },
+            { "code": "PHYSICS 82.1", "title": "Intermediate Physics 2 Laboratory", "units": 1 },
+            { "code": "STAT 131", "title": "Parametric Statistical Inference", "units": 4 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "CMSC 123", "title": "Data Structures", "units": 4 },
+            { "code": "MATH 121", "title": "Advanced Calculus I", "units": 3 },
+            { "code": "MATH 131", "title": "Modern Geometry", "units": 3 },
+            { "code": "MATH 161", "title": "Elementary Differential Equations", "units": 3 },
+            { "code": "STAT 136", "title": "Regression and Correlation Analysis", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "MATH 123", "title": "Complex Analysis I", "units": 3 },
+            { "code": "MATH 141", "title": "Elementary Topology", "units": 3 },
+            { "code": "MATH 189", "title": "Scientific Writing in Mathematics", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "MATH 165", "title": "Introduction to Mathematical Modeling", "units": 3 },
+            { "code": "MATH 198.1", "title": "Special Problem", "units": 1 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "MATH 198.2", "title": "Special Problem (Continuation)", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
+          ]
         }
       ]
     },
@@ -589,42 +1142,106 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PEd 91", "units": 3 },
+            { "code": "Elective A.1", "units": 3 },
+            { "code": "Elective B.1", "units": 3 },
+            { "code": "PSYCH 101", "units": 3 },
+            { "code": "KAS 1", "units": 3 },
+            { "code": "MATH 10", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PEd 100", "units": 3 },
+            { "code": "PEd 92", "units": 3 },
+            { "code": "Elective A.2", "units": 3 },
+            { "code": "PHILO 171", "units": 3 },
+            { "code": "ANTHRO 181", "units": 3 },
+            { "code": "SCIENCE 11", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "SS 102", "units": 3 },
+            { "code": "PEd 151", "units": 3 },
+            { "code": "PEd 174", "units": 3 },
+            { "code": "Elective B.2", "units": 3 },
+            { "code": "ARTS 1", "units": 3 },
+            { "code": "STS 1", "units": 3 },
+            { "code": "COMM 10", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PEd 93", "units": 3 },
+            { "code": "SS 103", "units": 3 },
+            { "code": "SS 110", "units": 3 },
+            { "code": "FIL 40", "units": 3 },
+            { "code": "PHILO 30", "units": 3 },
+            { "code": "SOC SCI 2", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "EDFD 116", "units": 3 },
+            { "code": "SS 130", "units": 3 },
+            { "code": "SS 140", "units": 3 },
+            { "code": "SS 151", "units": 3 },
+            { "code": "PEd 172", "units": 3 },
+            { "code": "PEd 153.1", "units": 3 },
+            { "code": "CW 10", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PEd 95", "units": 3 },
+            { "code": "SS 150", "units": 3 },
+            { "code": "SS 152", "units": 3 },
+            { "code": "SS 120", "units": 3 },
+            { "code": "PEd 132.1", "units": 3 },
+            { "code": "Elective A.2", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PEd 190", "units": 3 },
+            { "code": "PEd 194", "units": 3 },
+            { "code": "SS 104", "units": 3 },
+            { "code": "SS 171", "units": 3 },
+            { "code": "SS 191", "units": 3 },
+            { "code": "ETHICS 1", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 15
+          "units": 15,
+          "courses": [
+            { "code": "PI 100", "units": 3 },
+            { "code": "PEd 94", "units": 3 },
+            { "code": "PEd 197", "units": 6 },
+            { "code": "SS 170", "units": 3 }
+          ]
         }
       ]
     },
@@ -641,59 +1258,113 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "PS 11", "title": "Introduction to Political Science", "units": 3 },
+            { "code": "STAT 101", "title": "Elementary Statistics", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "ECON 11", "title": "Introductory Economics", "units": 3 },
+            { "code": "GEOG 171", "title": "Political Geography", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "ECON 101", "title": "Macroeconomic Theory and Policy", "units": 3 },
+            { "code": "HIST 102", "title": "Modern Europe", "units": 3 },
+            { "code": "PS 150", "title": "Philippine National and Local Administration", "units": 3 },
+            { "code": "PS 160", "title": "Introduction to Political Dynamics", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "PS 101", "title": "Introduction to Political Analysis", "units": 3 },
+            { "code": "PS 170", "title": "Introduction to Comparative Governments and Politics", "units": 3 },
+            { "code": "PS 180", "title": "Introduction to International Politics and Relations", "units": 3 },
+            { "code": "Major Elective", "title": "PS 151, PS 152, or PS 153", "units": 3 },
+            { "code": "Major Elective", "title": "PS 161, PS 162, PS 163, PS 164, or PS 165", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "Major Elective", "title": "PS 151, PS 152, or PS 153", "units": 3 },
+            { "code": "Major Elective", "title": "PS 161, PS 162, PS 163, PS 164, or PS 165", "units": 3 },
+            { "code": "Major Elective", "title": "PS 171, PS 172, PS 175, PS 176, or PS 178", "units": 3 },
+            { "code": "Major Elective", "title": "PS 182, PS 183, PS 185, PS 186, PS 187, PS 188, or PS 189", "units": 3 },
+            { "code": "Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "PS 199.1",
-              "units": 3
-            }
+            { "code": "PS 199.1", "title": "Research Design in Political Science", "units": 3 },
+            { "code": "Major Elective", "title": "PS 151, PS 152, or PS 153", "units": 3 },
+            { "code": "Major Elective", "title": "PS 161, PS 162, PS 163, PS 164, or PS 165", "units": 3 },
+            { "code": "Major Elective", "title": "PS 171, PS 172, PS 175, PS 176, or PS 178", "units": 3 },
+            { "code": "Major Elective", "title": "PS 182, PS 183, PS 185, PS 186, PS 187, PS 188, or PS 189", "units": 3 },
+            { "code": "Major Elective", "title": "PS 191, PS 192, or PS 193", "units": 3 }
           ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "PS 190", "title": "Practicum", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "PS 199.2",
-              "units": 3
-            }
+            { "code": "PS 199.2", "title": "Research in Political Science", "units": 3 },
+            { "code": "Major Elective", "title": "PS 171, PS 172, PS 175, PS 176, or PS 178", "units": 3 },
+            { "code": "Major Elective", "title": "PS 182, PS 183, PS 185, PS 186, PS 187, PS 188, or PS 189", "units": 3 },
+            { "code": "Major Elective", "title": "PS 191, PS 192, or PS 193", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
           ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 15
+          "units": 15,
+          "courses": [
+            { "code": "PHILO 171", "title": "Ethics", "units": 3 },
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "Major Elective", "title": "PS 191, PS 192, or PS 193", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "Elective", "units": 3 }
+          ]
         }
       ]
     },
@@ -710,47 +1381,111 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "PSYCH 101", "title": "General Psychology", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "COMM 2", "title": "Communication Skills", "units": 3 },
+            { "code": "PSYCH 108", "title": "Filipino Psychology", "units": 3 },
+            { "code": "PSYCH 110", "title": "Psychological Statistics", "units": 5 },
+            { "code": "PSYCH 150", "title": "Personality", "units": 4 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "PSYCH 115", "title": "Experimental Psychology", "units": 5 },
+            { "code": "PSYCH 118", "title": "Field Methods in Psychology", "units": 3 },
+            { "code": "PSYCH 182", "title": "Group Processes", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "COMM 3", "title": "Speech Communication", "units": 3 },
+            { "code": "PSYCH 141", "title": "Learning Theories and Applications", "units": 3 },
+            { "code": "PSYCH 162", "title": "Psychological Assessment", "units": 4 },
+            { "code": "PSYCH 180", "title": "Social Psychology", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "ECON 11", "title": "Introductory Economics", "units": 3 },
+            { "code": "MGT 101", "title": "Introduction to Management", "units": 3 },
+            { "code": "PSYCH 148", "title": "Cognitive Psychology", "units": 3 },
+            { "code": "PSYCH 155", "title": "Abnormal Psychology", "units": 4 },
+            { "code": "PSYCH 185", "title": "Industrial Psychology", "units": 3 },
+            { "code": "Social Science Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 15
+          "units": 15,
+          "courses": [
+            { "code": "GE Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 },
+            { "code": "PSYCH 171", "title": "Child Psychology", "units": 3 },
+            { "code": "PSYCH 186", "title": "Training and Development", "units": 3 },
+            { "code": "PSYCH 189", "title": "Philippine Labor Standards and Relations", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, Midyear",
           "kind": "midyear",
-          "units": 3
+          "units": 3,
+          "courses": [
+            { "code": "PSYCH 198", "title": "Practicum in Psychology", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
-          "units": 16
+          "units": 16,
+          "courses": [
+            { "code": "PSYCH 135", "title": "Perception", "units": 3 },
+            { "code": "PSYCH 181", "title": "Organizational Psychology", "units": 3 },
+            { "code": "PSYCH 183", "title": "Evolutionary Psychology", "units": 3 },
+            { "code": "PSYCH 195", "title": "Special Topics in Psychology", "units": 3 },
+            { "code": "PSYCH 197.1", "title": "Special Problem in Psychology (Proposal)", "units": 1 },
+            { "code": "Major Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "PSYCH 195", "title": "Special Topics in Psychology", "units": 3 },
+            { "code": "PSYCH 197.2", "title": "Special Problem in Psychology (Data Gathering, Analysis, and Write-up)", "units": 2 },
+            { "code": "Major Elective", "units": 3 },
+            { "code": "Social Science Elective", "units": 3 },
+            { "code": "Free Elective", "units": 3 }
+          ]
         }
       ]
     },
@@ -767,48 +1502,107 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PEd 91", "title": "Fundamental Rhythm", "units": 3 },
+            { "code": "SS 102", "title": "Human Anatomy and Physiology I", "units": 3 },
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "PHIL ARTS 1", "title": "Philippine Arts and Culture", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "PEd 93", "title": "Philosophy of Sports and Physical Education", "units": 3 },
+            { "code": "PEd 100", "title": "Introduction to Physical Education and Sports Sciences", "units": 3 },
+            { "code": "SS 103", "title": "Human Anatomy and Physiology II", "units": 3 },
+            { "code": "SS 110", "title": "Basic Weight Training", "units": 3 },
+            { "code": "SS 120", "title": "Basic Fitness Dance", "units": 3 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "PHILO 30", "title": "Philosophy of Technology", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "SS 111", "title": "Advanced Weight Training", "units": 3 },
+            { "code": "SS 121", "title": "Advanced Fitness Dance", "units": 3 },
+            { "code": "STAT 101", "title": "Elementary Statistics", "units": 3 },
+            { "code": "PEd 176", "title": "Recreation for Special Groups", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "WIKA 1", "title": "Wika, Kultura, at Lipunan", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 21
+          "units": 21,
+          "courses": [
+            { "code": "SS 104", "title": "Tests and Measurements in Human Movements", "units": 3 },
+            { "code": "SS 105", "title": "Human Bioenergetics in Exercise and Sports", "units": 3 },
+            { "code": "SS 130", "title": "First Aid", "units": 3 },
+            { "code": "PEd 130.1", "title": "Basic Aquatics", "units": 3 },
+            { "code": "Elective A.1", "title": "Basic Volleyball", "units": 3 },
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "SOC SCI 2", "title": "Social, Economic and Political Thought", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PSYCH 101", "title": "Introduction to Psychology", "units": 3 },
+            { "code": "SS 140", "title": "Exercise Physiology I", "units": 3 },
+            { "code": "SS 151", "title": "Biomechanics I", "units": 3 },
+            { "code": "SS 160", "title": "Sports in Society and Culture", "units": 3 },
+            { "code": "PEd 151", "title": "Folk Dance", "units": 3 },
+            { "code": "Elective B.1", "title": "Basic Basketball", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "SS 141", "title": "Exercise Physiology II", "units": 3 },
+            { "code": "SS 150", "title": "Acquisition of Motor Skills", "units": 3 },
+            { "code": "SS 152", "title": "Biomechanics II", "units": 3 },
+            { "code": "SS 161", "title": "Psychology in Sports", "units": 3 },
+            { "code": "SS 170", "title": "Methods of Physical Conditioning", "units": 3 },
+            { "code": "Elective A.2", "title": "Advanced Volleyball", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
           "units": 18,
           "courses": [
-            {
-              "code": "SS 199",
-              "units": 3
-            }
+            { "code": "FN 110", "title": "Food, Nutrition, and Society", "units": 3 },
+            { "code": "PEd 190", "title": "Management of Sports and Recreation-Related Services", "units": 3 },
+            { "code": "SS 171", "title": "Prevention and Management of Human-Related Injuries", "units": 3 },
+            { "code": "SS 181", "title": "Ergogenics in Human Movement-Related Activities", "units": 3 },
+            { "code": "SS 199", "title": "Research Methods", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 }
           ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 12
+          "units": 12,
+          "courses": [
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "SS 191", "title": "Principles of Coaching", "units": 3 },
+            { "code": "SS 197", "title": "BSS Internship", "units": 3 },
+            { "code": "SS 200", "title": "Thesis", "units": 3 }
+          ]
         }
       ]
     },
@@ -826,27 +1620,63 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "SS 102", "title": "Human Anatomy and Physiology I", "units": 3 },
+            { "code": "PEd 91", "title": "Fundamental Rhythms", "units": 3 },
+            { "code": "Elective A.1", "title": "Volleyball", "units": 3 },
+            { "code": "Elective B.1", "title": "Basketball", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "SS 110", "title": "Basic Weight Training", "units": 3 },
+            { "code": "PEd 92", "title": "Philippine Games", "units": 3 },
+            { "code": "PEd 100", "title": "Introduction to Physical Education and Sports Sciences", "units": 3 },
+            { "code": "Elective A.2", "title": "Volleyball", "units": 3 }
+          ]
         },
         {
           "label": "1st year, Midyear",
           "kind": "midyear",
-          "units": 6
+          "units": 6,
+          "courses": [
+            { "code": "PEd 176", "title": "Recreation for Special Groups", "units": 3 },
+            { "code": "PEd 151", "title": "Folk Dance", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "SS 103", "title": "Human Anatomy and Physiology II", "units": 3 },
+            { "code": "PEd 93", "title": "Philosophy of Sports and Physical Education", "units": 3 },
+            { "code": "SS 104", "title": "Tests and Measurements in Human Movements", "units": 3 },
+            { "code": "PEd 174", "title": "Outdoor Recreation", "units": 3 },
+            { "code": "SS 120", "title": "Basic Fitness Dance", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "Elective B.2", "title": "Basketball", "units": 3 },
+            { "code": "SS 130", "title": "First Aid", "units": 3 },
+            { "code": "PEd 172", "title": "Community Recreation", "units": 3 },
+            { "code": "PEd 196", "title": "AASS Internship", "units": 3 },
+            { "code": "PEd 130.1", "title": "Basic Aquatics", "units": 3 }
+          ]
         }
       ]
     },
@@ -864,42 +1694,103 @@
         {
           "label": "1st year, 1st sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "CMSC 11", "title": "Introduction to Computer Science", "units": 3 },
+            { "code": "COMM 10", "title": "Critical Perspectives in Communication", "units": 3 },
+            { "code": "MATH 53", "title": "Elementary Analysis I", "units": 5 },
+            { "code": "STAT 114", "title": "Descriptive Statistics", "units": 3 },
+            { "code": "STAT 117", "title": "Mathematics for Statistics", "units": 3 }
+          ]
         },
         {
           "label": "1st year, 2nd sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "CMSC 21", "title": "Fundamentals of Programming", "units": 3 },
+            { "code": "MATH 10", "title": "Mathematics, Culture and Society", "units": 3 },
+            { "code": "MATH 54", "title": "Elementary Analysis II", "units": 5 },
+            { "code": "SAS 1", "title": "Self and Society", "units": 3 },
+            { "code": "STAT 121", "title": "Probability Theory I", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "KAS 1", "title": "Kasaysayan ng Pilipinas", "units": 3 },
+            { "code": "MATH 55", "title": "Elementary Analysis III", "units": 3 },
+            { "code": "STAT 115", "title": "Basic Statistical Methods", "units": 3 },
+            { "code": "STAT 122", "title": "Probability Theory II", "units": 3 },
+            { "code": "STS 1", "title": "Science, Technology and Society", "units": 3 },
+            { "code": "Elective", "title": "3 or 4 units", "units": 3 }
+          ]
         },
         {
           "label": "2nd year, 2nd sem",
           "kind": "regular",
-          "units": 16
+          "units": 16,
+          "courses": [
+            { "code": "MATH 114", "title": "Linear Algebra", "units": 3 },
+            { "code": "STAT 131", "title": "Parametric Statistical Inference", "units": 4 },
+            { "code": "STAT 125", "title": "Applications Software and Software Packages", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 1st sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "ETHICS 1", "title": "Ethics and Moral Reasoning in Everyday Life", "units": 3 },
+            { "code": "STAT 132", "title": "Nonparametric Statistical Inference", "units": 3 },
+            { "code": "STAT 133", "title": "Bayesian Statistical Inference", "units": 3 },
+            { "code": "STAT 136", "title": "Regression and Correlation Analysis", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         },
         {
           "label": "3rd year, 2nd sem",
           "kind": "regular",
-          "units": 19
+          "units": 19,
+          "courses": [
+            { "code": "STAT 138", "title": "Introduction to Sampling Designs", "units": 3 },
+            { "code": "STAT 145", "title": "Introduction to Time Series Analysis and Forecasting", "units": 3 },
+            { "code": "STAT 147", "title": "Introduction to Multivariate Analysis", "units": 4 },
+            { "code": "STAT 189", "title": "Scientific Writing in Statistics", "units": 3 },
+            { "code": "Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 1st sem",
           "kind": "regular",
-          "units": 17
+          "units": 17,
+          "courses": [
+            { "code": "ARTS 1", "title": "Critical Perspectives in the Arts", "units": 3 },
+            { "code": "SCIENCE 11", "title": "Living Systems: Concepts and Dynamics", "units": 3 },
+            { "code": "STAT 143", "title": "Survey Operations", "units": 3 },
+            { "code": "STAT 197", "title": "Special Topics in Statistics", "units": 3 },
+            { "code": "STAT 198.1", "title": "Special Problem I", "units": 2 },
+            { "code": "Elective", "units": 3 }
+          ]
         },
         {
           "label": "4th year, 2nd sem",
           "kind": "regular",
-          "units": 18
+          "units": 18,
+          "courses": [
+            { "code": "PI 100", "title": "The Life and Works of Jose Rizal", "units": 3 },
+            { "code": "STAT 148", "title": "Introduction to Experimental Designs", "units": 4 },
+            { "code": "STAT 149", "title": "Introduction to Categorical Data Analysis", "units": 3 },
+            { "code": "STAT 198.2", "title": "Special Problem II", "units": 2 },
+            { "code": "Elective", "units": 3 },
+            { "code": "GE Elective", "units": 3 }
+          ]
         }
       ]
     }

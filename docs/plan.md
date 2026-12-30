@@ -185,7 +185,7 @@ Rules for the copy:
 4. **Grades per semester.** For each completed semester, choose:
    - **Option A:** enter the semester GWA and units, or
    - **Option B:** "I don't know my GWA": enter each course with grade and units. The app computes the semester GWA and shows the working. NSTP and PE rows are greyed out and skipped.
-   Prefill course lists from the prospectus when available. Grades dropdown: 1.00, 1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 2.75, 3.00, 4.00, 5.00, INC, DRP. Handle INC/DRP/4.00/5.00 explicitly (see edge cases).
+   Course lists are prefilled from the prospectus (without NSTP and PE); a list the student has changed is never overwritten. Own-numbers programs start empty. Grades dropdown: 1.00, 1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 2.75, 3.00, 4.00, 5.00, INC, DRP. Handle INC/DRP/4.00/5.00 explicitly (see edge cases).
 5. **Results.** Target tier, required average and per-semester targets, the best/worst scenarios, the eligibility checklist, and a shareable summary image (optional, v1.1).
 
 ---
