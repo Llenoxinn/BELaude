@@ -76,59 +76,54 @@ export function Landing() {
         </Reveal>
       </section>
 
-      {/* Two tools, beside the arch illustration */}
-      <section aria-labelledby="tools-title" className="border-b border-border">
+      {/* Two tools as a facing-page spread: an example reading over each, a rule down the middle */}
+      <section aria-labelledby="tools-title" className="border-y border-border bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-          <div className="max-w-3xl">
-            <div>
-              <Reveal>
-                <h2 id="tools-title" className="max-w-[20ch] text-[2rem] leading-[1.1] sm:text-[2.5rem]">
-                  Two tools built on the same UP rules
-                </h2>
-                <p className="mt-3 max-w-[54ch] text-body-sm text-muted-foreground">
-                  Everything runs locally in your browser. No sign-up, no uploads, and your grades never leave your device.
-                  Built for UP Cebu study plans first, open to every UP constituent unit. An unofficial student project, not
-                  affiliated with the University of the Philippines.
-                </p>
-              </Reveal>
+          <Reveal className="text-center">
+            <h2 id="tools-title" className="mx-auto max-w-[24ch] text-[2rem] leading-[1.1] sm:text-[2.5rem]">
+              Two tools built on the same UP rules
+            </h2>
+            <p className="mx-auto mt-3 max-w-[62ch] text-body-sm text-muted-foreground">
+              Everything runs locally in your browser. No sign-up, no uploads, and your grades never leave your device. Built
+              for UP Cebu study plans first, open to every UP constituent unit. An unofficial student project, not affiliated
+              with the University of the Philippines.
+            </p>
+          </Reveal>
 
-              <div className="mt-8 divide-y divide-border border-y border-border">
-                <Reveal index={0} className="grid gap-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center">
-                  <div>
-                    <h3 className="text-xl">Latin honors roadmap</h3>
-                    <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
-                      Preloaded with 15 UP Cebu study plans (plus custom units for any UP campus). Shows the exact GWA you
-                      need per remaining semester, what-if plans, scenarios, and a shareable card.
-                    </p>
-                  </div>
-                  <div className="sm:justify-self-end">
-                    <Button variant="default" size="default" className="group" asChild>
-                      <a href={href('/calculator')}>
-                        Open roadmap
-                        <ArrowRight aria-hidden className="cta-arrow size-4" />
-                      </a>
-                    </Button>
-                  </div>
-                </Reveal>
-
-                <Reveal index={1} className="grid gap-4 py-6 sm:grid-cols-[1fr_auto] sm:items-center">
-                  <div>
-                    <h3 className="text-xl">Standalone grade calculator</h3>
-                    <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
-                      Just need your semester or cumulative <Term tip={GLOSSARY.GWA}>GWA</Term> fast? Enter courses with zero
-                      setup. Auto-skips <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, and{' '}
-                      <Term tip={GLOSSARY.DRP}>DRP</Term>, and checks University and College Scholar standing.
-                    </p>
-                  </div>
-                  <div className="sm:justify-self-end">
-                    <Button variant="outline" size="default" asChild>
-                      <a href={href('/gwa')}>Open calculator</a>
-                    </Button>
-                  </div>
-                </Reveal>
+          <div className="mt-12 grid divide-y divide-border border-t border-border md:grid-cols-2 md:divide-x md:divide-y-0">
+            <Reveal index={0} className="flex flex-col py-10 md:pr-12">
+              <p className="text-[3.5rem] leading-none font-semibold tracking-[-0.04em] tabular">1.41</p>
+              <p className="mt-2 text-caption text-muted-foreground">Example: the semester GWA still needed for Magna</p>
+              <h3 className="mt-8 font-serif text-[1.75rem] leading-tight font-normal">Latin honors roadmap</h3>
+              <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
+                Preloaded with 15 UP Cebu study plans (plus custom units for any UP campus). Shows the exact GWA you need per
+                remaining semester, what-if plans, scenarios, and a shareable card.
+              </p>
+              <div className="mt-auto pt-6">
+                <Button variant="default" size="default" className="group" asChild>
+                  <a href={href('/calculator')}>
+                    Open roadmap
+                    <ArrowRight aria-hidden className="cta-arrow size-4" />
+                  </a>
+                </Button>
               </div>
-            </div>
+            </Reveal>
 
+            <Reveal index={1} className="flex flex-col py-10 md:pl-12">
+              <p className="text-[3.5rem] leading-none font-semibold tracking-[-0.04em] tabular">1.3750</p>
+              <p className="mt-2 text-caption text-muted-foreground">Example: a semester GWA, PE and NSTP left out</p>
+              <h3 className="mt-8 font-serif text-[1.75rem] leading-tight font-normal">Standalone grade calculator</h3>
+              <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
+                Just need your semester or cumulative <Term tip={GLOSSARY.GWA}>GWA</Term> fast? Enter courses with zero setup.
+                Auto-skips <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, and{' '}
+                <Term tip={GLOSSARY.DRP}>DRP</Term>, and checks University and College Scholar standing.
+              </p>
+              <div className="mt-auto pt-6">
+                <Button variant="outline" size="default" asChild>
+                  <a href={href('/gwa')}>Open calculator</a>
+                </Button>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -177,14 +172,17 @@ export function Landing() {
 
       <Faq />
 
-      {/* The developer's note: honors are a number, not the measure of an education */}
+      {/* The developer's note, set like a letter: the dot-art sunflower over it, a pull quote to close */}
       <section aria-labelledby="note-title" className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid items-center gap-12 border-t border-border py-16 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-16 md:py-24">
+        <div className="border-t border-border py-16 text-center md:py-24">
+          <Ambient className="note-art mx-auto w-fit">
+            <HeroSunflower />
+          </Ambient>
           <Reveal>
-            <h2 id="note-title" className="text-[2rem] leading-[1.1] sm:text-[2.25rem]">
+            <h2 id="note-title" className="mt-8 text-[2rem] leading-[1.1] sm:text-[2.25rem]">
               A note from the developer
             </h2>
-            <div className="mt-5 max-w-[58ch] space-y-4 text-lead text-muted-foreground">
+            <div className="mx-auto mt-5 max-w-[58ch] space-y-4 text-lead text-muted-foreground">
               <p>
                 BELaude is a small side project. It does the arithmetic behind Latin honors, but it doesn’t claim that a GWA
                 measures your education, or that honors are the point of being in UP.
@@ -194,15 +192,10 @@ export function Landing() {
                 you care about for a cutoff. No laude is worth that.
               </p>
             </div>
-            <p className="mt-8 max-w-[30ch] text-[1.625rem] leading-[1.25] font-semibold tracking-[-0.03em] text-balance sm:text-[1.875rem]">
+            <blockquote className="mx-auto mt-10 max-w-[26ch] border-y border-border py-6 font-serif text-[1.625rem] leading-[1.3] text-balance sm:text-[2rem]">
               And if you do graduate with one, it doesn’t put you above anyone. It’s one more reason to serve the people.
-            </p>
+            </blockquote>
           </Reveal>
-          <div className="flex justify-center md:justify-end">
-            <Ambient className="note-art">
-              <HeroSunflower />
-            </Ambient>
-          </div>
         </div>
       </section>
 
@@ -307,8 +300,13 @@ function Faq() {
   ]
 
   return (
-    <Section id="faq" title="Questions students ask" divider>
-      <div className="faq border-t border-border">
+    <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-24">
+      <Reveal className="text-center">
+        <h2 id="faq-title" className="text-[2rem] leading-[1.1] sm:text-[2.25rem]">
+          Questions students ask
+        </h2>
+      </Reveal>
+      <div className="faq mt-10 border-t border-border">
         {items.map((item) => (
           <details key={item.q} className="group border-b border-border">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lead font-medium transition-colors duration-150 hover:text-up-maroon [&::-webkit-details-marker]:hidden">
@@ -322,7 +320,7 @@ function Faq() {
           </details>
         ))}
       </div>
-    </Section>
+    </section>
   )
 }
 
@@ -330,18 +328,16 @@ function Section({
   id,
   title,
   intro,
-  divider,
   children,
 }: {
   id: string
   title: string
   intro?: ReactNode
-  divider?: boolean
   children: ReactNode
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-4 sm:px-6">
-      <div className={cn('grid gap-8 py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:py-24', divider && 'border-t border-border')}>
+      <div className="grid gap-8 py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:py-24">
         <Reveal className="md:sticky md:top-24 md:self-start">
           <h2 id={`${id}-title`} className="text-[2rem] leading-[1.1] sm:text-[2.25rem]">
             {title}
