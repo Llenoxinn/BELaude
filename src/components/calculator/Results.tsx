@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { CheckCircle, Flag, DownloadSimple, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
 import { SemesterChart } from './SemesterChart'
+import { SensitivitySection } from './Sensitivity'
 import { ExampleSemester, GwaScale, MiniScale, PointsBudget, type ScaleMarker } from './Visuals'
 import { useRolling } from '@/components/ascii'
 import { Badge } from '@/components/ui/badge'
@@ -153,6 +154,14 @@ export function ResultsView({ onEdit }: { onEdit: (step: number) => void }) {
           </p>
           <div className="mt-6">
             <PointsBudget tierName={focus!.tier.name} cutoff={focus!.tier.maxGwa} T={res.T} P={res.P} U={res.U} R={res.R} seq={6} />
+          </div>
+          <div className="mt-6">
+            <SensitivitySection
+              target={focus!.plan.required!}
+              totalUnits={res.T}
+              tierName={focus!.tier.short}
+              tierCutoff={focus!.tier.maxGwa}
+            />
           </div>
         </section>
       )}

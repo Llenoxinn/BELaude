@@ -90,10 +90,15 @@ export function GwaScale({ markers, range, focus }: { markers: ScaleMarker[]; ra
   const valueCell = 'col-start-2 row-start-1 md:col-start-3'
 
   return (
-    <figure className="w-full">
+    <figure className="w-full rounded-xl border border-border bg-background p-5 sm:p-6">
       <figcaption className="mb-4">
-        <span className="block text-caption font-semibold">Figure 2</span>
-        <span className="block text-body-sm text-muted-foreground">Your final GWA at graduation: where you are, where you are headed, and what is still possible</span>
+        <span className="block text-caption font-semibold text-foreground">Figure 2.</span>
+        <span className="block text-body-sm italic text-foreground">
+          Final GWA position and achievable range on the Latin honors scale
+        </span>
+        <span className="mt-0.5 block text-caption text-muted-foreground">
+          Where you stand today, where your recent pace leads, and the interval still reachable at graduation.
+        </span>
       </figcaption>
 
       {/* Narrow screens: inline legend avoids overlapping labels on small tracks */}
@@ -185,11 +190,14 @@ export function GwaScale({ markers, range, focus }: { markers: ScaleMarker[]; ra
         <span className="hidden md:block" />
       </div>
 
-      <p className="mt-4 max-w-[72ch] text-caption text-muted-foreground">
-        <span className="font-medium text-foreground">How to read it.</span> Further left is better. The shaded areas are the
-        Latin honors ranges{goal ? `, and the maroon line is the ${goal.short} cutoff` : ''}.
-        {range ? ' The black interval runs from your best possible finish (every remaining grade 1.00) to your worst passing one (every remaining grade 3.00).' : ''}
-      </p>
+      <div className="mt-4 rounded-lg border border-border border-l-2 border-l-up-maroon bg-surface-alt/70 px-4 py-3">
+        <p className="text-caption font-semibold text-foreground">What this means for you</p>
+        <p className="mt-0.5 text-caption text-muted-foreground">
+          Further left is better. Shaded bands mark the Latin honors ranges
+          {goal ? `, and the maroon line marks the ${goal.short} cutoff (${goal.maxGwa.toFixed(4)})` : ''}.
+          {range ? ' The black interval runs from your best possible finish (all 1.00s) to your worst passing finish (all 3.00s).' : ''}
+        </p>
+      </div>
     </figure>
   )
 }
@@ -241,11 +249,16 @@ export function PointsBudget({
   const stepPts = [10, 25, 50, 100, 250].find((s) => cap / s <= 6) ?? 500
   const axisTicks = [...Array.from({ length: Math.floor(cap / stepPts) + 1 }, (_, i) => i * stepPts).filter((t) => t < cap - stepPts * 0.4), cap]
   return (
-    <figure>
-      <p className="mb-4">
-        <span className="block text-caption font-semibold">Figure 3</span>
-        <span className="block text-body-sm text-muted-foreground">The grade points {tierName} allows, used and left</span>
-      </p>
+    <figure className="rounded-xl border border-border bg-background p-5 sm:p-6">
+      <figcaption className="mb-4">
+        <span className="block text-caption font-semibold text-foreground">Figure 3.</span>
+        <span className="block text-body-sm italic text-foreground">
+          Cumulative grade-point budget for {tierName}
+        </span>
+        <span className="mt-0.5 block text-caption text-muted-foreground tabular">
+          Cutoff cap = {cutoff.toFixed(4)} × {fmt.units(T)} units = {cap.toFixed(2)} points
+        </span>
+      </figcaption>
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <div>
           <dt className="meta-label">Points allowed in total</dt>
@@ -294,13 +307,10 @@ export function PointsBudget({
         <p aria-hidden className="text-center text-caption text-muted-foreground">Grade points (grade × units)</p>
       </div>
 
-      <figcaption className="mt-5 max-w-[72ch] text-body-sm">
-        <span className="tabular">
-          {left.toFixed(2)} points ÷ {fmt.units(R)} units = {perUnit.toFixed(4)}
-        </span>
-        . If every semester you have left averages that or better, your final GWA lands at {cutoff.toFixed(2)} or better, which is{' '}
-        {tierName}.
-      </figcaption>
+      <p className="mt-5 border-t border-border pt-3 text-caption text-muted-foreground tabular">
+        <span className="font-semibold text-foreground">Eq. 2</span> Budget left = ({cutoff.toFixed(4)} × {fmt.units(T)}) − {P.toFixed(2)} = {left.toFixed(2)} pts
+        {' · '}{left.toFixed(2)} ÷ {fmt.units(R)} remaining units = <strong className="font-medium text-foreground">{perUnit.toFixed(4)}</strong> max average.
+      </p>
     </figure>
   )
 }
