@@ -54,10 +54,10 @@ export function Landing() {
         <div className="hero-arch mx-auto max-w-3xl rounded-t-full border border-b-0 border-border-strong px-6 pt-24 pb-16 text-center sm:pt-32 sm:pb-24">
           <LogoMark className="mx-auto size-14 sm:size-16" />
           <h1 className="mx-auto mt-6 max-w-[16ch] pb-1 text-[2.75rem] leading-[1.05] sm:text-[4rem] lg:text-[4.75rem]">
-            Know your GWA. Plan your <em>laude</em>.
+            Find out the grades you need for Latin honors.
           </h1>
           <p className="mx-auto mt-5 max-w-[44ch] text-lead text-muted-foreground">
-            Compute your UP semester GWA right away, or map the exact grades you need each semester for Latin honors.
+            Compute your UP GWA, then see the semester average each honor needs.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button variant="accent" size="lg" className="cta-pulse group" asChild>
