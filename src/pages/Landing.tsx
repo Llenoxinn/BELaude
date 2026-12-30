@@ -14,11 +14,17 @@ import { href } from '@/lib/router'
 import { rules } from '@/lib/rules'
 import { cn } from '@/lib/utils'
 
-const RANGES = [
-  { tier: 'Summa cum laude', range: '1.0000 to 1.2000', tone: 'gold' as const },
-  { tier: 'Magna cum laude', range: '1.2001 to 1.4500', tone: 'green' as const },
-  { tier: 'Cum laude', range: '1.4501 to 1.7500', tone: 'maroon' as const },
-]
+const RANGES = rules.latinHonors.map((t, i, all) => ({
+  tier: t.name,
+  range: `${(i === 0 ? 1 : all[i - 1].maxGwa + 0.0001).toFixed(4)} to ${t.maxGwa.toFixed(4)}`,
+}))
+
+const SLIDER = { min: 1, max: 3 }
+/** Where a value sits under the slider: its 16px thumb stops half its width short of each end. */
+const underSlider = (v: number) => {
+  const share = (v - SLIDER.min) / (SLIDER.max - SLIDER.min)
+  return `calc(8px + (100% - 16px) * ${share})`
+}
 
 const UP_RULES_SUMMARY = [
   {
@@ -120,8 +126,18 @@ export function Landing() {
                     </div>
                     <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
                       Just need your semester or cumulative <Term tip={GLOSSARY.GWA}>GWA</Term> fast? Enter courses with zero
-                      setup. Auto-skips <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, and{' '}
-                      <Term tip={GLOSSARY.DRP}>DRP</Term>, and checks University and College Scholar standing.
+                      setup. Auto-skips {/* A comma would otherwise wrap to its own line after a term */}
+                      <span className="whitespace-nowrap">
+                        <Term tip={GLOSSARY.PE}>PE</Term>,
+                      </span>{' '}
+                      <span className="whitespace-nowrap">
+                        <Term tip={GLOSSARY.NSTP}>NSTP</Term>,
+                      </span>{' '}
+                      and{' '}
+                      <span className="whitespace-nowrap">
+                        <Term tip={GLOSSARY.DRP}>DRP</Term>,
+                      </span>{' '}
+                      and checks University and College Scholar standing.
                     </p>
                   </div>
                   <div className="sm:justify-self-end">
@@ -414,19 +430,24 @@ function HeroTargetStage() {
       <input
         id={id}
         type="range"
-        min={1}
-        max={3}
+        min={SLIDER.min}
+        max={SLIDER.max}
         step={0.01}
         value={target}
         aria-valuetext={`${target.toFixed(2)}, ${tier ? `${tier.name} range` : 'above Latin honors range'}`}
         onChange={(e) => setTarget(Number(e.target.value))}
         className="target-range mt-4 w-full"
       />
-      <div aria-hidden className="flex justify-between text-caption text-muted-foreground tabular">
-        <span>1.00 (best)</span>
-        <span>1.45</span>
-        <span>1.75</span>
-        <span>3.00</span>
+      <div aria-hidden className="relative h-5 text-caption text-muted-foreground tabular">
+        <span className="absolute left-0">
+          1.00<span className="max-sm:hidden"> (best)</span>
+        </span>
+        {rules.latinHonors.slice(1).map((t) => (
+          <span key={t.id} className="absolute -translate-x-1/2" style={{ left: underSlider(t.maxGwa) }}>
+            {t.maxGwa.toFixed(2)}
+          </span>
+        ))}
+        <span className="absolute right-0">3.00</span>
       </div>
 
       <div className="mt-6 border-t border-border pt-5">
