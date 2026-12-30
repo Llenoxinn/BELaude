@@ -169,7 +169,7 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
         onCancel={() => setAskFresh(false)}
         onConfirm={() => {
           setAskFresh(false)
-          update((s) => ({ ...s, semesters: [], graduated: null, officialGwa: '', focusTier: '' }))
+          update((s) => ({ ...s, semesters: [], removed: null, graduated: null, officialGwa: '', focusTier: '' }))
         }}
       />
     </Card>

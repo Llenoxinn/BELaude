@@ -156,6 +156,11 @@ export function safeParseImport(text: string): AppState {
   const customRaw = isPlainObject(raw.custom) ? raw.custom : {}
   const stepNum = Number(raw.step)
   const step = Number.isInteger(stepNum) ? Math.max(0, Math.min(3, stepNum)) : 0
+  const removedRaw = isPlainObject(raw.removed) && Array.isArray(raw.removed.terms) ? raw.removed : null
+  const removed = removedRaw && {
+    plan: clampText(removedRaw.plan),
+    terms: (removedRaw.terms as unknown[]).filter((t): t is number => Number.isInteger(t)).slice(0, MAX_SEMESTERS),
+  }
   const focusTier = typeof raw.focusTier === 'string' && VALID_TIERS.has(raw.focusTier) ? raw.focusTier : ''
   const studentType = typeof raw.studentType === 'string' && VALID_STUDENT_TYPES.has(raw.studentType) ? raw.studentType : 'regular'
   const graduated = typeof raw.graduated === 'boolean' ? raw.graduated : null
@@ -176,6 +181,7 @@ export function safeParseImport(text: string): AppState {
     graduated,
     officialGwa: clampText(raw.officialGwa, 16),
     semesters: cleanSemesters,
+    removed,
     focusTier,
   }
 

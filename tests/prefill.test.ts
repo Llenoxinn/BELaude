@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { safeParseImport } from '@/lib/security'
 import { gradesIssues, maxStep } from '@/lib/validate'
-import { buildSemesters, initialState, refreshSemesters, type AppState, type Semester } from '@/lib/state'
+import { buildSemesters, initialState, refreshSemesters, removedTerms, removeSemester, restoreSemesters, type AppState, type Semester } from '@/lib/state'
 
 const now = new Date(2026, 11, 30)
 const cs: AppState = { ...initialState, programId: 'bs-computer-science', batchYear: '2024' }
@@ -70,6 +70,38 @@ describe('courses prefilled from the study plan', () => {
     expect(both.slice(0, 2).map((s) => [s.id, s.gwa])).toEqual([['twin', '1.25'], [start.semesters[0].id, '']])
     // A half-typed batch year must not empty the list.
     expect(refreshSemesters({ ...start, batchYear: '20' }, now).semesters).toHaveLength(start.semesters.length)
+  })
+
+  it('keeps a removed semester out when the list is rebuilt, until it is put back', () => {
+    const start = built(cs)
+    const gone = start.semesters[2]
+    const cut = removeSemester(start, gone.id, now)
+    const has = (s: AppState) => s.semesters.some((x) => x.ay === gone.ay && x.term === gone.term)
+    expect(has(built(cut))).toBe(false)
+    expect(built(cut).semesters).toHaveLength(8)
+    expect(built(safeParseImport(JSON.stringify(cut))).semesters).toHaveLength(8)
+    const back = restoreSemesters(cut, now)
+    expect(has(back)).toBe(true)
+    expect(removedTerms(back)).toEqual([])
+  })
+
+  it('forgets removals in another program or batch, and never leaves an empty list', () => {
+    const start = built(cs)
+    const cut = removeSemester(start, start.semesters[2].id, now)
+    expect(built({ ...cut, programId: 'bs-biology' }).semesters).toHaveLength(8)
+    expect(built({ ...cut, batchYear: '2023' }).semesters).toHaveLength(9)
+    expect(built(cut).semesters).toHaveLength(8)
+    const none = start.semesters.reduce((s, x) => removeSemester(s, x.id, now), start)
+    expect(none.semesters).toEqual([])
+    expect(built(none).semesters).toHaveLength(9)
+  })
+
+  it('does not remember removing a semester the student added', () => {
+    const start = built(cs)
+    const added = { ...start.semesters[8], id: 'extra', ay: 2030, extra: true }
+    const cut = removeSemester({ ...start, semesters: [...start.semesters, added] }, 'extra', now)
+    expect(removedTerms(cut)).toEqual([])
+    expect(cut.semesters).toHaveLength(9)
   })
 
   it('stops a units typo and a final GWA with no numeric grade', () => {

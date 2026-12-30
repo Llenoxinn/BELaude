@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CheckCircle, Plus, Trash, WarningCircle } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CheckCircle, Plus, Trash, WarningCircle } from '@phosphor-icons/react'
 import { Field, StepNav, useFocusFirstInvalid } from './Field'
 import { GLOSSARY, Term } from '@/components/Term'
 import { Badge } from '@/components/ui/badge'
@@ -14,7 +14,7 @@ import { carriedUnits, semestralStanding, semesterTotals } from '@/lib/gwa'
 import { minRegularLoadFor, unitsTally } from '@/lib/results'
 import { ALL_GRADES, NUMERIC_GRADES, REMOVAL_GRADES, classifyCourse, isFailingGrade, rules } from '@/lib/rules'
 import { MAX_COURSES_PER_SEMESTER, MAX_SEMESTERS } from '@/lib/security'
-import { blankSemester, endedNotDone, newId, nextTerm, parseNumber, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
+import { blankSemester, endedNotDone, newId, nextTerm, parseNumber, removedTerms, removeSemester, restoreSemesters, semesterLabel, sortSemesters, yearLabelFor, type Course, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import { finalGwaError, gradesIssues, ungradedCourses, type SemesterIssues } from '@/lib/validate'
@@ -56,10 +56,16 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
 
   // Only a finished semester with grades in it asks first; an empty or planned one goes straight away.
   const [confirming, setConfirming] = useState<Semester | null>(null)
+  // The button goes with its row, so focus moves to the step heading instead of the page.
+  const focusTitle = () => requestAnimationFrame(() => scope.current?.querySelector<HTMLElement>('[data-step-title]')?.focus())
   const drop = (sem: Semester) => {
-    update((s) => ({ ...s, semesters: s.semesters.filter((x) => x.id !== sem.id) }))
-    // The remove button goes with the row, so focus moves to the step heading instead of the page.
-    requestAnimationFrame(() => scope.current?.querySelector<HTMLElement>('[data-step-title]')?.focus())
+    update((s) => removeSemester(s, sem.id))
+    focusTitle()
+  }
+  const removedCount = removedTerms(state).length
+  const putBack = () => {
+    update((s) => restoreSemesters(s))
+    focusTitle()
   }
   const remove = (sem: Semester) => {
     const hasGrades = sem.status === 'done' && (sem.gwa || sem.courses.some((c) => c.grade))
@@ -203,6 +209,11 @@ export function GradesStep({ onBack, onNext }: { onBack: () => void; onNext: () 
         <Button variant="outline" size="sm" disabled={full} onClick={() => add(true)}>
           <Plus aria-hidden /> Add a midyear term
         </Button>
+        {removedCount > 0 && (
+          <Button variant="outline" size="sm" disabled={semesters.length + removedCount > MAX_SEMESTERS} onClick={putBack}>
+            <ArrowCounterClockwise aria-hidden /> Put back {removedCount} removed {removedCount === 1 ? 'semester' : 'semesters'}
+          </Button>
+        )}
       </div>
       <p className="mt-3 text-caption text-muted-foreground">
         {full && `BELaude can hold up to ${MAX_SEMESTERS} semesters. `}
