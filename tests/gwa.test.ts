@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   cumulative,
   distributeUnits,
+  exampleGradeMixes,
   finalGwa,
   floorTarget,
   gradeMix,
+  marginalCourseImpact,
   officialGwa,
   requiredAverage,
   scenarios,
@@ -254,5 +256,39 @@ describe('semestralStanding', () => {
     expect(semestralStanding(1.4, 12, 'regular', false)).toBeNull()
     expect(semestralStanding(1.4, 6, 'midyear', false)).toBe('University Scholar')
     expect(semestralStanding(1.4, 18, 'regular', true)).toBeNull()
+  })
+})
+
+describe('marginalCourseImpact', () => {
+  it('computes exact deltaFinal and effect relative to target', () => {
+    const rows = marginalCourseImpact(1.5, 120, 3)
+    expect(rows).toHaveLength(9)
+    const one = rows.find((r) => r.grade === 1)!
+    const even = rows.find((r) => r.grade === 1.5)!
+    const two = rows.find((r) => r.grade === 2)!
+    expect(one.points).toBe(3)
+    expect(one.deltaFinal).toBeCloseTo(-0.0125, 6)
+    expect(one.effect).toBe('buffer')
+    expect(even.deltaFinal).toBeCloseTo(0, 6)
+    expect(even.effect).toBe('neutral')
+    expect(two.deltaFinal).toBeCloseTo(0.0125, 6)
+    expect(two.effect).toBe('offset')
+  })
+
+  it('scales cleanly with course units and guards invalid inputs', () => {
+    expect(marginalCourseImpact(1.5, 0, 3)).toEqual([])
+    expect(marginalCourseImpact(1.5, 120, 4).find((r) => r.grade === 1)?.deltaFinal).toBeCloseTo(-2 / 120, 6)
+  })
+})
+
+describe('exampleGradeMixes', () => {
+  it('returns distinct valid mixes averaging at or below the target', () => {
+    const mixes = exampleGradeMixes(1.5, 6)
+    expect(mixes.length).toBeGreaterThanOrEqual(2)
+    for (const m of mixes) {
+      expect(m.grades).toHaveLength(6)
+      expect(m.average).toBeLessThanOrEqual(1.5 + 1e-6)
+    }
+    expect(exampleGradeMixes(0.9, 6)).toEqual([])
   })
 })

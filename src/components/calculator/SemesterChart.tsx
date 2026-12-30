@@ -55,7 +55,7 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(320, entry.contentRect.width)))
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(240, entry.contentRect.width)))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -119,16 +119,41 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
   const endValue = lastIdx >= 0 ? cols[lastIdx].overall : null
   const small = colW < 44
   const d = { '--seq': seq } as CSSProperties
+  const requiredAvg = focus?.plan.required
+  const takeAway = (() => {
+    if (!goal || !ahead.length) {
+      return `Your cumulative GWA across ${pastCount} completed semester${pastCount === 1 ? '' : 's'} is shown as the solid maroon line.`
+    }
+    if (focus?.status === 'locked' || (requiredAvg !== null && requiredAvg !== undefined && requiredAvg > 5)) {
+      return `Your cumulative GWA already secures the ${goal.short} range mathematically. Completing your remaining ${fmt.units(res.R)} units with passing grades and regular load keeps you on track.`
+    }
+    if (requiredAvg !== null && requiredAvg !== undefined && requiredAvg >= 1 && requiredAvg <= 5) {
+      return `Averaging ${fmt.target(requiredAvg)} or better across your remaining ${ahead.length} semester${ahead.length === 1 ? '' : 's'} (${fmt.units(res.R)} units) brings your final GWA to ${goal.maxGwa.toFixed(4)}, inside ${goal.short}. Individual semesters above the cutoff line are still fine because your overall weighted average is what counts.`
+    }
+    return `Right of “Now”, hollow markers show the semester GWA needed and the dashed line projects where your cumulative GWA finishes relative to the ${goal.short} cutoff (${goal.maxGwa.toFixed(4)}).`
+  })()
+
+  // Subtle honor bands inside the boxed plot frame
+  const plotBands = [
+    { id: 'summa', from: 1, to: 1.2, fill: 'var(--zone-summa)' },
+    { id: 'magna', from: 1.2, to: 1.45, fill: 'var(--zone-magna)' },
+    { id: 'cum', from: 1.45, to: 1.75, fill: 'var(--zone-cum)' },
+  ].filter((b) => b.to > lo && b.from < hi)
 
   return (
-    <figure ref={box} className="relative w-full">
+    <figure ref={box} className="relative w-full rounded-xl border border-border bg-background p-5 sm:p-6">
       <figcaption className="mb-4">
-        <span className="block text-caption font-semibold">Figure 1</span>
-        <span className="block text-body-sm text-muted-foreground">Semester GWA and overall GWA by semester{goal ? `, with the path to ${goal.short}` : ''}</span>
+        <span className="block text-caption font-semibold text-foreground">Figure 1.</span>
+        <span className="block text-body-sm italic text-foreground">
+          Semester GWA and cumulative GWA trajectory{goal ? ` toward ${goal.name}` : ''}
+        </span>
+        <span className="mt-0.5 block text-caption text-muted-foreground tabular">
+          n = {pastCount} completed, {ahead.length} remaining; T = {fmt.units(res.T)} units (lower is better)
+        </span>
       </figcaption>
 
       {/* Legend: always present for two series, and each series is also told apart by its mark */}
-      <ul className="mb-3 flex flex-wrap gap-x-6 gap-y-2 text-caption">
+      <ul className="mb-3 flex flex-wrap gap-x-6 gap-y-2 text-caption text-muted-foreground">
         <li className="inline-flex items-center gap-2">
           <svg aria-hidden width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="var(--up-black)" /></svg>
           Semester GWA
@@ -151,15 +176,31 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
         )}
       </ul>
 
-      <svg width={width} height={HEIGHT} role="img" aria-labelledby="fig1-desc" className="block overflow-visible">
+      <div className="w-full overflow-x-auto">
+      <svg width={width} height={HEIGHT} role="img" aria-labelledby="fig1-desc" className="block max-w-full overflow-visible">
         <desc id="fig1-desc">
           Semester and overall GWA for each semester. Lower is better. The data is also in the table below the figure.
         </desc>
 
-        {/* Grid and y-axis: recessive */}
-        {ticks.map((t) => (
+        {/* Subtle honor bands clipped inside the academic plot frame */}
+        {plotBands.map((b) => {
+          const yTop = y(Math.max(lo, b.from))
+          const yBot = y(Math.min(hi, b.to))
+          const h = yBot - yTop
+          return h > 0 ? (
+            <rect key={b.id} x={pad.left} y={yTop} width={innerW} height={h} fill={b.fill} opacity={0.42} />
+          ) : null
+        })}
+
+        {/* Boxed plot frame */}
+        <rect x={pad.left} y={pad.top} width={innerW} height={innerH} fill="none" stroke="var(--hairline-strong)" strokeWidth={1} />
+
+        {/* Grid and y-axis major/minor ticks: recessive */}
+        {ticks.map((t, idx) => (
           <g key={t}>
-            <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke="var(--hairline)" />
+            <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke="var(--hairline)" strokeDasharray={idx === 0 || idx === ticks.length - 1 ? undefined : '2 3'} />
+            <line x1={pad.left} x2={pad.left + 5} y1={y(t)} y2={y(t)} stroke="var(--hairline-strong)" />
+            <line x1={pad.left - 4} x2={pad.left} y1={y(t)} y2={y(t)} stroke="var(--hairline-strong)" />
             <text x={pad.left - 10} y={y(t) + 4} textAnchor="end" className="fill-[var(--text-muted)] text-label tabular">
               {t.toFixed(2)}
             </text>
@@ -295,21 +336,28 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
               height={innerH + 40}
               fill="transparent"
               onPointerEnter={() => setHover(i)}
+              onPointerDown={() => setHover((h) => (h === i ? null : i))}
               onPointerLeave={() => setHover((h) => (h === i ? null : h))}
             />
           </g>
         ))}
       </svg>
+      </div>
 
       {hover !== null && <Tooltip col={cols[hover]} left={cx(hover)} width={width} />}
 
-      <p className="mt-3 max-w-[72ch] text-caption text-muted-foreground">
-        <span className="font-medium text-foreground">How to read it.</span> Higher on the chart is better. Each point is one
-        semester’s GWA; the line is your overall GWA after that semester.
-        {projected && goal
-          ? ` Right of “Now”, the hollow points are the semester GWA you need, and the dashed line is where your overall GWA goes if you get exactly that: it ends on the ${goal.short} cutoff at graduation. A semester needed above the cutoff line is fine, because your overall GWA is what counts.`
-          : ''}
+      {/* Equation & Source note (academic paper convention) */}
+      <p className="mt-2 border-t border-border pt-3 text-caption text-muted-foreground tabular">
+        <span className="font-semibold text-foreground">Eq. 1</span> GWA_final = (P + G_req × R) / T
+        {' · '}P = {res.P.toFixed(2)}, R = {fmt.units(res.R)}, T = {fmt.units(res.T)}
+        {' · '}Source: Computed locally from entered coursework (unofficial).
       </p>
+
+      {/* Plain-English takeaway box */}
+      <div className="mt-3 rounded-lg border border-border border-l-2 border-l-up-maroon bg-surface-alt/70 px-4 py-3 text-body-sm">
+        <p className="text-caption font-semibold text-foreground">What this means for you</p>
+        <p className="mt-0.5 text-caption text-muted-foreground">{takeAway}</p>
+      </div>
 
       <details className="mt-3 text-caption">
         <summary className="inline-flex min-h-11 cursor-pointer items-center text-muted-foreground hover:text-foreground">Show the data as a table</summary>
@@ -326,9 +374,9 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
               <tr key={i} className="border-b border-border">
                 <td className="py-2">{c.name}</td>
                 <td className="py-2 text-right">
-                  {c.value === null ? '—' : c.kind === 'past' ? fmt.gwa(c.value) : c.kind === 'planned' ? `${fmt.grade(c.value)} (plan)` : c.value > 5 ? 'Any grade' : `${fmt.target(c.value)} needed`}
+                  {c.value === null ? 'n/a' : c.kind === 'past' ? fmt.gwa(c.value) : c.kind === 'planned' ? `${fmt.grade(c.value)} (plan)` : c.value > 5 ? 'Any grade' : `${fmt.target(c.value)} needed`}
                 </td>
-                <td className="py-2 text-right">{c.overall === null ? '—' : `${fmt.gwa(c.overall)}${c.kind === 'past' ? '' : ' projected'}`}</td>
+                <td className="py-2 text-right">{c.overall === null ? 'n/a' : `${fmt.gwa(c.overall)}${c.kind === 'past' ? '' : ' projected'}`}</td>
               </tr>
             ))}
           </tbody>
