@@ -4,7 +4,7 @@ import { Field, StepNav, useFocusFirstInvalid } from './Field'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { applyGraduated, ayLabel, buildSemesters, currentTerm, parseNumber, termKey, termName, type Semester } from '@/lib/state'
+import { applyGraduated, ayLabel, buildSemesters, currentTerm, endedNotDone, parseNumber, termKey, termName, type Semester } from '@/lib/state'
 import { useStore } from '@/lib/store'
 import { batchError } from '@/lib/validate'
 
@@ -35,6 +35,15 @@ export function BatchStep({ onBack, onNext }: { onBack: () => void; onNext: () =
   const now = useMemo(() => new Date(), [])
   const cur = currentTerm(now)
   const preview = useMemo(() => (valid ? buildSemesters(state, now) : []), [state, valid, now])
+  // The first semester still to finish: "Now" once its classes have started, "Next" before that.
+  const focus = preview.find((s) => s.status !== 'done' && !endedNotDone(s, now))
+  const focusKey = focus && termKey(focus.ay, focus.term)
+  const focusLabel = cur.started && focusKey === termKey(cur.ay, cur.term) ? 'Now' : 'Next'
+  const timingNote = preview.some((s) => endedNotDone(s, now))
+    ? 'A semester marked Ended is over but not marked as done yet. Mark it as done in the next step once your grades are out.'
+    : cur.started
+      ? 'Finished this semester already? Mark it as done in the next step.'
+      : 'UP is between semesters, so the one that just ended counts as done. Grades not out yet? Choose “Not yet” for that semester in the next step.'
   // Every semester in the study plan is already past: ask, rather than assume, whether they graduated.
   const allPast = preview.length > 0 && preview.every((s) => s.status === 'done')
   const gradError = tried && allPast && state.graduated === null ? 'Choose one to continue.' : null
@@ -87,17 +96,19 @@ export function BatchStep({ onBack, onNext }: { onBack: () => void; onNext: () =
                 </div>
                 <ul>
                   {g.items.map((s) => {
-                    const isNow = termKey(s.ay, s.term) === termKey(cur.ay, cur.term)
+                    const isFocus = termKey(s.ay, s.term) === focusKey
                     return (
                       <li
                         key={termKey(s.ay, s.term)}
-                        className={`-mx-2 flex min-h-9 items-center justify-between gap-3 rounded-md px-2 text-sm ${isNow ? 'bg-maroon-tint/40' : ''}`}
+                        className={`-mx-2 flex min-h-9 items-center justify-between gap-3 rounded-md px-2 text-sm ${isFocus ? 'bg-maroon-tint/40' : ''}`}
                       >
-                        <span className={s.status === 'done' || isNow ? '' : 'text-muted-foreground'}>{termName(s.term)}</span>
+                        <span className={s.status === 'done' || isFocus ? '' : 'text-muted-foreground'}>{termName(s.term)}</span>
                         {s.status === 'done' ? (
                           <Badge tone="green">Done</Badge>
-                        ) : isNow ? (
-                          <Badge tone="maroon">Now</Badge>
+                        ) : isFocus ? (
+                          <Badge tone="maroon">{focusLabel}</Badge>
+                        ) : endedNotDone(s, now) ? (
+                          <Badge>Ended</Badge>
                         ) : (
                           <span className="text-caption text-muted-foreground">Ahead</span>
                         )}
@@ -110,8 +121,7 @@ export function BatchStep({ onBack, onNext }: { onBack: () => void; onNext: () =
           </ol>
           {!allPast && (
             <p className="mt-3 text-caption text-muted-foreground">
-              Finished this semester already? Mark it as done in the next step. Midyear terms, an extra year or a leave of
-              absence can be added there too.
+              {timingNote} Midyear terms, an extra year or a leave of absence can be added there too.
             </p>
           )}
         </div>
@@ -126,7 +136,7 @@ export function BatchStep({ onBack, onNext }: { onBack: () => void; onNext: () =
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {[
               { v: true, t: 'Yes, I’ve graduated', d: 'Check your final GWA against your transcript.' },
-              { v: false, t: 'Not yet', d: 'Plan the semesters you still have, starting this one.' },
+              { v: false, t: 'Not yet', d: 'Plan the semesters you still have, starting with the current or next one.' },
             ].map(({ v, t, d }, i) => (
               <label
                 key={t}

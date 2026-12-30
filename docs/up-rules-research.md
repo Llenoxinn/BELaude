@@ -112,7 +112,19 @@ Scope: University of the Philippines System (Revised UP Code) and University of 
 
 ---
 
-## 6. Primary Sources Cited
+## 6. Academic Calendar (UP Cebu, AY 2026-2027)
+
+| Term | Start of classes | Last day of finals |
+|---|---|---|
+| 1st sem | Aug 10, 2026 | Dec 18, 2026 |
+| 2nd sem | Jan 19, 2027 | Jun 1, 2027 (May 29 for graduating students) |
+| Midyear | Jun 11, 2027 | Jul 21, 2027 |
+
+BELaude reuses these month-days for every year (`academicCalendar` in `src/data/rules.json`), so update them when the registrar posts a new calendar. Other campuses can differ by a few days. Source: https://our.upcebu.edu.ph/wp-content/uploads/2026/04/2026-2027-UP-Cebu-Academic-Calendar.pdf
+
+---
+
+## 7. Primary Sources Cited
 
 1. UP Cebu Office of the University Registrar — Study Plans (`prospectus/*.pdf`, `https://our.upcebu.edu.ph`)
 2. UP Cebu Student Handbook — Honorific Scholarships, Residency, Underloading, Form 26A (`https://upcebu.edu.ph`, `https://our.upcebu.edu.ph`)

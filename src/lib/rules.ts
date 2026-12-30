@@ -21,6 +21,11 @@ export interface Rules {
   /** Academic years where UP System remote-learning memos lowered the regular minimum load (AY 2020-21, 2021-22). */
   pandemicLowLoadYears: number[]
   pandemicLoadUnits: number
+  /**
+   * Start of classes and last day of finals (MM-DD), from the UP Cebu calendar for AY 2026-27.
+   * shortcut: reused for every year, so it can be days off after that; update when a new calendar is out.
+   */
+  academicCalendar: Record<'firstSem' | 'secondSem' | 'midyear', { start: string; end: string }> & { source: string }
   /** Revised UP Code Art. 412: minimum share of units (75%) and years (2) in UP residence for Latin honors. */
   residency: {
     minUnitRatio: number
