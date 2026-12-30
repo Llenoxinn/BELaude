@@ -32,9 +32,9 @@ export function Calculator() {
   }
 
   return (
-    // The grades step widens on laptops so two semesters fit side by side
-    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12', step === 2 && 'lg:max-w-6xl')}>
-      <div className="mx-auto max-w-3xl">
+    // The grades and roadmap steps widen on laptops so tables and charts have breathing room
+    <main id="main" tabIndex={-1} className={cn('mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12', (step === 2 || step === 3) && 'lg:max-w-6xl')}>
+      <div className="mx-auto max-w-3xl print:hidden">
         {started && (
           <div className="mb-3 flex justify-end">
             <StartOver prominent />
