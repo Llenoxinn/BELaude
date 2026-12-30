@@ -129,6 +129,7 @@
     -webkit-text-size-adjust: 100%;
     interpolate-size: allow-keywords; /* lets <details> transition to height: auto where supported */
     scroll-padding-top: 5rem;
+    overflow-x: clip;
   }
   body {
     background: var(--bg);

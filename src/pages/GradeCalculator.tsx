@@ -401,7 +401,7 @@ function TermCard({
                       <NativeSelect
                         id={`q-rem-${c.id}`}
                         value={c.expectedGrade}
-                        className="w-44 tabular"
+                        className="w-56 tabular"
                         onChange={(e) => setCourse(c.id, { expectedGrade: e.target.value })}
                       >
                         <option value="">Pending (4.00)</option>
