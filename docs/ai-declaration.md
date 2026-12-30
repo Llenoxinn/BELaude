@@ -3,12 +3,13 @@
 **Project:** BELaude (a website for UP students to plan toward Latin honors)
 **Author:** llenoxinn (GitHub)
 **Declaration date:** 2026-10-31
-**Last updated:** 2026-10-31
+**Last updated:** 2026-12-29
 
 This file states openly where AI was used in this project, what it did, and what the author is responsible for.
 
 ## 1. Tool used
-- **Claude** (Anthropic), used through Claude Code. The configured model for the planning session was Claude Sonnet 5.5; the implementation session used Claude Opus 5.5.
+- **Claude** (Anthropic), used through Claude Code for v1 planning and implementation.
+- **Gemini** (Google DeepMind), used through Antigravity for v2 research, standalone grade calculator, UP policy edge-case fixes, landing page revamp, and documentation updates.
 
 ## 2. What AI was used for (so far)
 | Area | AI contribution | Human contribution |
@@ -54,3 +55,4 @@ The author is responsible for the final content, code, data and design of BELaud
 |---|---|
 | 2026-10-31 | First version. AI used for planning documents only. |
 | 2026-10-31 | Implementation: AI wrote the application code and tests, and extracted program units from the author's study plans. This declaration lives in the repository only, not on the website. |
+| 2026-12-29 | v2 update: researched Revised UP Code (Art. 410-414) and UP Cebu guidelines (`docs/up-rules-research.md`), added standalone Grade Calculator (`#/gwa`), fixed failed/retaken units, 4.00 removal, T2 75% residency, shiftee CWA, Art. 414 underload exemptions, 199 course counting, and midyear/INC standing checks, revamped Landing page and buttons, and added `.github/` workflow templates. |

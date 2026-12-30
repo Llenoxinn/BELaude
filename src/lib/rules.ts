@@ -18,6 +18,14 @@ export interface Rules {
   stretchMaxRequired: number
   /** Below this many units a regular semester is an underload, which can cost Latin honors. */
   regularLoadUnits: number
+  /** Academic years where UP System remote-learning memos lowered the regular minimum load (AY 2020-21, 2021-22). */
+  pandemicLowLoadYears: number[]
+  pandemicLoadUnits: number
+  /** Revised UP Code Art. 412: minimum share of units (75%) and years (2) in UP residence for Latin honors. */
+  residency: {
+    minUnitRatio: number
+    minYears: number
+  }
   semestralStanding: {
     verified: boolean
     tiers: { id: string; name: string; maxGwa: number }[]
@@ -29,7 +37,7 @@ export interface Rules {
     verified: boolean
   }
   thesisCourseNumbers: number[]
-  /** Used for semester awards only: in UP generally, a 4.00 or 5.00 does not rule out Latin honors. */
+  /** Used for semester awards: in UP generally, a 4.00 or 5.00 does not rule out Latin honors. */
   failingGrades: string[]
 }
 
@@ -38,19 +46,21 @@ export const rules = rulesJson as Rules
 export const NUMERIC_GRADES = ['1.00', '1.25', '1.50', '1.75', '2.00', '2.25', '2.50', '2.75', '3.00', '4.00', '5.00']
 export const SPECIAL_GRADES = ['INC', 'DRP', 'P', 'F', 'S', 'U']
 export const ALL_GRADES = [...NUMERIC_GRADES, ...SPECIAL_GRADES]
+/** Valid outcomes when resolving a conditional 4.00 via removal exam (UP Form 26A). */
+export const REMOVAL_GRADES = ['3.00', '5.00']
 
 export interface CourseInput {
   code: string
   units: number | null
   grade: string
-  /** Expected grade for an INC, so it can count before it is completed. */
+  /** Expected grade for an INC, or removal outcome ('3.00' / '5.00') for a conditional 4.00. */
   expectedGrade?: string
   /** From prospectus data; false for NSTP and PE. Overrides the code patterns when set. */
   countsInGWA?: boolean
 }
 
 export type CourseTreatment =
-  | { kind: 'counted'; grade: number; units: number; viaExpected: boolean }
+  | { kind: 'counted'; grade: number; units: number; viaExpected: boolean; failed?: boolean; conditional?: boolean }
   | { kind: 'excluded'; label: string }
   | { kind: 'pending'; reason: 'inc' | 'thesis-s' | 'blank'; thesisKey?: string; units?: number }
   | { kind: 'invalid'; message: string }
@@ -100,9 +110,24 @@ export function classifyCourse(course: CourseInput, r: Rules = rules): CourseTre
   if (grade === 'INC') {
     const expected = course.expectedGrade?.trim()
     if (expected && NUMERIC_GRADES.includes(expected)) {
-      return { kind: 'counted', grade: Number(expected), units, viaExpected: true }
+      const g = Number(expected)
+      return {
+        kind: 'counted',
+        grade: g,
+        units,
+        viaExpected: true,
+        ...(g === 5 ? { failed: true } : {}),
+        ...(g === 4 ? { conditional: true } : {}),
+      }
     }
     return { kind: 'pending', reason: 'inc', units }
+  }
+
+  if (grade === '4.00') {
+    const removal = course.expectedGrade?.trim()
+    if (removal === '3.00') return { kind: 'counted', grade: 3, units, viaExpected: true }
+    if (removal === '5.00') return { kind: 'counted', grade: 5, units, viaExpected: true, failed: true }
+    return { kind: 'counted', grade: 4, units, viaExpected: false, conditional: true }
   }
 
   if (grade === 'S' && isThesisCourse(course.code, r)) {
@@ -112,9 +137,20 @@ export function classifyCourse(course: CourseInput, r: Rules = rules): CourseTre
   if (r.excluded.qualitativeGrades.includes(grade)) return { kind: 'excluded', label: `Grade ${grade}` }
 
   if (!NUMERIC_GRADES.includes(grade)) return { kind: 'invalid', message: 'Pick a grade from the list' }
-  return { kind: 'counted', grade: Number(grade), units, viaExpected: false }
+  const numeric = Number(grade)
+  return {
+    kind: 'counted',
+    grade: numeric,
+    units,
+    viaExpected: false,
+    ...(numeric === 5 ? { failed: true } : {}),
+  }
 }
 
-export function isFailingGrade(grade: string, r: Rules = rules): boolean {
-  return r.failingGrades.includes(grade.trim().toUpperCase())
+export function isFailingGrade(grade: string, r: Rules = rules, expectedGrade?: string): boolean {
+  const g = grade.trim().toUpperCase()
+  // A conditional 4.00 that passed removal becomes 3.00 (no longer failing/conditional for GWA,
+  // though still ineligible for that semester's honorific award if incurred originally).
+  if (g === '4.00' && expectedGrade?.trim() === '3.00') return true
+  return r.failingGrades.includes(g)
 }

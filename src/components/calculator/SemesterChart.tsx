@@ -326,9 +326,9 @@ export function SemesterChart({ res, seq }: { res: Results; seq: number }) {
               <tr key={i} className="border-b border-border">
                 <td className="py-2">{c.name}</td>
                 <td className="py-2 text-right">
-                  {c.value === null ? '—' : c.kind === 'past' ? fmt.gwa(c.value) : c.kind === 'planned' ? `${fmt.grade(c.value)} (plan)` : c.value > 5 ? 'Any grade' : `${fmt.target(c.value)} needed`}
+                  {c.value === null ? 'n/a' : c.kind === 'past' ? fmt.gwa(c.value) : c.kind === 'planned' ? `${fmt.grade(c.value)} (plan)` : c.value > 5 ? 'Any grade' : `${fmt.target(c.value)} needed`}
                 </td>
-                <td className="py-2 text-right">{c.overall === null ? '—' : `${fmt.gwa(c.overall)}${c.kind === 'past' ? '' : ' projected'}`}</td>
+                <td className="py-2 text-right">{c.overall === null ? 'n/a' : `${fmt.gwa(c.overall)}${c.kind === 'past' ? '' : ' projected'}`}</td>
               </tr>
             ))}
           </tbody>

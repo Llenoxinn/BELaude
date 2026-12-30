@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 
-export type Route = '/' | '/calculator'
+export type Route = '/' | '/calculator' | '/gwa'
 
-const ROUTES: Route[] = ['/', '/calculator']
+const ROUTES: Route[] = ['/', '/calculator', '/gwa']
 
-/** Hash routes ("#/calculator") so the static build works on any host. Plain "#faq" anchors stay on the landing page. */
+/** Hash routes ("#/calculator", "#/gwa") so the static build works on any host. Plain "#faq" anchors stay on the landing page. */
 function parse(hash: string): Route {
   if (!hash.startsWith('#/')) return '/'
   const path = hash.slice(1) as Route

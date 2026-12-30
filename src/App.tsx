@@ -3,15 +3,17 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { Intro } from '@/components/Intro'
 import { SiteHeader } from '@/components/SiteHeader'
 import { MotionProvider } from '@/lib/motion'
-import { useRoute } from '@/lib/router'
+import { useRoute, type Route } from '@/lib/router'
 import { StoreProvider } from '@/lib/store'
 import { Landing } from '@/pages/Landing'
 
-// Split off the calculator so the landing page loads fast on mobile data.
+// Split off the tools so the landing page loads fast on mobile data.
 const Calculator = lazy(() => import('@/pages/Calculator').then((m) => ({ default: m.Calculator })))
+const GradeCalculator = lazy(() => import('@/pages/GradeCalculator').then((m) => ({ default: m.GradeCalculator })))
 
-const TITLES = {
-  '/': 'BELaude: your roadmap to Latin honors',
+const TITLES: Record<Route, string> = {
+  '/': 'BELaude: UP GWA calculator and Latin honors roadmap',
+  '/gwa': 'Grade calculator · BELaude',
   '/calculator': 'Check my standing · BELaude',
 }
 
@@ -45,7 +47,10 @@ export default function App() {
         </a>
         <SiteHeader route={route} />
         {route === '/' && <Landing />}
-        <Suspense fallback={<div className="min-h-[60vh]" />}>{route === '/calculator' && <Calculator />}</Suspense>
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
+          {route === '/gwa' && <GradeCalculator />}
+          {route === '/calculator' && <Calculator />}
+        </Suspense>
         <SiteFooter />
         <Intro />
       </StoreProvider>

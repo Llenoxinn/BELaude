@@ -269,13 +269,15 @@ shadcn is used as the base but **overridden** so it doesn't look like the defaul
 ## 5. Key screens
 
 ### 5.1 Landing page (one page, short)
-1. **Header strip (three columns):** small stacked wordmark | one-line description with a down arrow | outlined mono-caps button "CHECK MY STANDING". Links: How it works, FAQ.
-2. **Hero:** the stacked highlighted wordmark (see 2b), a large serif headline (the chosen tagline), one sentence of explanation, one primary button ("Check my standing"), a note "No sign-up. Your grades stay on your device." Maybe a faint example roadmap card beside it (static, not a screenshot of a real student).
-3. **How it works:** three numbered steps in a row (Pick your program, Add your grades, Get your roadmap).
-4. **Why BELaude:** the USP as three short blocks (looks forward, built for UP, kind and honest).
-5. **Honors thresholds:** a small clean table of summa, magna and cum laude with GWA ranges.
-6. **FAQ:** accordion (what counts in GWA, what's excluded, is my data saved, is this official).
-7. **Footer:** unofficial-tool disclaimer, link to the AI declaration, feedback link.
+1. **Header:** LogoMark + BELaude wordmark on the left; UP rules & FAQ links on desktop, direct `Grade calculator` (`#/gwa`) and `Check my standing` (`#/calculator`) actions with `aria-current="page"`, plus GitHub link.
+2. **Hero:** Display headline ("Know your GWA. Plan your laude."), plain subtext, primary UP Maroon CTA (`Check my standing` with calm bounded pulse-to-action ring < 5s, off under reduced motion) + secondary `Calculate my GWA`, paired with a live interactive target-to-grades preview stage (no fake browser chrome, no eyebrow pills).
+3. **Two tools band (`SablayLine`):** Contrasts the Latin honors roadmap (`#/calculator`) and the standalone Grade calculator (`#/gwa`), grounded with real UP Cebu Oblation photography.
+4. **UP standards & thresholds (`#rules`):** 4-decimal Latin honors cutoffs table plus cards covering T2 transferees (75% residency), shiftees/T1 (CWA), failed/retaken subjects, and Art. 414 underload exemptions.
+5. **FAQ (`#faq`):** Native `<details>` accordion covering GWA exclusions (PE/HK/PATHFit/NSTP/199 courses), failed & retaken subjects, 4.00 removal, transferees/shiftees, irregular/underload rules, semestral standing, and privacy.
+6. **A note from the developer** with Braille sunflower, followed by the closing CTA and **Footer** (Braille UP Cebu campus scene, links to both tools, unofficial disclaimer, `Reduce motion` switch).
+
+### 5.1b Standalone Grade Calculator (`#/gwa`)
+Immediate zero-wizard UP GWA calculator with multi-semester support, regular/midyear toggle, automatic PE/HK/PATHFit/NSTP/DRP exclusions, INC & 4.00 removal pickers, sticky 4-decimal GWA + standing summary, copy-to-clipboard with icon cross-fade, and separate localStorage (`belaude:quick-gwa:v1`).
 
 ### 5.2 Calculator (stepper)
 Steps: Program, Batch, Grades, Results. Each step is one card with one decision. Autosave to the device with a quiet "Saved on this device" note and Export/Import buttons. Grade-by-grade entry is a compact table: Course, Units, Grade. NSTP and PE rows appear greyed with the note "Not counted in GWA".

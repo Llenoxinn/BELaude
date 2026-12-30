@@ -129,12 +129,14 @@
     -webkit-text-size-adjust: 100%;
     interpolate-size: allow-keywords; /* lets <details> transition to height: auto where supported */
     scroll-padding-top: 5rem;
+    overflow-x: clip;
   }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.6;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -541,15 +543,64 @@ html[data-motion='reduce'] .reveal:not(.is-visible) {
 }
 
 /* V2.0: one soft warm light behind the hero, barely there */
+.hero-glow {
+  overflow-x: clip;
+}
 .hero-glow::before {
   content: '';
   position: absolute;
   inset: -10% -20% auto auto;
   width: 60%;
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgb(245 178 26 / 0.07), transparent);
+  background: radial-gradient(closest-side, rgb(245 178 26 / 0.06), transparent);
   pointer-events: none;
   z-index: -1;
+}
+
+/* Primary CTA pulse-to-action: two calm maroon rings over 3.6s (strictly under WCAG 2.2.2's 5s limit),
+   GPU-only transform + opacity, disabled under prefers-reduced-motion and the footer Reduce motion switch. */
+.cta-pulse {
+  position: relative;
+  isolation: isolate;
+}
+.cta-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--up-maroon);
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cta-pulse::after {
+    animation: cta-ring 1.6s var(--ease-out) 600ms 2;
+  }
+  .cta-pulse:hover::after,
+  .cta-pulse:focus-visible::after {
+    animation: none;
+  }
+}
+@keyframes cta-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12, 1.32);
+  }
+}
+
+/* Hover arrow nudge gated to hover-capable pointers only (better-ui) */
+@media (hover: hover) {
+  .group:hover .cta-arrow {
+    transform: translateX(3px);
+  }
+}
+.cta-arrow {
+  transition: transform 150ms var(--ease-out);
 }
 
 /* Target demo: a plain slider in ink, and grade chips that change colour without a jump */

@@ -2,9 +2,9 @@
 
 > A simple website for UP students who want to know: **"Given my grades so far, can I still graduate with Latin honors, and what do I need to get each semester?"**
 
-Related files: [design.md](design.md) (visual design plan) and [ai-declaration.md](ai-declaration.md) (how AI was used)
+Related files: [design.md](design.md) (visual design plan), [up-rules-research.md](up-rules-research.md) (verified UP & UP Cebu academic rules), [specs/v2-grade-calculator-and-revamp.md](specs/v2-grade-calculator-and-revamp.md) (v2 spec), and [ai-declaration.md](ai-declaration.md) (how AI was used)
 
-Status: planning · Audience: UP students (launch target: UP Cebu) · Scope: landing page + one calculator tool
+Status: v2 active · Audience: UP students (launch target: UP Cebu) · Scope: landing page + standalone Grade Calculator (`#/gwa`) + Latin honors roadmap (`#/calculator`)
 
 ---
 
