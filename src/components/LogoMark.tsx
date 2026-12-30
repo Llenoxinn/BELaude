@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cn } from '@/lib/utils'
 
 // Same drawing as public/favicon.svg: the original sunflower, redrawn as an engraved print (hatched petal
@@ -6,5 +7,7 @@ const MARK = '<defs><pattern id="sf-h" width="1.3" height="1.3" patternUnits="us
 
 /** The app icon: an engraved sunflower. */
 export function LogoMark({ className }: { className?: string }) {
-  return <svg viewBox="0 0 64 64" aria-hidden className={cn('shrink-0', className)} dangerouslySetInnerHTML={{ __html: MARK }} />
+  // The logo appears more than once per page, and ids must stay unique
+  const id = useId().replace(/\W/g, '')
+  return <svg viewBox="0 0 64 64" aria-hidden className={cn('shrink-0', className)} dangerouslySetInnerHTML={{ __html: MARK.replaceAll('sf-', `sf${id}-`) }} />
 }

@@ -298,7 +298,7 @@ The roadmap widens to `lg:max-w-6xl` on laptops and omits the `GrowthSunflower` 
 2. **Goal picker** (`Summa`, `Magna`, `Cum laude`) with clean pastel tier tags.
 3. **Big number & Goal card**: final GWA cutoff, required semester GWA, grade-mix example, and compact units-done bar.
 4. **Academic figures (`Figure 1–3`)**:
-   - `Figure 1`: boxed trajectory chart with subtle honor bands, **Option B projection envelope** (all `1.00`s down to recent pace), `Eq. 1` live formula & pace delta, and a **What this means for you** box.
+   - `Figure 1`: boxed trajectory chart with subtle honor bands, **Option B projection envelope** (all `1.00`s down to recent pace), `Eq. 1` live formula & pace delta, and a **What this means for you** box. Margin labels never overlap; the line’s end reads **Final** at graduation, **Now** at today’s GWA, **Plan** partway into a what-if plan.
    - `Figure 2`: honors-scale forest plot with **What this means for you** takeaway box.
    - `Figure 3`: cumulative grade-point budget with `Eq. 2` formula strip.
 5. **Sensitivity & course mixes (`Table 1` & `Figure 4`)**: two-column booktabs-style marginal impact table (`3u / 4u / 5u` toggle, all `GRADE_STEPS` `1.00–3.00`) paired with `Steady`, `Balanced`, and `Buffer` 6-course mixes (`Eq. 3`).

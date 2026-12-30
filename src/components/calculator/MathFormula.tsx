@@ -13,7 +13,7 @@ export function Fraction({ num, den }: { num: ReactNode; den: ReactNode }) {
 /** An italic math variable with an optional upright subscript. */
 export function Var({ name, sub }: { name: string; sub?: string }) {
   return (
-    <var className="font-serif text-[1.06em] not-italic">
+    <var className="text-[1.06em] not-italic">
       <i className="italic">{name}</i>
       {sub && <sub className="ml-[0.04em] font-sans text-[0.72em] not-italic leading-none">{sub}</sub>}
     </var>

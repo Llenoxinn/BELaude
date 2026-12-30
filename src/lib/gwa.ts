@@ -181,6 +181,11 @@ export function tierStatus(required: number, r: Rules = defaultRules): TierStatu
   return 'reachable'
 }
 
+/** True when a computed GWA is inside a cutoff at the 4 decimals UP compares: 1.45004 is 1.4500. */
+export function meetsCutoff(gwa: number, maxGwa: number): boolean {
+  return officialGwa(gwa) <= maxGwa + EPS
+}
+
 export function tierForGwa(gwa: number, r: Rules = defaultRules): HonorTier | null {
   const g = officialGwa(gwa, r)
   return r.latinHonors.find((t) => g <= t.maxGwa + EPS) ?? null

@@ -11,11 +11,10 @@ import { href } from '@/lib/router'
 import { rules } from '@/lib/rules'
 import { cn } from '@/lib/utils'
 
-const RANGES = [
-  { tier: 'Summa cum laude', range: '1.0000 to 1.2000', tone: 'gold' as const },
-  { tier: 'Magna cum laude', range: '1.2001 to 1.4500', tone: 'green' as const },
-  { tier: 'Cum laude', range: '1.4501 to 1.7500', tone: 'maroon' as const },
-]
+const RANGES = rules.latinHonors.map((t, i, all) => ({
+  tier: t.name,
+  range: `${(i === 0 ? 1 : all[i - 1].maxGwa + 0.0001).toFixed(4)} to ${t.maxGwa.toFixed(4)}`,
+}))
 
 const UP_RULES_SUMMARY = [
   {
@@ -115,8 +114,19 @@ export function Landing() {
               <h3 className="mt-8 font-serif text-[1.75rem] leading-tight font-normal">Standalone grade calculator</h3>
               <p className="mt-2 max-w-[48ch] text-body-sm text-muted-foreground">
                 Just need your semester or cumulative <Term tip={GLOSSARY.GWA}>GWA</Term> fast? Enter courses with zero setup.
-                Auto-skips <Term tip={GLOSSARY.PE}>PE</Term>, <Term tip={GLOSSARY.NSTP}>NSTP</Term>, and{' '}
-                <Term tip={GLOSSARY.DRP}>DRP</Term>, and checks University and College Scholar standing.
+                Auto-skips{' '}
+                {/* nowrap: a comma would otherwise wrap to its own line after a term */}
+                <span className="whitespace-nowrap">
+                  <Term tip={GLOSSARY.PE}>PE</Term>,
+                </span>{' '}
+                <span className="whitespace-nowrap">
+                  <Term tip={GLOSSARY.NSTP}>NSTP</Term>,
+                </span>{' '}
+                and{' '}
+                <span className="whitespace-nowrap">
+                  <Term tip={GLOSSARY.DRP}>DRP</Term>,
+                </span>{' '}
+                and checks University and College Scholar standing.
               </p>
               <div className="mt-auto pt-6">
                 <Button variant="outline" size="default" asChild>
@@ -223,6 +233,7 @@ export function Landing() {
 }
 
 function Faq() {
+  const [scholar, collegeScholar] = rules.semestralStanding.tiers
   const items = [
     {
       q: 'What counts in my GWA, and what is left out?',
@@ -280,8 +291,8 @@ function Faq() {
       q: 'How do University Scholar and College Scholar awards work?',
       a: (
         <p>
-          In UP Cebu, University Scholar (President’s List) requires a regular-semester GWA of 1.4500 or better, and College
-          Scholar (Dean’s List) requires 1.7500 or better, with a regular load (normally {rules.regularLoadUnits} units), no
+          In UP Cebu, University Scholar (President’s List) requires a regular-semester GWA of {scholar.maxGwa.toFixed(4)} or better, and College
+          Scholar (Dean’s List) requires {collegeScholar.maxGwa.toFixed(4)} or better, with a regular load (normally {rules.regularLoadUnits} units), no
           grade below 3.00, and no unremoved INC. Midyear terms do not confer semester scholar awards.
         </p>
       ),
@@ -413,7 +424,8 @@ function TargetStage() {
               <span
                 className={cn(
                   'text-caption whitespace-nowrap transition-colors duration-150',
-                  tier?.id === z.id ? 'font-medium text-foreground' : 'text-muted-foreground',
+                  // On the narrowest phones the three names would touch, so only the current one shows
+                  tier?.id === z.id ? 'font-medium text-foreground' : 'text-muted-foreground max-[22.4rem]:invisible',
                 )}
               >
                 {z.short}
@@ -492,6 +504,7 @@ function TargetStage() {
               key={i}
               className={cn(
                 'grade-chip flex h-16 flex-1 items-center justify-center border-l border-ink/15 text-base font-medium tabular first:border-l-0 sm:text-xl',
+                courses > 8 && 'max-sm:text-label',
                 g === best && grades.some((x) => x !== best) ? 'bg-green-tint text-green-ink' : 'text-foreground',
               )}
             >
