@@ -17,15 +17,16 @@ function NashArt() {
       const ch = 10
       canvas.width = art.w * cw
       canvas.height = art.h * ch
-      const ctx = canvas.getContext('2d')!
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
       ctx.font = `bold ${ch}px ui-monospace, monospace`
       ctx.textBaseline = 'top'
       for (let i = 0; i < art.text.length; i++) {
         const x = (i % art.w) * cw
         const y = Math.floor(i / art.w) * ch
-        ctx.fillStyle = art.palette[parseInt(art.colors[i * 2 + 1], 16)]
+        ctx.fillStyle = art.palette[parseInt(art.colors[i * 2 + 1], 16)] ?? '#555'
         ctx.fillRect(x, y, cw, ch)
-        ctx.fillStyle = art.palette[parseInt(art.colors[i * 2], 16)]
+        ctx.fillStyle = art.palette[parseInt(art.colors[i * 2], 16)] ?? '#fff'
         ctx.fillText(art.text[i], x, y)
       }
     })
