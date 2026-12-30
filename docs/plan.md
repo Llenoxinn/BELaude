@@ -12,7 +12,6 @@ Status: v2 active · Audience: UP students (launch target: UP Cebu) · Scope: la
 
 **One-line USP:** *The only UP tool that tells you exactly what GWA to get each semester to graduate with Latin honors, and tells you kindly if you can't.*
 
-
 **Who it's for:** UP students (UP Cebu first) in the middle of their degree who wonder "can I still make it?"
 
 **Why BELaude, not a regular GWA calculator**

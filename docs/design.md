@@ -308,13 +308,13 @@ The roadmap widens to `lg:max-w-6xl` on laptops and omits the `GrowthSunflower` 
    - `Figure 3`: cumulative grade-point budget with `Eq. 2` formula strip.
 5. **Sensitivity & course mixes (`Table 1` & `Figure 4`)**: two-column booktabs-style marginal impact table (`3u / 4u / 5u` toggle, all `GRADE_STEPS` `1.00–3.00`) paired with `Steady`, `Balanced`, and `Buffer` 6-course mixes (`Eq. 3`).
 6. **Scenarios table**: best, optimistic, likely, pessimistic, cliff, worst case.
-7. **Actions (`print:hidden`)**: Save my roadmap card (PNG), **Export roadmap** popover (`.json` stats, HTML-escaped `.doc` report, print-to-PDF via `@media print`), and Edit grades.
+7. **Actions (`print:hidden`)**: Make a roadmap card (5.5), **Export roadmap** popover (`.json` stats, HTML-escaped `.doc` report, print-to-PDF via `@media print`), and Edit grades.
 
 ### 5.4 Out-of-reach state
 Calm and gentle: neutral gray badge, serif sentence with warm wording, then the best realistic outcome as a normal-looking card. No red, no warning icon, no exclamation marks.
 
-### 5.5 Share card ("Laude Roadmap")
-1200 x 630, white, hairline border, serif headline ("My path to Magna"), the target number large in maroon, a mini roadmap list, a small green or gold status dot, and the BELaude wordmark at the bottom. No student name or grades shown by default.
+### 5.5 Roadmap card (`RoadmapCardDialog.tsx`, `src/lib/roadmapCard.ts`, `src/lib/plant.ts`)
+The path to the honor as a sunflower: the bloom is the goal and each semester is a leaf on the stem, coloured in once it is finished and bare line work while it is ahead. It reads upward, so the next semester is the lowest target, in bold. The stem and leaves are drawn inside the logo's own print filter (ink line, hatching, colour slightly off its lines, worn specks), so the plant is one print; keep new parts inside it. Sizes, colors, name, message, file types and sharing come from the same dialog as the grade card (`CardDialog.tsx`, `src/lib/card.ts`). Past semester GWAs are off by default, and the footer always says it is unofficial.
 
 ---
 
@@ -361,7 +361,7 @@ Rules: ASCII animations live in `aria-hidden` elements; anything meaningful keep
 
 | Area | Motion |
 |---|---|
-| **Page load** | Wordmark types in, then the headline fades up (translateY 12px to 0, 600ms), then the button and note, staggered 80ms |
+| **Page load** | The headline fades up (translateY 12px to 0, 600ms), then the button and note, staggered 80ms |
 | **Scroll reveals** | Each section fades up once when it enters the viewport (IntersectionObserver, never a scroll listener). Cards in a grid stagger by index |
 | **How it works (3 steps)** | Step numbers light up in maroon one by one as you scroll past them, with a thin line connecting them that draws down |
 | **Thresholds table** | Rows reveal in sequence; the maroon "you are here" marker slides to the user's GWA on the results page |
@@ -380,7 +380,7 @@ Rules: ASCII animations live in `aria-hidden` elements; anything meaningful keep
 | **Results arrival** (a choreographed 1.5s sequence, played once) | 1) status sentence fades up, 2) tier badge pops in (scale 0.96 to 1), 3) big target number rolls in, 4) sunflower grows to its stage, 5) roadmap bars fill row by row, 6) chart line draws from left to right (stroke-dashoffset), 7) scenario table rows fade in |
 | **What-if / rolling update** | When the user changes a semester's GWA, only the affected targets animate: old number crossfades to new, bars slide to the new length, the chart line morphs smoothly. Nothing else on the page moves |
 | **Tier card state change** | When a tier flips (for example magna becomes "out of reach"), the badge color cross-fades to neutral and the laurel sprigs relax; the cum laude card gently becomes the main one. Calm, never dramatic |
-| **Share card** | Preview fades in; download button shows a brief check mark. The exported image itself is static |
+| **Cards** | The preview swaps when an option changes. The exported image itself is static |
 
 ### 6.6 Micro-interactions
 - Buttons: hover darkens (150ms), press scales to 0.98. Outlined buttons draw their border color to maroon.

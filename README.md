@@ -20,11 +20,13 @@ BELaude tells you your GWA, then works out the grades you still need to graduate
 
 ## What it does
 
-**Grade calculator.** Enter your courses, or a semester GWA you already know. PE and NSTP are left out, and INC, 4.00 removals, failed courses and retakes are handled. You can save the result as a card in four sizes and four colors, as PNG, JPG or PDF.
+**Grade calculator.** Enter your courses, or a semester GWA you already know. PE and NSTP are left out, and INC, 4.00 removals, failed courses and retakes are handled. You can save the result as a card.
 
 **Check my standing.** Pick your program and batch, add your grades so far, and see the GWA you need each semester for Summa, Magna or Cum laude. It covers regular students, transferees, shiftees and irregular students, and warns you about underloads and semesters with more units than UP normally allows.
 
-It has 15 UP Cebu study plans built in. Students from other campuses can enter their own unit totals.
+**Cards.** Save your GWA or your roadmap as an image to post or print: four sizes, four colors, as PNG, JPG or PDF. Your name, course grades and past GWAs stay off unless you add them.
+
+BELaude has 15 UP Cebu study plans built in. Students from other campuses can enter their own unit totals.
 
 <p align="center">
   <img src="docs/images/grade-cards.jpg" alt="Four sample grade cards in white, green, maroon and yellow, each showing a semester GWA of 1.3000" width="720" />

@@ -1,6 +1,7 @@
 import { RollingNumber } from '@/components/RollingNumber'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { CheckCircle, Flag, DownloadSimple, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
+import { CheckCircle, Flag, DownloadSimple, ImageSquare, Info, PencilSimple, WarningCircle, X } from '@phosphor-icons/react'
+import { RoadmapCardDialog } from './RoadmapCardDialog'
 import { SemesterChart } from './SemesterChart'
 import { SensitivitySection } from './Sensitivity'
 import { ExampleSemester, GwaScale, MiniScale, PointsBudget, type ScaleMarker } from './Visuals'
@@ -15,7 +16,7 @@ import { useMotion } from '@/lib/motion'
 import { computeResults, type Results, type TierResult } from '@/lib/results'
 import { buildRoadmapStats, exportFileStem, renderRoadmapDoc } from '@/lib/roadmapExport'
 import { rules } from '@/lib/rules'
-import { canShare, renderShareCard } from '@/lib/shareCard'
+import { canShare } from '@/lib/roadmapCard'
 import { ReportButton } from '@/components/ReportDialog'
 import { activeProgram, parseNumber } from '@/lib/state'
 import { useStore } from '@/lib/store'
@@ -781,39 +782,15 @@ function ExportMenu({ res, programName }: { res: Results; programName: string })
 }
 
 function ShareButton({ res }: { res: Results }) {
-  const [preview, setPreview] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
-  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview])
+  const [open, setOpen] = useState(false)
   if (!canShare(res)) return null
-
-  const save = async () => {
-    const blob = await renderShareCard(res)
-    if (!blob) return
-    downloadBlob(blob, `belaude-roadmap-${res.focus!.tier.id}.png`)
-    setPreview(URL.createObjectURL(blob))
-    setSaved(true)
-    setTimeout(() => setSaved(false), 1500)
-  }
-
   return (
     <>
-      <Button variant="accent" onClick={save}>
-        <span aria-hidden className="relative size-4">
-          <DownloadSimple className={cn('icon-swap absolute inset-0 size-4', saved && 'icon-swap-out')} />
-          <CheckCircle className={cn('icon-swap absolute inset-0 size-4', !saved && 'icon-swap-out')} />
-        </span>
-        Save my roadmap card
+      <Button variant="accent" onClick={() => setOpen(true)}>
+        <ImageSquare aria-hidden className="size-4" />
+        Make a roadmap card
       </Button>
-      <span role="status" className="sr-only">
-        {saved ? 'Roadmap card saved.' : ''}
-      </span>
-      {preview && (
-        <img
-          src={preview}
-          alt={`Your Laude Roadmap card for ${res.focus!.tier.short}`}
-          className="row-in mt-2 w-full basis-full rounded-lg border border-border"
-        />
-      )}
+      <RoadmapCardDialog open={open} onClose={() => setOpen(false)} res={res} />
     </>
   )
 }

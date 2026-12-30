@@ -6,7 +6,7 @@ import { markNewsSeen, newsUnseen } from '@/lib/whatsNew'
 
 const NEWS: [string, string][] = [
   ['Compute your GWA on its own.', 'Add your courses and grades for one semester or all of them. PE and NSTP are left out for you.'],
-  ['Save your semester as a card.', 'Pick a size and a color, then post it or keep it. Your name and course grades stay off unless you add them.'],
+  ['Save your semester or your roadmap as a card.', 'Pick a size and a color, then post it or keep it. Your name, course grades and past GWAs stay off unless you add them.'],
   ['Type less.', 'Choose your UP Cebu program and your courses are already listed, so you only fill in the grades.'],
   ['See more on the roadmap.', 'Try a GWA for a future semester and see where you would graduate.'],
   [

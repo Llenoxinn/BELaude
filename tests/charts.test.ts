@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fmt } from '@/lib/copy'
 import { meetsCutoff, semesterTargets } from '@/lib/gwa'
 import type { Results } from '@/lib/results'
-import { canShare } from '@/lib/shareCard'
+import { canShare } from '@/lib/roadmapCard'
 
 describe('fmt.average', () => {
   it('cuts toward the better grade instead of rounding up', () => {
