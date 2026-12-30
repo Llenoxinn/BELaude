@@ -47,7 +47,7 @@ Upgrade BELaude into a dual-mode, UP-accurate academic tool with a clean editori
   - Fix `<kbd>` misuse in `HowItWorks` (use semantic `<span>` step numbers).
   - Remove duplicate CTA intent and repetitive micro-taglines; present **two distinct, clearly separated actions**: primary **"Check my standing"** (`#/calculator`) and secondary **"Calculate my GWA"** (`#/gwa`).
   - Remove all em-dashes (`—`) in UI strings/tables (`ScenarioList`, `SemesterChart`, copy) and audit every visible string for plain, honest UP student voice (no AI hype words, no fake-poetic filler).
-  - Preserve the author's heartfelt "A note from the developer", UP Sablay line, Braille sunflower/campus art, and `NashDialog` Easter egg.
+  - Preserve the author's heartfelt "A note from the developer (removed 2026-12-30 at the owner’s request)", UP Sablay line, Braille sunflower/campus art, and `NashDialog` Easter egg.
 - [ ] **Buttons & Tactile Micro-interactions ("pulse to action" done right)**:
   - Upgrade `Button` variants with unmistakable primary CTA prominence (UP Maroon primary action with directional arrow nudge on hover, tactile `active:scale-[0.96]`, crisp 2px focus-visible ring, minimum 44px touch target).
   - Add a restrained, accessible **one-time / bounded pulse-to-action ring** on the hero primary CTA (runs briefly under 5s per WCAG 2.2.2, pauses/disables completely under `prefers-reduced-motion` and the footer `Reduce motion` toggle, and never loops infinitely).

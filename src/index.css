@@ -633,7 +633,7 @@ body::after {
     border-color 150ms ease;
 }
 
-/* The note's sunflower: a set size, so the art never runs into the text beside it */
+/* The closing section's sunflower: a set size, so the art never runs into the text beside it */
 .closing-art .braille {
   font-size: 7px;
 }
