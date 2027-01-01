@@ -59,7 +59,7 @@ export function SheetImport({ hasFile, onAnswer }: { hasFile: boolean | null; on
 
   return (
     <fieldset className={cn(hasFile !== null && 'border-b border-border pb-6')}>
-      <legend className="mb-2 text-body-sm font-medium">Do you have an Excel file or screenshot of your grades?</legend>
+      <legend className="mb-2 text-body-sm font-medium">Do you have an Excel file or an image of your grades?</legend>
       <div className="inline-flex rounded-[7px] border border-input p-0.5">
         {[true, false].map((v) => (
           <button
@@ -84,7 +84,7 @@ export function SheetImport({ hasFile, onAnswer }: { hasFile: boolean | null; on
             study plans. It’s read on this device and never uploaded.
           </p>
           <Button variant="outline" size="sm" className="mt-3" disabled={reading} onClick={() => file.current?.click()}>
-            <UploadSimple aria-hidden /> Import spreadsheet or screenshots
+            <UploadSimple aria-hidden /> Import spreadsheet or images
           </Button>
           <input
             ref={file}
