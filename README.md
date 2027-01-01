@@ -22,6 +22,8 @@ BELaude tells you your GWA, then works out the grades you still need to graduate
 
 **Grade calculator.** Enter your courses, or a semester GWA you already know. PE and NSTP are left out, and INC, 4.00 removals, failed courses and retakes are handled. You can save the result as a card.
 
+**Excel import.** If your grades are in an .xlsx file, import it to fill them in. There is no required layout: BELaude finds your courses and grades, and fills missing units, semesters and program from its study plans. The file is read in your browser and never uploaded.
+
 **Check my standing.** Pick your program and batch, add your grades so far, and see the GWA you need each semester for Summa, Magna or Cum laude. It covers regular students, transferees, shiftees and irregular students, and warns you about underloads and semesters with more units than UP normally allows.
 
 **Cards.** Save your GWA or your roadmap as an image to post or print: four sizes, four colors, as PNG, JPG or PDF. Your name, course grades and past GWAs stay off unless you add them.
