@@ -14,6 +14,16 @@ export const fmt = {
 
 export type Tone = 'maroon' | 'green' | 'gold' | 'neutral'
 
+export const TIER_STATUS: Record<TierResult['status'], { word: string; tone: Tone }> = {
+  locked: { word: 'Secured', tone: 'green' },
+  reachable: { word: 'Reachable', tone: 'green' },
+  stretch: { word: 'Stretch', tone: 'gold' },
+  theoretical: { word: 'Only with all 1.00s', tone: 'neutral' },
+  out: { word: 'Out of reach', tone: 'neutral' },
+  achieved: { word: 'Achieved', tone: 'green' },
+  missed: { word: 'Not reached', tone: 'neutral' },
+}
+
 export interface StatusCopy {
   headline: string
   body: string

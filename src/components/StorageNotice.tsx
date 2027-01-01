@@ -1,7 +1,7 @@
 import { DownloadSimple, Info } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/lib/store'
-import { downloadBlob } from '@/lib/utils'
+import { downloadBlob, localDate } from '@/lib/utils'
 
 /**
  * Shown when saved localStorage data exists on this device but cannot be parsed.
@@ -13,7 +13,7 @@ export function StorageNotice() {
   if (corruptRaw === null) return null
 
   const saveRaw = () => {
-    downloadBlob(new Blob([corruptRaw], { type: 'text/plain;charset=utf-8' }), `belaude-unreadable-${new Date().toISOString().slice(0, 10)}.txt`)
+    downloadBlob(new Blob([corruptRaw], { type: 'text/plain;charset=utf-8' }), `belaude-unreadable-${localDate()}.txt`)
   }
 
   return (

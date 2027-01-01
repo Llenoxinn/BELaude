@@ -16,7 +16,7 @@ import {
   type TierStatus,
 } from './gwa'
 import { semesterGwaUnits } from './programs'
-import { classifyCourse, isFailingGrade, rules as defaultRules, type HonorTier, type Rules, type TierId } from './rules'
+import { classifyCourse, isFailingGrade, REMOVAL_GRADES, rules as defaultRules, type HonorTier, type Rules, type TierId } from './rules'
 import { activeProgram, parseNumber, semesterLabel, sortSemesters, totalUnits, type AppState, type Semester } from './state'
 
 export interface TierResult {
@@ -291,7 +291,7 @@ export function computeResults(app: AppState, r: Rules = defaultRules): Results 
   const terminalId = sorted.length > 0 ? sorted[sorted.length - 1].id : null
   const pendingInc = done.reduce((a, d) => a + d.totals.pendingInc, 0)
   const pendingConditional = done.reduce(
-    (a, d) => a + (d.semester.mode === 'courses' ? d.semester.courses.filter((c) => c.grade === '4.00' && !c.expectedGrade).length : 0),
+    (a, d) => a + (d.semester.mode === 'courses' ? d.semester.courses.filter((c) => c.grade === '4.00' && !REMOVAL_GRADES.includes(c.expectedGrade)).length : 0),
     0,
   )
 

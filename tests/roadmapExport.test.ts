@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { computeResults } from '@/lib/results'
 import { buildRoadmapStats, exportFileStem, renderRoadmapDoc } from '@/lib/roadmapExport'
 import { blankSemester, initialState, type AppState } from '@/lib/state'
+import { localDate } from '@/lib/utils'
 
 const now = new Date('2026-12-30T00:00:00.000Z')
 
@@ -20,6 +21,15 @@ function sampleState(): AppState {
 }
 
 describe('roadmapExport', () => {
+  it('writes status words, not internal ids', () => {
+    const doc = renderRoadmapDoc(computeResults(sampleState()), 'Test program', now)
+    expect(doc).not.toMatch(/>(locked|reachable|theoretical|out|achieved|missed)</)
+  })
+
+  it('dates files by the local day', () => {
+    expect(localDate(new Date(2027, 0, 2, 0, 30))).toBe('2027-01-02')
+  })
+
   it('builds structured JSON stats matching computed results', () => {
     const res = computeResults(sampleState())
     const stats = buildRoadmapStats(res, 'BS Computer Science', new Date('2026-12-30T00:00:00.000Z'))
