@@ -363,3 +363,12 @@ describe('maximum load (Revised UP Code Art. 340-341)', () => {
     expect(computeResults(s, strict).overload).toHaveLength(0)
   })
 })
+
+describe('conditional 4.00', () => {
+  it('counts as pending when a saved expected grade is not a removal result', () => {
+    const course = { id: 'c1', code: 'MATH 53', title: '', units: '3', grade: '4.00', expectedGrade: '2.00' }
+    const sem = blankSemester(2024, 1, now, { status: 'done', mode: 'courses', courses: [course] })
+    const state = { ...initialState, programId: '', custom: { totalUnits: '120', semesters: '8' }, semesters: [sem] }
+    expect(computeResults(state).pendingConditional).toBe(1)
+  })
+})

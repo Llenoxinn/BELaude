@@ -1,6 +1,7 @@
-import { fmt } from './copy'
+import { fmt, TIER_STATUS } from './copy'
 import type { Results } from './results'
 import { rules } from './rules'
+import { localDate } from './utils'
 
 export interface RoadmapExportStats {
   generator: 'BELaude'
@@ -25,7 +26,7 @@ export interface RoadmapExportStats {
     id: string
     name: string
     maxGwa: number
-    status: string
+    status: Results['tiers'][number]['status']
     requiredGwa: number | null
   }>
   doneSemesters: Array<{
@@ -135,7 +136,7 @@ const formatTargetCell = (n: number | null) =>
 /** Word-compatible HTML document (.doc) that opens cleanly in Word, Google Docs, and LibreOffice. */
 export function renderRoadmapDoc(res: Results, programName: string, now = new Date()): string {
   const stats = buildRoadmapStats(res, programName, now)
-  const dateStr = now.toISOString().slice(0, 10)
+  const dateStr = localDate(now)
   const sections: string[] = [
     `<h1 style="margin:0 0 4px;color:#8b1335">BELaude Honors Roadmap</h1>`,
     `<p style="margin:0 0 16px;color:#555;font-size:11pt">${esc(stats.program)} &middot; Generated ${esc(dateStr)}</p>`,
@@ -151,7 +152,7 @@ export function renderRoadmapDoc(res: Results, programName: string, now = new Da
     `<h2>Latin Honors Targets</h2>`,
     `<table style="width:100%;border-collapse:collapse;margin-bottom:20px">`,
     headRow(['Honor', 'Cutoff', 'Status', 'Semester GWA needed']),
-    ...stats.tiers.map((t) => row([t.name, t.maxGwa.toFixed(4), t.status, formatTargetCell(t.requiredGwa)])),
+    ...stats.tiers.map((t) => row([t.name, t.maxGwa.toFixed(4), TIER_STATUS[t.status].word, formatTargetCell(t.requiredGwa)])),
     `</table>`,
   ]
 

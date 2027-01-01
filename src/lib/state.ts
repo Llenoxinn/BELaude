@@ -1,5 +1,6 @@
 import { findProgram, programGwaUnits, semesterGwaUnits, type Program, type ProgramCourse } from './programs'
 import { rules, type TierId } from './rules'
+import { localDate } from './utils'
 
 export type Term = 1 | 2 | 3 // 3 = midyear
 
@@ -454,5 +455,5 @@ function notUnits(value: string | undefined): boolean {
 }
 
 export function exportFileName(): string {
-  return `belaude-backup-${new Date().toISOString().slice(0, 10)}.json`
+  return `belaude-backup-${localDate()}.json`
 }

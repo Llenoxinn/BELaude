@@ -564,7 +564,7 @@ function CourseTable({ semester: s, issues, onChange }: { semester: Semester; is
                     units
                   </span>
                 </div>
-                <NativeSelect aria-label={`Grade for ${name}`} value={c.grade} className="tabular" onChange={(e) => setCourse(c.id, { grade: e.target.value })}>
+                <NativeSelect aria-label={`Grade for ${name}`} value={c.grade} className="tabular" onChange={(e) => setCourse(c.id, { grade: e.target.value, expectedGrade: '' })}>
                   <option value="">Grade</option>
                   {ALL_GRADES.map((g) => (
                     <option key={g} value={g}>

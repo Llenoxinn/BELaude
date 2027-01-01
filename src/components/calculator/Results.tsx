@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { fmt, mixHint, statusCopy, type Tone } from '@/lib/copy'
+import { fmt, mixHint, statusCopy, TIER_STATUS as STATUS } from '@/lib/copy'
 import { meetsCutoff } from '@/lib/gwa'
 import { useMotion } from '@/lib/motion'
 import { computeResults, type Results, type TierResult } from '@/lib/results'
@@ -488,16 +488,6 @@ function RecordCheck({ ours, semesters, onEdit }: { ours: number; semesters: num
       )}
     </div>
   )
-}
-
-const STATUS: Record<TierResult['status'], { word: string; tone: Tone }> = {
-  locked: { word: 'Secured', tone: 'green' },
-  reachable: { word: 'Reachable', tone: 'green' },
-  stretch: { word: 'Stretch', tone: 'gold' },
-  theoretical: { word: 'Only with all 1.00s', tone: 'neutral' },
-  out: { word: 'Out of reach', tone: 'neutral' },
-  achieved: { word: 'Achieved', tone: 'green' },
-  missed: { word: 'Not reached', tone: 'neutral' },
 }
 
 // Each honor keeps one pastel everywhere: summa gold, magna green, cum laude red
