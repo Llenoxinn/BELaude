@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowSquareOut, CheckCircle, Flag, Info, PencilSimple } from '@phosphor-icons/react'
 import { Field, StepNav, useFocusFirstInvalid } from './Field'
+import { SheetImport } from './SheetImport'
 import { ReportButton } from '@/components/ReportDialog'
 import { GLOSSARY, Term } from '@/components/Term'
 import { Button } from '@/components/ui/button'
@@ -67,6 +68,8 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
       </CardHeader>
 
       <div className="space-y-6">
+        <SheetImport />
+
         <Field id="campus" label="Campus">
           <NativeSelect
             id="campus"
