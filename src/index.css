@@ -602,6 +602,61 @@ body::after {
 .target-range:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--up-green);
 }
+/* The open dropdown list, themed where the browser allows it (Chrome, Edge); others keep their own.
+   Mouse only: phones keep the system picker, which is easier to use with a thumb. */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select[data-slot='native-select'],
+    select[data-slot='native-select']::picker(select) {
+      appearance: base-select;
+    }
+    select[data-slot='native-select'] {
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    /* NativeSelect draws its own caret */
+    select[data-slot='native-select']::picker-icon {
+      display: none;
+    }
+    select[data-slot='native-select']::picker(select) {
+      position-try-order: normal; /* open below when it fits, above only when it doesn't */
+      margin-block: 4px;
+      max-block-size: 18rem; /* short enough to open below the box and leave the header clear */
+      padding: 4px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 10px 24px -8px rgb(31 42 36 / 0.25);
+    }
+    select[data-slot='native-select'] option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 2.25rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-sm, 6px);
+      cursor: pointer;
+    }
+    select[data-slot='native-select'] option:is(:hover, :focus) {
+      background: var(--surface-alt);
+    }
+    select[data-slot='native-select'] option:checked {
+      background: var(--green-tint);
+      color: var(--up-green);
+      font-weight: 500;
+    }
+    select[data-slot='native-select'] option:focus-visible {
+      outline-offset: -2px;
+    }
+    select[data-slot='native-select'] option::checkmark {
+      order: 1;
+      margin-left: auto;
+    }
+  }
+}
+
 /* Course stepper: one pill, the count in the middle */
 .stepper-btn {
   display: inline-grid;
