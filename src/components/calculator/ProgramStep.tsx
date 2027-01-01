@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowSquareOut, CheckCircle, Flag, Info, PencilSimple } from '@phosphor-icons/react'
 import { Field, StepNav, useFocusFirstInvalid } from './Field'
+import { SheetImport } from './SheetImport'
 import { ReportButton } from '@/components/ReportDialog'
 import { GLOSSARY, Term } from '@/components/Term'
 import { Button } from '@/components/ui/button'
@@ -9,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { campuses, notCounted, programGwaUnits } from '@/lib/programs'
+import { SITUATIONS } from '@/lib/copy'
 import { safeExternalUrl } from '@/lib/security'
 import { formatDate, yearRanges } from '@/lib/site'
 import type { Program } from '@/lib/programs'
@@ -20,6 +22,11 @@ import { programErrors } from '@/lib/validate'
 export function ProgramStep({ onNext }: { onNext: () => void }) {
   const { state, update } = useStore()
   const [tried, setTried] = useState(0)
+  /** Yes or No to the grade file question; the rest of the step waits for it. */
+  const [hasFile, setHasFile] = useState<boolean | null>(null)
+  /** With a file, the fields only show if it left something out or the student asks to change it. */
+  const [editing, setEditing] = useState(false)
+  const showFields = hasFile === false || (hasFile === true && editing)
   const scope = useRef<HTMLDivElement>(null)
   useFocusFirstInvalid(tried, scope)
   const campus = campuses.find((c) => c.campusId === state.campusId)
@@ -67,98 +74,112 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
       </CardHeader>
 
       <div className="space-y-6">
-        <Field id="campus" label="Campus">
-          <NativeSelect
-            id="campus"
-            value={state.campusId}
-            onChange={(e) => changeProgram({ campusId: e.target.value, programId: '' })}
-          >
-            {campuses.map((c) => (
-              <option key={c.campusId} value={c.campusId}>
-                {c.campus}
-              </option>
-            ))}
-            <option value={OTHER_CAMPUS}>Other campus, or I’d rather use my own numbers</option>
-          </NativeSelect>
-        </Field>
-
-        {campus && campus.programs.length > 0 && (
-          <Field id="program" label="Degree program">
-            <NativeSelect id="program" value={state.programId} onChange={(e) => changeProgram({ programId: e.target.value })}>
-              <option value="">Choose your program, or enter your own numbers below</option>
-              {campus.programs.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-        )}
-
-        {campus && campus.programs.length === 0 && (
-          <p className="rounded-lg bg-surface-alt p-4 text-sm text-muted-foreground">
-            {campus.campus} programs are still being added and checked against the official prospectus. For now, enter your
-            program’s numbers below. They’re on your prospectus or checklist.
-          </p>
-        )}
-
-        {program && <ProgramSummary program={program} onEdit={useOwnNumbers} />}
-
-        {showCustom && (
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              id="total-units"
-              label={
-                <>
-                  Total <Term tip={GLOSSARY.units}>units</Term> counted in your GWA
-                </>
-              }
-              hint="Leave out PE, HK, PATHFit, and NSTP units."
-              error={errors.totalUnits}
-              nudgeKey={tried}
-            >
-              <Input
-                id="total-units"
-                inputMode="decimal"
-                placeholder="e.g. 150"
-                className="tabular"
-                value={state.custom.totalUnits}
-                aria-invalid={!!errors.totalUnits}
-                onChange={(e) => setCustom({ totalUnits: e.target.value })}
-              />
-            </Field>
-            <Field
-              id="semesters"
-              label="Regular semesters in your program"
-              hint="Usually 8 for a four-year program. Midyear terms can be added later."
-              error={errors.semesters}
-              nudgeKey={tried}
-            >
-              <Input
-                id="semesters"
-                inputMode="numeric"
-                placeholder="8"
-                className="tabular"
-                value={state.custom.semesters}
-                aria-invalid={!!errors.semesters}
-                onChange={(e) => setCustom({ semesters: e.target.value })}
-              />
-            </Field>
-          </div>
-        )}
-
-        <StudentSituation
-          studentType={state.studentType}
-          creditedUnits={state.creditedUnits}
-          curriculumUnits={program ? programGwaUnits(program) : parseNumber(state.custom.totalUnits)}
-          creditedError={errors.creditedUnits}
-          nudgeKey={tried}
-          onTypeChange={(studentType) => update((s) => ({ ...s, studentType }))}
-          onCreditedChange={(creditedUnits) => update((s) => ({ ...s, creditedUnits }))}
+        <SheetImport
+          hasFile={hasFile}
+          editing={editing}
+          onEdit={() => setEditing(true)}
+          onAnswer={(v) => {
+            setHasFile(v)
+            setEditing(false)
+          }}
         />
+
+        {showFields && (
+          <>
+            <Field id="campus" label="Campus">
+              <NativeSelect
+                id="campus"
+                value={state.campusId}
+                onChange={(e) => changeProgram({ campusId: e.target.value, programId: '' })}
+              >
+                {campuses.map((c) => (
+                  <option key={c.campusId} value={c.campusId}>
+                    {c.campus}
+                  </option>
+                ))}
+                <option value={OTHER_CAMPUS}>Other campus, or I’d rather use my own numbers</option>
+              </NativeSelect>
+            </Field>
+
+            {campus && campus.programs.length > 0 && (
+              <Field id="program" label="Degree program">
+                <NativeSelect id="program" value={state.programId} onChange={(e) => changeProgram({ programId: e.target.value })}>
+                  <option value="">Choose your program, or enter your own numbers below</option>
+                  {campus.programs.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            )}
+
+            {campus && campus.programs.length === 0 && (
+              <p className="rounded-lg bg-surface-alt p-4 text-sm text-muted-foreground">
+                {campus.campus} programs are still being added and checked against the official prospectus. For now, enter your
+                program’s numbers below. They’re on your prospectus or checklist.
+              </p>
+            )}
+
+            {program && <ProgramSummary program={program} onEdit={useOwnNumbers} />}
+
+            {showCustom && (
+              <div className="grid gap-6 sm:grid-cols-2">
+                <Field
+                  id="total-units"
+                  label={
+                    <>
+                      Total <Term tip={GLOSSARY.units}>units</Term> counted in your GWA
+                    </>
+                  }
+                  hint="Leave out PE, HK, PATHFit, and NSTP units."
+                  error={errors.totalUnits}
+                  nudgeKey={tried}
+                >
+                  <Input
+                    id="total-units"
+                    inputMode="decimal"
+                    placeholder="e.g. 150"
+                    className="tabular"
+                    value={state.custom.totalUnits}
+                    aria-invalid={!!errors.totalUnits}
+                    onChange={(e) => setCustom({ totalUnits: e.target.value })}
+                  />
+                </Field>
+                <Field
+                  id="semesters"
+                  label="Regular semesters in your program"
+                  hint="Usually 8 for a four-year program. Midyear terms can be added later."
+                  error={errors.semesters}
+                  nudgeKey={tried}
+                >
+                  <Input
+                    id="semesters"
+                    inputMode="numeric"
+                    placeholder="8"
+                    className="tabular"
+                    value={state.custom.semesters}
+                    aria-invalid={!!errors.semesters}
+                    onChange={(e) => setCustom({ semesters: e.target.value })}
+                  />
+                </Field>
+              </div>
+            )}
+
+            <StudentSituation
+              studentType={state.studentType}
+              creditedUnits={state.creditedUnits}
+              curriculumUnits={program ? programGwaUnits(program) : parseNumber(state.custom.totalUnits)}
+              creditedError={errors.creditedUnits}
+              nudgeKey={tried}
+              onTypeChange={(studentType) => update((s) => ({ ...s, studentType }))}
+              onCreditedChange={(creditedUnits) => update((s) => ({ ...s, creditedUnits }))}
+            />
+          </>
+        )}
       </div>
 
-      <StepNav onNext={next} />
+      {showFields && <StepNav onNext={next} />}
 
       <ConfirmDialog
         open={askFresh}
@@ -284,13 +305,6 @@ function ProgramSummary({ program, onEdit }: { program: Program; onEdit: () => v
     </section>
   )
 }
-
-const SITUATIONS: { id: StudentType; label: string; detail: string }[] = [
-  { id: 'regular', label: 'Regular student', detail: 'Following one UP program from first year.' },
-  { id: 'transferee-t2', label: 'Transferee from outside UP (T2)', detail: 'Credited units from another school reduce your UP units; outside grades do not enter your UP GWA.' },
-  { id: 'shiftee', label: 'Shiftee or UP-to-UP transferee (S1/S2/T1)', detail: 'Honors use your Curriculum Weighted Average (CWA): only UP courses credited to your new curriculum count.' },
-  { id: 'irregular', label: 'Irregular, delayed, or retaking a subject', detail: 'Extra years do not disqualify you, and failed (5.00) courses count alongside retakes automatically.' },
-]
 
 function StudentSituation({
   studentType,

@@ -1,5 +1,7 @@
 node_modules
 dist
 *.tsbuildinfo
+# Students' grade sheets never belong in this public repository
+*.xlsx
 *.local
 .DS_Store

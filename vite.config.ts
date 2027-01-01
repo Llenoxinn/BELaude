@@ -14,6 +14,8 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
+        // The text recogniser asks for its language data by file name, so that one is not hashed
+        assetFileNames: ({ names }) => (names[0]?.endsWith('.traineddata.gz') ? 'assets/[name][extname]' : 'assets/[name]-[hash][extname]'),
         manualChunks(id) {
           if (!id.includes('node_modules')) return
           if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\')) return 'react-vendor'

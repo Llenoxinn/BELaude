@@ -20,6 +20,7 @@ The fonts are self-hosted through [Fontsource](https://fontsource.org).
 | [Radix UI](https://www.radix-ui.com) | MIT |
 | [Phosphor Icons](https://phosphoricons.com) | MIT |
 | [Tailwind CSS](https://tailwindcss.com) | MIT |
+| [Tesseract.js](https://tesseract.projectnaptha.com) and its English data (reads screenshots) | Apache-2.0 / MIT |
 | [class-variance-authority](https://cva.style), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge) | MIT |
 | UI primitives adapted from [shadcn/ui](https://ui.shadcn.com) | MIT |
 | [Vite](https://vite.dev), [Vitest](https://vitest.dev), [TypeScript](https://www.typescriptlang.org) (build and test only) | MIT / Apache-2.0 |

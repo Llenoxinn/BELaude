@@ -1,5 +1,6 @@
 import { floorTarget, gradeMix, officialGwa, WORST_GRADE } from './gwa'
 import type { Results, TierResult } from './results'
+import type { StudentType } from './state'
 
 export const fmt = {
   /** A target, rounded toward the better grade: 1.4167 becomes "1.41". */
@@ -139,3 +140,10 @@ export function mixHint(target: number): string {
     }
   }
 }
+
+export const SITUATIONS: { id: StudentType; label: string; detail: string }[] = [
+  { id: 'regular', label: 'Regular student', detail: 'Following one UP program from first year.' },
+  { id: 'transferee-t2', label: 'Transferee from outside UP (T2)', detail: 'Credited units from another school reduce your UP units; outside grades do not enter your UP GWA.' },
+  { id: 'shiftee', label: 'Shiftee or UP-to-UP transferee (S1/S2/T1)', detail: 'Honors use your Curriculum Weighted Average (CWA): only UP courses credited to your new curriculum count.' },
+  { id: 'irregular', label: 'Irregular, delayed, or retaking a subject', detail: 'Extra years do not disqualify you, and failed (5.00) courses count alongside retakes automatically.' },
+]
