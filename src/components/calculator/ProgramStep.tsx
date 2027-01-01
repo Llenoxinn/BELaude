@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { campuses, notCounted, programGwaUnits } from '@/lib/programs'
+import { SITUATIONS } from '@/lib/copy'
 import { safeExternalUrl } from '@/lib/security'
 import { formatDate, yearRanges } from '@/lib/site'
 import type { Program } from '@/lib/programs'
@@ -23,6 +24,9 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
   const [tried, setTried] = useState(0)
   /** Yes or No to the grade file question; the rest of the step waits for it. */
   const [hasFile, setHasFile] = useState<boolean | null>(null)
+  /** With a file, the fields only show if it left something out or the student asks to change it. */
+  const [editing, setEditing] = useState(false)
+  const showFields = hasFile === false || (hasFile === true && editing)
   const scope = useRef<HTMLDivElement>(null)
   useFocusFirstInvalid(tried, scope)
   const campus = campuses.find((c) => c.campusId === state.campusId)
@@ -70,9 +74,17 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
       </CardHeader>
 
       <div className="space-y-6">
-        <SheetImport hasFile={hasFile} onAnswer={setHasFile} />
+        <SheetImport
+          hasFile={hasFile}
+          editing={editing}
+          onEdit={() => setEditing(true)}
+          onAnswer={(v) => {
+            setHasFile(v)
+            setEditing(false)
+          }}
+        />
 
-        {hasFile !== null && (
+        {showFields && (
           <>
             <Field id="campus" label="Campus">
               <NativeSelect
@@ -167,7 +179,7 @@ export function ProgramStep({ onNext }: { onNext: () => void }) {
         )}
       </div>
 
-      {hasFile !== null && <StepNav onNext={next} />}
+      {showFields && <StepNav onNext={next} />}
 
       <ConfirmDialog
         open={askFresh}
@@ -293,13 +305,6 @@ function ProgramSummary({ program, onEdit }: { program: Program; onEdit: () => v
     </section>
   )
 }
-
-const SITUATIONS: { id: StudentType; label: string; detail: string }[] = [
-  { id: 'regular', label: 'Regular student', detail: 'Following one UP program from first year.' },
-  { id: 'transferee-t2', label: 'Transferee from outside UP (T2)', detail: 'Credited units from another school reduce your UP units; outside grades do not enter your UP GWA.' },
-  { id: 'shiftee', label: 'Shiftee or UP-to-UP transferee (S1/S2/T1)', detail: 'Honors use your Curriculum Weighted Average (CWA): only UP courses credited to your new curriculum count.' },
-  { id: 'irregular', label: 'Irregular, delayed, or retaking a subject', detail: 'Extra years do not disqualify you, and failed (5.00) courses count alongside retakes automatically.' },
-]
 
 function StudentSituation({
   studentType,
