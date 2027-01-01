@@ -377,17 +377,6 @@ export function nextTerm(list: Semester[], midyear: boolean): { ay: number; term
 
 // ---------- persistence ----------
 
-export function loadState(): AppState | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    // Saves from before fill-ins were tracked may hold a guess like 19.38, or no course list.
-    return refreshSemesters(parseImport(raw))
-  } catch {
-    return null
-  }
-}
-
 export function saveState(state: AppState): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))

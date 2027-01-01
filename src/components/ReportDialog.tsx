@@ -58,10 +58,9 @@ export function ReportDialog({ open, onClose, spec }: { open: boolean; onClose: 
   const close = () => {
     controllerRef.current?.abort()
     controllerRef.current = null
-    if (phase === 'sending') setPhase('idle')
+    setPhase('idle')
     onClose()
     if (phase === 'sent') {
-      setPhase('idle')
       setNote('')
       setEmail('')
       setEmailError(false)
