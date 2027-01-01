@@ -59,7 +59,7 @@ export interface SheetPlan {
   unplaced: number
 }
 
-const NOT_A_SHEET = 'BELaude couldn’t find any courses in this file. Check that it’s an .xlsx with your subjects and grades.'
+const NOT_A_SHEET = 'BELaude couldn’t find any courses in this file. Check that it shows your subjects and grades.'
 
 // ---------- zip ----------
 
@@ -120,7 +120,7 @@ const unescapeXml = (s: string) =>
 /** All the text runs inside a piece of XML. */
 const textOf = (xml: string) => [...xml.matchAll(/<t\b[^>]*?(?<!\/)>([\s\S]*?)<\/t>/g)].map((m) => unescapeXml(m[1])).join('')
 
-type Rows = Map<number, Map<number, string>>
+export type Rows = Map<number, Map<number, string>>
 
 /** Filled cells as rows[row][column], column 0 being A. */
 function cellsOf(sheet: string, shared: string[]): Rows {
@@ -201,7 +201,7 @@ const asUnits = (raw: string) => (Number(raw) > 0 && Number(raw) <= 12 ? String(
 
 /** "CMSC 11: Intro", "Math 53 Elementary Analysis", "BA 99.1", "CMSC 190-2". */
 const CODE = /^((?:[A-Za-z][A-Za-z&.]*\s+){0,2}[A-Za-z&]+\.?\s*\d{1,3}(?:\.\d+)?[A-Za-z]?(?:-\d+)?)(?![\w.])\s*(?:[:–—-]\s*)?([\s\S]*)$/
-const NOT_A_CODE = /^(semester|sem|year|term|ay|batch|page|total|average|gwa|grade|room|section|number|no|summer|midyear|units?)\b/i
+export const NOT_A_CODE = /^(semester|sem|year|term|ay|batch|page|total|average|gwa|grade|room|section|number|no|summer|midyear|units?)\b/i
 const NOT_A_COURSE = /\b(average|total|gwa|gpa)\b|^(prepared|noted|remarks)\b|:$/i
 
 const codeIn = (text: string) => (NOT_A_CODE.test(text) ? null : CODE.exec(text))
@@ -447,7 +447,11 @@ export async function readGradeSheet(buffer: ArrayBuffer): Promise<GradeSheet> {
   const tabs = [...files]
     .filter(([file]) => file.startsWith('xl/worksheets/'))
     .map(([file, xml]) => ({ name: names.get(file) ?? '', cells: cellsOf(xml, shared) }))
+  return sheetFromTabs(tabs)
+}
 
+/** Merges the tabs of a workbook, or the screenshots picked together, into one sheet. */
+export function sheetFromTabs(tabs: { name: string; cells: Rows }[]): GradeSheet {
   const labels = readNames(tabs.map((t) => t.cells))
   const known = catalogue(programNamed(labels.course))
   const sheet: GradeSheet = { ...labels, rows: [], unread: 0 }
